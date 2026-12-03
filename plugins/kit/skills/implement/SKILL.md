@@ -41,7 +41,7 @@ The steps name tracker actions by verb. With tix they are the commands below; an
 
 - **One brief file per agent**, written outside the repo, such as `<scratchpad>/<task>.md`. The agent is given only that path.
 - **How it launches** follows the session. When the session's instructions say how to launch agents, such as in terminals of their own, launch that way, and the brief names a report file. Otherwise use the Agent tool, and the report is the agent's final message.
-- **One report, read once.** Wait for the whole batch's reports before Verify, with `sh ${CLAUDE_SKILL_DIR}/await.sh REPORT...` as a background command when the reports are files. Message an agent only with work, such as findings to fix: an acknowledgement wakes it for nothing.
+- **One report, read once.** Wait for the whole batch's reports before Verify, with `sh <skill folder>/await.sh REPORT...` as a background command, where `<skill folder>` is `${CLAUDE_SKILL_DIR}`, or the folder that holds this file when that shows unexpanded, when the reports are files. Message an agent only with work, such as findings to fix: an acknowledgement wakes it for nothing.
 - **A large task with independent parts** gets one implementor per part. A part that builds on another runs after it, and its brief says what the earlier part built.
 - **Tasks or parts that list the same file** build one after the other: the one more tasks depend on goes first, and the other joins the next batch.
 
@@ -61,7 +61,7 @@ The implementor already knows its method (`build`), leaves the tree uncommitted,
 
 Every task builds in its own git worktree under `.claude/worktrees/`, a task built alone and one you build yourself included: `git worktree add -b <task> .claude/worktrees/<task>`, after adding that folder to the repo's `.gitignore` if it isn't there. The main tree stays free for the user and for other sessions, whose uncommitted edits would otherwise fail the gates or ride along in a commit.
 
-Land a committed task with `sh ${CLAUDE_SKILL_DIR}/land.sh <task> <gate command>`, one at a time. It rebases the task onto the main tree's branch, runs the gates when that branch moved since the task forked, fast-forwards, and removes the worktree and its branch. On a conflict or a failed gate it stops and says what to fix; fix it in the worktree and land again.
+Land a committed task with `sh <skill folder>/land.sh <task> <gate command>`, one at a time. It rebases the task onto the main tree's branch, runs the gates when that branch moved since the task forked, fast-forwards, and removes the worktree and its branch. On a conflict or a failed gate it stops and says what to fix; fix it in the worktree and land again.
 
 ## Gates
 
