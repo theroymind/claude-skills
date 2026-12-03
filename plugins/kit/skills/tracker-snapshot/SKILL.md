@@ -42,7 +42,7 @@ Write one JSON file that describes a tracker project: its issues, their parents,
 
 ### Read the tracker
 
-Use the issue tracker tools available in this session, such as the tracker's MCP server. Read:
+Use the issue tracker tools available in this session. Prefer the tracker's CLI when it is on the PATH; run its help once to find the commands that list a project's issues and show one issue's relations and links. Otherwise use the tracker's MCP server. Read:
 
 - the project's name, id and URL
 - every issue in the project, including sub-issues
