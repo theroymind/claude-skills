@@ -4,7 +4,7 @@ Where the kit's skills read and write their artifacts.
 
 ## Defaults
 
-A project with a `.tix/config.yml` keeps its features, tasks and ideas where that file says, and they are read and written through `tix`, never by path. The table is for a project without one, and it matches the vault `tix init` writes.
+A project with a `.tix/config.yml` keeps its features, tasks and ideas where that file says, and they are read and written through the commands in [tix](tix.md), never by a path guessed from the layout. The table is for a project without one, and it matches the vault `tix init` writes.
 
 | Artifact | Default location |
 |---|---|

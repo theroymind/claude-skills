@@ -23,19 +23,7 @@ Builds the tasks `feature` wrote in batches of ready tasks, in parallel, commits
 
 ## Tracker
 
-The steps name tracker actions by verb. With tix they are the commands below; another tracker that `CLAUDE.md` names has its own.
-
-| Verb | tix |
-|---|---|
-| ready tasks of a feature | `tix ready --parent FEATURE`, which lists each task's `scope` and `review` |
-| show a task with its feature | `tix show REF --with-parent` |
-| start | `tix start REF...` |
-| tick, untick | `tix tick REF N...`, `tix untick REF N...` |
-| unticked criteria | `tix ac ls --open REF` |
-| done | `tix done REF`, never forced. A criterion that turns out to need the user's eye is reworded to start with `Hand check: ` (`tix ac set REF N TEXT`), which `done` passes over and prints |
-| open hand checks | `tix ac hand`, one `REF N TEXT` per line, each closed with `tix tick REF N` |
-| in review | `tix review FEATURE` |
-| set a property | `tix set REF review=done` |
+The steps name tracker actions by verb. With tix they are the commands in [tix](../../references/tix.md); another tracker that `CLAUDE.md` names has its own.
 
 ## Dispatch
 

@@ -1,0 +1,39 @@
+# tix
+
+The commands behind the tracker verbs the kit's skills name, for a project whose tracker is tix (a `.tix/config.yml` at the repo root). Another tracker that `CLAUDE.md` names has its own commands for the same verbs.
+
+## Read
+
+| Verb | tix |
+|---|---|
+| list notes | `tix ls --all` for tickets, `tix docs ls` for docs |
+| notes near a note | `tix context REF` |
+| show a note | `tix show REF`, which numbers the criteria |
+| show a task with its feature | `tix show REF --with-parent` |
+| ready tasks of a feature | `tix ready --parent FEATURE`, which lists each task's `scope` and `review`. A draft stays out of it |
+| unticked criteria | `tix ac ls --open REF` |
+| open hand checks | `tix ac hand`, one `REF N TEXT` per line, each closed with `tix tick REF N` |
+| path of a note | `tix path REF`, for a ticket or a doc |
+| lint | `tix lint REF...` |
+
+## Write
+
+| Verb | tix |
+|---|---|
+| draft a feature | `tix add --draft --type feature TITLE`, or the project's own name for its top type, with `--external-id ID --external-url URL` when the ask has an external ref |
+| draft a task | `tix add --draft --type task --parent FEATURE --description D --acceptance A... --file PATH... --set scope=S --set review=R --set summary=TEXT TITLE` |
+| depend, undepend | `tix dep REF DEPENDENCY...`, `tix undep REF DEPENDENCY...` |
+| open a draft | `tix set REF status=S`, with S the status key the config maps to `open`, such as `todo` |
+| set a property | `tix set REF KEY=VALUE`, such as `review=done` |
+| set a criterion | `tix ac set REF N TEXT` |
+| start | `tix start REF...` |
+| tick, untick | `tix tick REF N...`, `tix untick REF N...` |
+| in review | `tix review FEATURE` |
+| done | `tix done REF`, never forced. A criterion that turns out to need the user's eye is reworded to start with `Hand check: ` (`tix ac set REF N TEXT`), which `done` passes over and prints |
+| log an idea | `tix doc add --type idea --set summary=TEXT TITLE`, then the free text goes in the file `tix path ID` prints |
+
+## Config
+
+- **Files section.** A task has a files section only when `.tix/config.yml` sets `files_heading`, and the heading is its value.
+- **Wording.** `wording` in `.tix/config.yml` holds the project's wording rules, and `tix lint` checks them.
+- **Summary.** The summary lives in `summary_property`, `summary` by default.
