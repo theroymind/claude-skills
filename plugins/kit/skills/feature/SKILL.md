@@ -46,6 +46,7 @@ The steps name tracker actions by verb. With tix they are the commands in [tix](
   - A description sentence runs at most 25 words.
   - No vague words, such as should, properly, correctly, robust, various, etc., as needed or if possible. Name the case instead.
   - The tracker's wording rules win when it has them, and its lint checks them.
+- **Design values.** A task built to match a design names the design's file in its description, and its criteria carry the values measured from it: sizes, spacing, type sizes, colours. "As on the canvas" can't be ticked.
 - **Criteria, not subtasks.** Ticked criteria are the progress a tracker's views show. Make a subtask only for a piece that needs its own dependency, its own review, or could be built in parallel.
 - **Idea.** A summary and free text, logged with the tracker's idea verb. It becomes a feature once it's worked out.
 - **Lifetime.** A feature and its tasks live only while they're being built: `implement` deletes them once the feature is done, so the code, and any architecture docs the project keeps, stay the only truth.
@@ -65,7 +66,7 @@ The steps name tracker actions by verb. With tix they are the commands in [tix](
 | `medium` | One package or boundary, a decision or two | `pending` when it changes a core type, crosses a package boundary, or carries logic with edge cases such as math, state or ordering |
 | `large` | Several packages, or new core types | `pending` |
 
-`review` is `none` (no review), `pending` (a review is due) or `done` (it passed); `implement` moves `pending` to `done`.
+`review` is `none` (no review), `pending` (a review is due) or `done` (it passed); `implement` moves `pending` to `done`. A task built to match a design, such as a canvas, mockup or board, is `pending` at any scope, since only a reviewer compares the result with the design by eye.
 
 Split a large task when it splits cleanly along Slicing.
 

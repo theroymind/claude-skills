@@ -11,7 +11,7 @@ Suggest improvements to the coding agent's **environment** that would make futur
 ## Steps
 
 1. **Load the style guide** by calling the Skill tool with `agent-docs`.
-2. **Read** the primary sources for the session the user specifies. If the user doesn't specify a session, default to the current one. For past sessions, start with `sh <skill folder>/sessions.sh [count] [project directory]`, where `<skill folder>` is `${CLAUDE_SKILL_DIR}`, or the folder that holds this file when that shows unexpanded. It prints each recent session's user messages, agent dispatches and tool-call counts. Open a full `.jsonl` log only for the parts the summary leaves unclear.
+2. **Read** the primary sources for the session the user specifies. If the user doesn't specify a session, default to the current one. For past sessions, start with `sh <skill folder>/sessions.sh [count] [project directory]`, where `<skill folder>` is `${CLAUDE_SKILL_DIR}`, or the folder that holds this file when that shows unexpanded. It prints each recent session's user messages, agent dispatches and tool-call counts, then the newest sessions of the helper agents that ran in the project's worktrees. Open a full `.jsonl` log only for the parts the summary leaves unclear.
 3. **Find candidates** for improvement in each of the Categories.
 4. **Present** the candidates numbered in the chat, in order of severity, and end the turn asking which numbers to apply ([asking](../../references/asking.md)).
 

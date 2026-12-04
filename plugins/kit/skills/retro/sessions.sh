@@ -4,6 +4,7 @@ set -eu
 count="${1:-3}"
 project_directory="${2:-$(pwd)}"
 message_width="${MESSAGE_WIDTH:-400}"
+helper_count="${HELPER_COUNT:-20}"
 claude_directory="$HOME/.claude/projects/$(printf '%s' "$project_directory" | sed 's|[/.]|-|g')"
 omp_directory="$HOME/.omp/agent/sessions/$(printf '%s' "${project_directory#"$HOME"}" | sed 's|/|-|g')"
 
@@ -50,7 +51,24 @@ printf "%s\n" "$newest_logs" | head -n "$count" | while read -r log; do
 		| "- \($name): \($input.description // $input.to // $input.context // "") [\($input.subagent_type // $input.agent // "")] prompt \(length) chars"
 	' "$log"
 
+	jq -r "$tool_calls"'
+		| select(.name == "Bash")
+		| .input.command // ""
+		| scan("hc run --[^\n;&|]*")
+		| select(test("--name "))
+		| "- hc: \(capture("--name (?<name>[^ ]+)").name // "unnamed") [\(capture("--agent (?<agent>[^ ]+)").agent // "")]"
+	' "$log"
+
 	echo "--- tool calls"
 	jq -r "$tool_calls"' | .name' "$log" | sort | uniq -c | sort -rn
 	echo
 done
+
+helper_logs=$(ls -t "$claude_directory"--claude-worktrees-*/*.jsonl 2>/dev/null | head -n "$helper_count" || true)
+if [ -n "$helper_logs" ]; then
+	echo "=== helper sessions in worktrees, newest first"
+	printf "%s\n" "$helper_logs" | while read -r log; do
+		worktree=$(basename "$(dirname "$log")")
+		echo "- ${worktree#*--claude-worktrees-}  $(date -r "$log" '+%Y-%m-%d %H:%M')  $log"
+	done
+fi
