@@ -30,7 +30,7 @@ The commands behind the tracker verbs the kit's skills name, for a project whose
 | tick, untick | `tix tick REF N...`, `tix untick REF N...` |
 | in review | `tix review FEATURE` |
 | done | `tix done REF`, never forced. A criterion that turns out to need the user's eye is reworded to start with `Hand check: ` (`tix ac set REF N TEXT`), which `done` passes over and prints |
-| log an idea | `tix doc add --type idea --set summary=TEXT TITLE`, then the free text goes in the file `tix path ID` prints |
+| log an idea | `tix doc add --type idea --set summary=TEXT --description TEXT TITLE`, the free text in the same call |
 
 ## Config
 
