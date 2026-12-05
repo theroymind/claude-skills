@@ -32,7 +32,7 @@ Run <test and check> before reporting any task done.
 - Write for readability. Prefer plain, explicit code over clever or compact idioms. Name intermediate values, pull out small named helpers, and keep control flow visible. Avoid tricks that hide it, even where the language allows them.
 - No magic strings or numbers in logic. Any value with meaning goes through a named constant. Obvious literals like `0`, `1` and `-1`, and format or display strings, are fine inline.
 - Use full words in new names, no abbreviations. Boolean functions read as a question: `is`, `has`, `can`. Name category or variant fields `type`, never `kind`.
-- Match the surrounding code's naming, formatting and structure.
+- Look for a better shape in the code a change touches, such as duplication a third use now justifies, a module doing two jobs, or a boundary the change has to work around. Suggest the refactor in your report with what it would simplify, and offer a task for it, rather than copying a shape you'd improve. Keep the change itself in scope.
 - Delete unused declarations.
 - Never weaken or remove assertions, preconditions or invariant checks to make code pass. Understand why a check is there first. The same goes for a project check's limits, allowances and bans: split the file or function, or report that the rule is wrong.
 - Write tests only for real logic: branching, math, state machines, parsing. Assert behaviour and invariants, and derive expected values from the source constants rather than hardcoding numbers. Don't write "it exists and runs" tests.
