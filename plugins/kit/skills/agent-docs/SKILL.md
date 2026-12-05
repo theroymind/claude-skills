@@ -21,6 +21,17 @@ A **pointer** is an always-loaded line that names material outside the context a
 - **Enforced rules.** A rule a hook, linter or check already enforces needs at most the line that says how to resolve its failure.
 - **State the positive.** A prohibition puts the banned behaviour in context. Write the target ("write one-line comments"). Keep a prohibition only as a hard guardrail, paired with the positive target.
 
+## Style
+
+Write rules in Simplified Technical English style (ASD-STE100), trimmed.
+
+- **One rule per sentence.** Split combined rules.
+- **Imperative.** Start rules with verbs.
+- **Condition first.** Write "When X, do Y".
+- **Short.** Keep sentences under 20 words.
+- **Plain words.** Pick one term per meaning and keep it.
+- **No articles or filler.** Drop "the", "a", "just", "simply", "generally".
+
 ## Completion criteria
 
 Every step ends on the condition that tells the agent the step is done.
