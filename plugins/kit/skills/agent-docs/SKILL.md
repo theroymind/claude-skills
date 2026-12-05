@@ -5,21 +5,22 @@ description: Writing documents for agents. Use when creating or editing skills, 
 
 # Agent Docs
 
-Reference for writing any document an agent reads: a skill, an `AGENTS.md` or `CLAUDE.md`, a doc reached by a pointer. The aim is the same for each: the agent takes the same process every run.
+Reference for any document agents read: skills, `AGENTS.md`, `CLAUDE.md`, docs reached by pointer. Goal: agent takes same process every run.
 
 ## Pointers
 
-A **pointer** is an always-loaded line that names material outside the context and says when to reach it: a skill's description, or a `CLAUDE.md` line naming a doc. Its wording decides how reliably the agent reaches the material. When a must-have target is missed, sharpen the pointer first, and inline the material only if that fails.
+Pointer: always-loaded line that names material outside context and says when to reach it. Examples: skill description, `CLAUDE.md` line naming doc. Its wording decides how reliably agent reaches material.
 
-- **Say what the material is and list its branches**, the distinct cases that should trigger reaching it.
-- **One trigger per branch.** Synonyms for one branch are that branch written twice.
+- **Say what material is.** List its branches: distinct cases that should trigger reaching it.
+- **One trigger per branch.** Treat synonyms for one branch as duplicates.
+- **Sharpen before inlining.** When agent misses must-have target, sharpen pointer first. Inline material only if that fails.
 
 ## Pruning
 
-- **No-ops.** An instruction the model already follows by default pays its load to say nothing. The test is whether it changes behaviour against the default, settled by running the document. Delete the whole sentence. A phrase too weak to beat the default (_be thorough_) is a no-op too: name the specific behaviour instead.
-- **The environment is a source**: build scripts, config files, the directory layout, `--help` output. Write down what the agent can't find by looking: the unwritten convention, the reason behind a choice, the gotcha no config admits. Restate the environment only when the lookup is expensive.
-- **Enforced rules.** A rule a hook, linter or check already enforces needs at most the line that says how to resolve its failure.
-- **State the positive.** A prohibition puts the banned behaviour in context. Write the target ("write one-line comments"). Keep a prohibition only as a hard guardrail, paired with the positive target.
+- **No-ops.** Delete instructions model already follows by default. Test by running document against default. Replace weak phrases (_be thorough_) with specific behaviour.
+- **Environment.** Leave out what build scripts, config, directory layout and `--help` already say. Write what agent can't find by looking: unwritten conventions, reasons behind choices, gotchas no config admits. Restate environment only when lookup is expensive.
+- **Enforced rules.** When hook, linter or check enforces rule, write at most how to resolve its failure.
+- **Positive targets.** State target behaviour ("write one-line comments"). Bans put banned behaviour in context. Keep ban only as hard guardrail, paired with target.
 
 ## Style
 
@@ -34,24 +35,24 @@ Write rules in Simplified Technical English style (ASD-STE100), trimmed.
 
 ## Completion criteria
 
-Every step ends on the condition that tells the agent the step is done.
+End every step on condition that tells agent step is done.
 
-- **Checkable.** A vague bound ("understanding reached") invites stopping early, since the later steps pull attention forward.
-- **Exhaustive.** "Every modified model accounted for" forces the digging that "produce a change list" doesn't. It binds flat reference too: "every rule applied".
+- **Checkable.** Avoid vague bounds ("understanding reached"). Later steps pull attention forward, so vague bounds invite stopping early.
+- **Exhaustive.** Write "every modified model accounted for", not "produce change list". Exhaustive bounds force digging. Apply them to flat reference too: "every rule applied".
 
 ## Skill layout
 
-Every skill uses one skeleton:
+Build every skill on one skeleton:
 
-- **Title**: `# <Name>`, the skill's name in title case.
-- **Intro**: one to three sentences on what the skill produces and when to skip it.
-- **`## Steps`**: one numbered list, each item `1. **Verb.** text`, with no blank lines between items. Sub-cases are bullets under their step. A step whose detail runs past a short paragraph keeps only the action and names the reference section that holds the rest.
-- **Reference sections**: `##` headings named for their subject, holding bullets (`- **Term.** text`), a table or a template. Reference only some branches reach goes in a separate file behind a pointer.
-- **`## Done when`**: the last section, whenever the skill has a completion criterion.
-- **Questions**: every question to the user is a _choice_ or a _review_, and the step that asks names which, linking [`references/asking.md`](../../references/asking.md).
+- **Title.** `# <Name>`: skill name in title case.
+- **Intro.** One to three sentences: what skill produces, when to skip it.
+- **`## Steps`.** One numbered list, items `1. **Verb.** text`, no blank lines between. Put sub-cases in bullets under their step. When step detail runs past short paragraph, keep only action and name reference section holding rest.
+- **Reference sections.** `##` headings named for subject. Fill with bullets (`- **Term.** text`), table or template. Move reference that only some branches reach to separate file behind pointer.
+- **`## Done when`.** Last section, whenever skill has completion criterion.
+- **Questions.** Make every question to user _choice_ or _review_. Name which in asking step, linking [`references/asking.md`](../../references/asking.md).
 
 ## Invocation
 
-- **User-invoked** is the default: set `disable-model-invocation: true`, and write the `description` as a one-line summary for the human, with no trigger list. It costs no context, and only the human typing its name can reach it.
-- **Model-invoked** only when the agent must reach the skill on its own, or another skill must. Omit `disable-model-invocation`, and write the description as a pointer. It stays loaded on every turn.
-- **Shared reference** that two user-invoked skills both need goes in a plain file both point at, since neither can invoke the other.
+- **User-invoked by default.** Set `disable-model-invocation: true`. Write `description` as one-line summary for human, no trigger list. Costs no context; only human typing its name reaches it.
+- **Model-invoked when needed.** Use only when agent or another skill must reach skill on its own. Omit `disable-model-invocation`. Write description as pointer. Stays loaded every turn.
+- **Shared reference.** When two user-invoked skills need same reference, put it in plain file both point at. Neither can invoke the other.
