@@ -6,7 +6,7 @@ The commands behind the tracker verbs the kit's skills name, for a project whose
 
 | Verb | tix |
 |---|---|
-| list notes | `tix ls --all` for tickets, `tix docs ls` for docs |
+| list notes | `tix ls --all` for tickets, `tix doc ls` for docs, `tix ls --type T` for the docs of one type |
 | notes near a note | `tix context REF` |
 | show a note | `tix show REF`, which numbers the criteria |
 | show a task with its feature | `tix show REF --with-parent` |
