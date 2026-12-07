@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Builds a feature's planned tasks, independent ones in parallel, routed by scope. A small task is built in the session; a medium or large one goes to an implementor agent. The feature gets one review at the end from parallel reviewers. Use when picking up the next task or building a feature's tasks.
+description: "Builds a feature's planned tasks, small ones in session and larger ones in implementor agents, then runs one review. Use when picking up the next task."
 argument-hint: [task]
 ---
 

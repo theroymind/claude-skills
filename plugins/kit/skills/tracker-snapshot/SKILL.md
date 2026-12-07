@@ -1,6 +1,7 @@
 ---
 name: tracker-snapshot
-description: Write a read-only snapshot of an outside issue tracker project to .tix/tracker.json, so the Herdr work-map panel can show it next to the local tix tickets. Use when the user asks to sync, snapshot or refresh the tracker, the project map or the work map, or runs /kit:tracker-snapshot with a project name, URL or issue id. With no arguments, it takes the project from the ticket key in the current branch name.
+description: Write a read-only snapshot of a tracker project to .tix/tracker.json for the Herdr work-map panel. Takes a project name, URL or issue id; defaults to the branch's ticket.
+disable-model-invocation: true
 ---
 
 # Tracker snapshot

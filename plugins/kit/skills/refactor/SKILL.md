@@ -1,6 +1,7 @@
 ---
 name: refactor
-description: Finds one large piece of a codebase to simplify, weighs at least two shapes for it, and hands the chosen one to `feature`. Use when the user asks what to refactor, where complexity can be cut, or to simplify a system or module.
+description: "Finds one large piece of a codebase to simplify, weighs at least two shapes, and hands the chosen one to feature."
+disable-model-invocation: true
 argument-hint: [area or module]
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: pitch
-description: Writes a one-page architecture pitch for the team, a before and after view of a change that makes one concept that is built several ways into one shape, and publishes it as a tracker doc. Use when the user asks for a pitch, an architecture doc, a doc to share a refactor or cleanup idea, or a write-up of a shape chosen in `refactor`.
+description: "Writes a one-page before and after architecture pitch for the team and publishes it as a tracker doc."
+disable-model-invocation: true
 argument-hint: [idea, ticket or chosen shape]
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: review
-description: Reviews a change or module for bugs, shape and cost through four lenses (correct, modular, composed, performance) and returns ranked findings, no edits. Use on a diff, a PR, a branch or a module when the user asks for a review, a second opinion on structure or approach, or whether a change fits the architecture; `implement` runs it once on a finished feature that has a task marked for review.
+description: "Reviews a diff, PR, branch or module for bugs, shape and cost through four lenses and returns ranked findings, no edits. Use when the user asks for a review or a second opinion on structure."
 argument-hint: [diff | PR | branch | path]
 ---
 
