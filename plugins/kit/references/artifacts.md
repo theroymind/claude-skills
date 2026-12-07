@@ -12,6 +12,7 @@ A project with a `.tix/config.yml` keeps its features, tasks and ideas where tha
 | Feature docs | `docs/features/<feature>/<feature>.md` |
 | Tasks | `docs/features/<feature>/tasks/<task>.md` |
 | Ideas | `docs/ideas/<idea>.md` |
+| Pitches | `docs/pitches/<pitch>.md` |
 | Note templates | `docs/templates/` |
 | Review profile | `.claude/kit/review.md` |
 
