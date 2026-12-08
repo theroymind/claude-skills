@@ -24,7 +24,7 @@ Card                                    Card { title, has_footer, footer_text, h
     TaskList   tasks
 ```
 
-- **Agnostic primitives.** Slot draws bordered box; bar draws ratio. Build domain compositions (item slot = slot + icon + count + cooldown) in app or game layer, from primitives.
+- **Agnostic primitives.** Slot draws bordered box; bar draws ratio. Build domain compositions (item slot = slot + icon + count + cooldown) in app or game layer, from primitives. Primitive displays what it's given: no fetch, no app state, no business rule.
 - **Decorations as siblings.** Layer decorations as siblings in tree (depth stack, `zstack`, overlapping children), not as callbacks or render props (`overlay_fn`, `content_fn`) injected into primitive. Everything that draws is visible node.
 - **Children over content props.** Pass content as children. Prop holding markup, or array of objects each rendering chunk, is subcomponent caller writes in loop.
 - **Shared state through context.** Compound parts share state through context (`provide`/`inject`, context object, parent handle). Parent provides read-only state plus mutator functions; each part reads it. Call site stays pure structure.
