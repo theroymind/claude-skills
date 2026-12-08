@@ -1,0 +1,27 @@
+# Dispatch
+
+Rules for step 2 of [implement](SKILL.md): how to launch implementors and what each brief holds.
+
+## Launching
+
+- **One brief file per agent.** Write it outside repo, such as `<scratchpad>/<task>.md`. Give agent only that path.
+- **Launch as session says.** When session's instructions say how to launch agents, such as in terminals of their own, launch that way and name report file in brief. Otherwise use Agent tool; report is agent's final message.
+- **Wait per report.** Wait on each report file with its own background command `sh <skill folder>/await.sh REPORT`. `<skill folder>` is `${CLAUDE_SKILL_DIR}`, or folder that holds `SKILL.md` when that shows unexpanded. Verify task when its command returns.
+- **Message only with work.** Message agent only with work, such as findings to fix. Agent woken after its prompt cache's lifetime, a few minutes, pays to rebuild its whole context.
+- **Independent parts.** Give large task with independent parts one implementor per part. Run part that builds on another after it, and say in its brief what earlier part built.
+- **Session-only tool.** When task needs tool only session can launch, such as image generator run as sub-session, build it in session at any `scope`. Implementor without that tool ships placeholder.
+- **Shared file.** Build tasks or parts that list same file one after other. Task more tasks depend on goes first; other joins next batch.
+
+## Brief
+
+Implementor already knows its method (`build`), leaves tree uncommitted, and loads repo's `CLAUDE.md` on its own. Write in brief what it can't know:
+
+- **Where.** Repo or worktree path, task ref, and report file when session uses one.
+- **Read first.** Show command for task with its feature, never paraphrase: command prints criteria numbered. Then commits worth reading with `git show HASH`, and existing files, functions and types to build on.
+- **Tick.** Tick command, and command that lists unticked criteria.
+- **Out of scope.** Other tasks, including ones building beside it in same tree, and files this task leaves alone.
+- **Open choices.** Anything feature left to judgement. Agent picks simplest sound option and reports it.
+- **Tests.** Behaviour to cover, and existing tests likely to break. Agent updates those without weakening them.
+- **Gates.** Exact test and check commands, all passing before agent reports. Keep slow check out (Gates in [implement](SKILL.md)): name it as check agent leaves to you, and give agent only part its task touches, such as one test file or one scenario.
+- **Hand checks.** Each hand check of feature this task makes checkable. Agent leaves shortest way to reach that state, such as setup script, link or story, where project keeps them, and names it in report.
+- **Design.** For task built to match design, design's file. Agent compares its screenshots with it before reporting.

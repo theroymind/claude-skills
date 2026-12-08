@@ -1,0 +1,22 @@
+# Feature review
+
+Rules for step 7 of [implement](SKILL.md): one review of whole feature, after its last task is approved.
+
+## Steps
+
+1. **Mark** feature in review.
+2. **Dispatch** reviewers at once (Reviewers). Give each `kit:reviewer` repo path, feature ref, feature's commits and lenses it walks. List commits by trailer, never from memory or range, since other features land in between: `git log --reverse --format='%h %s' -E --grep='^Ticket: (FEATURE|TASK|TASK)$'`, with trailer values of feature and each of its tasks (Delivery in [implement](SKILL.md)).
+3. **Merge** findings into one ranked list, one row per issue. When two reviewers give different fixes for same issue, or two findings contradict, read code they cite and pick one. Give reason in Report.
+4. **Fix** findings worth acting on. Use fresh implementors in parallel, one per group of findings that share no files, or fix small ones yourself. Run gates. Commit fixes with feature's `Ticket:` trailer.
+5. **Close.** Set `review=done` on every task review covered, and start feature again.
+6. **Report** findings, what was fixed and what was left. Then go on as mode says.
+
+## Reviewers
+
+- **Correct.** Alone.
+- **Shape.** Modular and Composed, plus language rules and lenses project's review profile adds, when change has any.
+- **Performance.** Alone only when change adds or changes loop, allocation, or file or network work in code that runs per frame, per request or per row. Otherwise Shape reviewer walks it too. Drawing one more widget each frame is not enough.
+
+## Review per task
+
+When user asks for review per task, review each task after Verify same way, over its uncommitted diff, before its commit.
