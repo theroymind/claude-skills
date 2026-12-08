@@ -10,16 +10,16 @@ Builds the tasks `feature` wrote in batches of ready tasks, in parallel, commits
 
 ## Steps
 
-1. **Pick the batch.** With tasks in `$ARGUMENTS`, the batch is those tasks. Otherwise it is every ready task of every feature, which builds in parallel since none waits on another. Show each with its feature, start each one, and start each feature too while it is still to do. Then tell the user which tasks you picked, in one line.
+1. **Pick the batch.** With tasks in `$ARGUMENTS`, the batch is those tasks. Otherwise it is every ready task of every feature, which builds in parallel since none waits on another. Show each with its feature, start each one, and start each feature too while it is still to do. Then tell the user which tasks you picked, in one line. With Request delivery, check the session's branch first (Delivery).
 2. **Build the batch** at once, each task by its `scope`:
    - `medium` or `large`: dispatch one `kit:implementor` per task (Dispatch), all before building anything yourself.
    - `small`: load `kit:build` with the Skill tool and build it yourself while the implementors run, ticking each criterion as soon as its code and tests pass.
 3. **Verify** each task as soon as its report arrives, without waiting for the rest of the batch (Dispatch). Check each task in its worktree from its report and its ticked criteria. Read its diff only where the report flags something, where a gate fails, or when its `review` is `none`, since the feature's reviewers read the rest. Check a criterion a screenshot proves from the report's line on that screenshot and any state saved beside it, and read the image only where the report flags it or nothing else can settle the criterion: an image stays in the context for the rest of the session, and the Report hands every screenshot to the user. Untick any ticked criterion the change doesn't meet. Send gate failures back to the task's implementor, or fix them yourself on a small task, then verify again. When a criterion isn't met and the fix isn't obvious, report the gap and ask as a choice ([asking](../../references/asking.md)) before going on.
-4. **Commit** each task once, in its own commit, in its worktree. Tick any criterion the change meets that is still unticked, mark the task done, and commit the task's code and ticks together with a `Ticket: REF` trailer (Gates says which run counts). Then land the worktrees one at a time (Worktrees), and once the whole batch has landed, run the slow checks (Gates). When `CLAUDE.md` says where the project documents its architecture, a change that moves a module's shape updates that doc in the same commit.
+4. **Commit** each task once, in its own commit, in its worktree. Tick any criterion the change meets that is still unticked, mark the task done, and commit the task's code and ticks together with its `Ticket:` trailer (Delivery; Gates says which run counts). Then land the worktrees one at a time (Worktrees), pushing when Delivery says, and once the whole batch has landed, run the slow checks (Gates). When `CLAUDE.md` says where the project documents its architecture, a change that moves a module's shape updates that doc in the same commit.
 5. **Report** the batch in the chat: per task, what changed, the decisions made, anything flagged, the path of each screenshot, and the open hand checks, each with the command that shows it. Name each commit as `git show HASH` and each task by its show command. Then go on as the mode says (Modes).
 6. **Approve**, in manual mode from the reply, and unattended at once. For changes to a task, start it again, then brief a fresh implementor that starts from `git show HASH`, or fix it yourself on a small task, then repeat from step 3 and commit the fix with the same trailer. On approval, go back to step 1 for the next batch; once a feature has no ready task left, go to step 7 for it.
-7. **Review** each feature once, after its last task is approved, when any of its tasks has `review` `pending` (Feature review).
-8. **Finish the feature** once every task is done and the user confirms the feature's criteria (Modes says when no confirmation is due): fold anything that must outlast the feature into the project's architecture docs, when it has them, delete the feature's doc and its tasks, and commit that as `Finish <feature>` with a `Ticket: REF` trailer.
+7. **Review and deliver** each feature once, after its last task is approved. Review it when any of its tasks has `review` `pending` (Feature review). Then deliver it as its row in Delivery says.
+8. **Finish the feature** once every task is done and the user confirms the feature's criteria (Modes says when no confirmation is due): fold anything that must outlast the feature into the project's architecture docs, when it has them, delete the feature's doc and its tasks, and commit that as `Finish <feature>` with the feature's `Ticket:` trailer (Delivery).
 
 ## Modes
 
@@ -27,7 +27,21 @@ The mode is unattended unless `$ARGUMENTS` holds the word `manual`. The user cha
 
 - **Unattended.** Go from each Report straight to the next step, without ending the turn. Run the feature review and its fixes the same way. Finish a feature with no open hand check without asking. Leave a feature with an open hand check unfinished. End the run with one report: every commit, every decision made in the user's place, and every open hand check with the command that shows it.
 - **Manual.** End the turn after each Report asking for approval as a review ([asking](../../references/asking.md)). Finish a feature only on the user's word.
-- **Both.** Ask a choice as soon as a criterion can't be met as written or a task contradicts the code (step 3), and keep building the tasks that question doesn't touch. When `CLAUDE.md` says to push, push after each landing.
+- **Both.** Ask a choice as soon as a criterion can't be met as written or a task contradicts the code (step 3), and keep building the tasks that question doesn't touch.
+
+## Delivery
+
+Delivery says where tasks land, which trailer each commit carries, and how the work leaves the machine. It is Request when the project's `CLAUDE.md` says it delivers by merge request, such as with the line `Delivery: merge request`. Otherwise it is Direct.
+
+| Variant | Task lands on | Trailer | Push | Deliver |
+|---|---|---|---|---|
+| Direct (default) | session's branch | `Ticket: REF`, the task's ref, or the feature's on a feature commit | after each landing, when `CLAUDE.md` says to push | nothing more |
+| Request | session's branch | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review | open one request, record its URL, never merge |
+
+- **No external id.** When a Request feature has no external id, its commits carry Direct's trailers.
+- **Default branch.** With Request, when the session's branch is the project's default branch, ask a choice ([asking](../../references/asking.md)) before building: stop so the user moves to the ticket's branch (recommended), or deliver this run Direct.
+- **Open the request** from the session's branch to the default branch, titled with the feature's title and linking its external URL. Use the command `CLAUDE.md` names, else the forge's CLI, such as `glab mr create` for GitLab or `gh pr create` for GitHub.
+- **Record the URL** on the feature by setting the property `request=URL` (Tracker).
 
 ## Tracker
 
@@ -73,7 +87,7 @@ The gates are the repo's test and check commands. A **slow check** is one that r
 ## Feature review
 
 1. Mark the feature in review.
-2. Dispatch the reviewers at once, each a `kit:reviewer` with the repo path, the feature ref, the feature's commits, and the lenses it walks. List the commits by their trailers, never from memory or a range, since other features land in between: `git log --reverse --format='%h %s' -E --grep='^Ticket: (FEATURE|TASK|TASK)$'` with the feature's ref and each of its tasks'.
+2. Dispatch the reviewers at once, each a `kit:reviewer` with the repo path, the feature ref, the feature's commits, and the lenses it walks. List the commits by their trailers, never from memory or a range, since other features land in between: `git log --reverse --format='%h %s' -E --grep='^Ticket: (FEATURE|TASK|TASK)$'` with the trailer values of the feature and each of its tasks (Delivery).
    - **Correct**, alone.
    - **Shape**: Modular and Composed, plus the language rules and the lenses the project's review profile adds, when the change has any.
    - **Performance**, alone only when the change adds or changes a loop, an allocation, or file or network work in code that runs per frame, per request or per row. Otherwise the Shape reviewer walks it too: drawing one more widget each frame is not enough.
@@ -86,4 +100,4 @@ When the user asks for a review per task instead, review each task after Verify 
 
 ## Done when
 
-Every task picked is committed, ticked, done and approved, each feature's review has run with its fixes committed, and every feature with no open hand check is deleted with its tasks.
+Every task picked is committed, ticked, done and approved, each feature's review has run with its fixes committed, each feature is delivered as its Delivery row says, and every feature with no open hand check is deleted with its tasks.

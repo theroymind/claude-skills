@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: plan-from-a-ticket-and-deliver-by-merge-request
 scope: medium
 review: pending
@@ -23,10 +23,10 @@ Add a `## Delivery` section to `implement` holding the variants table, with Dire
 
 ## Acceptance criteria
 
-- [ ] `implement` has a `## Delivery` section with one table, with rows Direct and Request.
-- [ ] Delivery is Direct when `CLAUDE.md` names none.
-- [ ] With Request, each task commit carries `Ticket:` with the feature's external id.
-- [ ] With Request, `implement` pushes the branch after the feature review and opens one request.
-- [ ] `implement` opens the request with the command `CLAUDE.md` names, else the forge's CLI.
-- [ ] With Request, `implement` asks a choice when the session's branch is the default branch.
-- [ ] `implement` records the request's URL on the feature, with the verb listed in `tix.md`.
+- [x] `implement` has a `## Delivery` section with one table, with rows Direct and Request.
+- [x] Delivery is Direct when `CLAUDE.md` names none.
+- [x] With Request, each task commit carries `Ticket:` with the feature's external id.
+- [x] With Request, `implement` pushes the branch after the feature review and opens one request.
+- [x] `implement` opens the request with the command `CLAUDE.md` names, else the forge's CLI.
+- [x] With Request, `implement` asks a choice when the session's branch is the default branch.
+- [x] `implement` records the request's URL on the feature, with the verb listed in `tix.md`.
