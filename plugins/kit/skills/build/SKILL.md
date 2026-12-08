@@ -1,28 +1,28 @@
 ---
 name: build
-description: Implements a change in thin, verified slices. Use for a quick fix made directly, or when building a task for `implement`.
+description: Implements a change in thin, verified slices. Use when adding or changing code directly, from a one-line fix to a small feature, or when building a task for `implement`.
 ---
 
 # Build
 
-Build one thin slice at a time, and leave the system working after each one. Planned work goes through `implement`, whose implementation agents follow this skill.
+Build one thin slice at a time, and leave system working after each one. Send planned work through `implement`, whose implementors follow this skill.
 
 ## Steps
 
-1. **Implement** the smallest complete piece.
-2. **Test** the behaviour that merits it: logic a reader could get wrong, a contract other code relies on, a case that has broken before. Skip tests that only cover lines or restate the code, since they break on every refactor and catch nothing. A bug fix starts with a test that reproduces the bug and fails before the fix. Run the tests before you have written about 100 lines.
-3. **Simplify.** Reread the diff top to bottom as a newcomer would. Cut every line, parameter, branch and type the task doesn't need; inline a helper that only renames one line; rename anything you had to stop and think about; flatten nesting into early returns. Done when each procedure reads as a short sequence of named steps and nothing left can go without losing behaviour. Run the tests again.
-4. **Verify** with the repository's own commands: tests, build, type check where the stack has one, and lint. Re-run a command only after the code has changed since its last clean run.
-5. **Commit** the slice with `commit` as soon as its gates pass, then move on to the next one. A quick fix made directly commits the same way, without waiting to be asked: an uncommitted fix in a shared tree blocks other sessions. Commit only the files the fix touched. Under `implement`, leave it uncommitted: `implement` commits the task once.
-6. **Report** what changed and why, the decisions made, what you noticed but didn't touch, and what the user or reviewer should check.
+1. **Implement** smallest complete piece.
+2. **Test** behaviour that merits it: logic reader could get wrong, contract other code relies on, case that has broken before. Skip tests that only cover lines or restate code: they break on every refactor and catch nothing. Start bug fix with test that reproduces bug and fails before fix. Run tests before you have written about 100 lines.
+3. **Simplify.** Reread diff top to bottom as newcomer would. Cut every line, parameter, branch and type task doesn't need. Inline helper that only renames one line. Rename anything you had to stop and think about. Flatten nesting into early returns. Run tests again. Done when each function reads as short sequence of named steps, and nothing left can go without losing behaviour.
+4. **Verify** with repository's own commands: tests, build, type check where stack has one, and lint. Re-run command only when code has changed since its last clean run.
+5. **Commit** slice with `commit` as soon as its gates pass, naming files slice touched. Then start next slice. Commit quick fix made directly same way, without waiting to be asked: uncommitted fix in shared tree blocks other sessions. Under `implement`, leave slice uncommitted: `implement` commits task once.
+6. **Report** what changed and why, decisions made, what you noticed but didn't touch, and what user or reviewer should check. Size report to change: for small change, one or two lines on what changed and anything to check.
 
 ## Rules
 
-- **Simplest thing that works.** Three similar lines are better than a premature abstraction. Wait for a third use before abstracting, and build nothing for hypothetical requirements.
-- **Plain over clever.** Write the version a reader already knows how to read: straight-line control flow, one idea per line, intermediate values named for what they mean, concrete types before generic ones. Choose the familiar language feature over the compact idiom. When the simple version and the fast version differ, write the simple one unless the task names the cost.
-- **One path per behaviour.** Extend the existing code path rather than growing a parallel one that does nearly the same thing.
-- **Stay in scope.** Touch only what the task needs. List anything else you notice under *Noticed but not touching* in your report, and offer to make tasks for it.
+- **Simplest thing that works.** Three similar lines are better than premature abstraction. Wait for third use before abstracting. Build nothing for hypothetical requirements.
+- **Plain over clever.** Write version reader already knows how to read: straight-line control flow, one idea per line, intermediate values named for what they mean, concrete types before generic ones. Choose familiar language feature over compact idiom. When simple version and fast version differ, write simple one unless task names cost.
+- **One path per behaviour.** Extend existing code path. Don't grow parallel one that does nearly same thing.
+- **Stay in scope.** Touch only what task needs. List anything else you notice under *Noticed but not touching* in report, and offer to make tasks for it.
 
 ## Done when
 
-Every behaviour that merits a test has one, every bug fix has its reproduction test, the full suite and build pass, the feature works end to end, and nothing is left uncommitted (except under `implement`, which commits).
+Every behaviour that merits test has one. Every bug fix has its reproduction test. Full suite and build pass. Feature works end to end. Nothing is left uncommitted, except under `implement`, which commits.
