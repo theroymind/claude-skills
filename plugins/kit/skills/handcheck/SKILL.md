@@ -15,7 +15,7 @@ Walks user through every open hand check: shows product in state each check need
 3. **Ask** one choice per check in group ([asking](../../references/asking.md)): Pass, Fail or Skip. Quote check's text in question, with its feature.
 4. **Record** every answer of group (Answers) before showing next group.
 5. **Repeat** steps 2 to 4 until every group has its answers. Then stop everything you started.
-6. **Deliver.** When `deliver` did not load this skill, load `kit:deliver` with Skill tool for each feature left with no open check, as [deliver](../deliver/SKILL.md) says.
+6. **Deliver.** When `deliver` did not load this skill, load `kit:deliver` with Skill tool for each feature left with no open check and every task done, as [deliver](../deliver/SKILL.md) says.
 7. **Report** per feature: checks passed, task logged for each fail, checks skipped, and whether feature is finished. When any task was logged, end with `/kit:orchestrate` and feature's id.
 
 ## Showing

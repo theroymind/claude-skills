@@ -53,6 +53,7 @@ Each input below makes tasks under existing feature doc.
   - expand: add new form beside old
   - migrate: move call sites in batches by package or folder, each batch one task that depends on expand
   - contract: delete old form, in task that depends on every batch
+  - with Stack: chain migrate batches, each on one before, and make contract depend on last batch
 - **Stack.** When feature ships as stack, each task is one request and depends on at most one task: the request it targets.
 
 ## Task sizing

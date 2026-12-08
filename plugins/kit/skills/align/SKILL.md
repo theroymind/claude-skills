@@ -20,7 +20,7 @@ One conversation that ends with user and you agreeing on what feature is and how
    - for feature that adds variant beside existing ones, such as second way to run session, new payment method or another storage backend: table and shape from [variants](../../references/variants.md)
 
    Done when you can predict user's next three answers and nothing is left open.
-4. **Choose next.** Ask one choice ([asking](../../references/asking.md)): spec, which writes feature doc (load `kit:spec`); pitch, which shares idea with team (load `kit:pitch`); or stop. Load chosen skill in this session. Done when chosen skill is loaded, or user chose stop.
+4. **Choose next.** Ask one choice ([asking](../../references/asking.md)): spec, which writes feature doc (load `kit:spec`); pitch, which shares idea with team (load `kit:pitch`); or stop. Load chosen skill in this session. When `spec` or `pitch` loaded this skill, return to it and load nothing. Done when chosen skill is loaded, or user chose stop.
 
 ## Ticket path
 

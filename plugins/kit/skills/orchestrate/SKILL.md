@@ -15,9 +15,9 @@ Builds tasks `breakdown` wrote, in parallel batches of ready tasks, with one com
    - `medium` or `large`: dispatch one `kit:implementor` per task, as [dispatch](dispatch.md) says. Dispatch all before building anything yourself.
    - `small`: load `kit:build` with Skill tool. Build task yourself while implementors run. Tick each criterion as soon as its code and tests pass.
 3. **Verify** each task as soon as its report arrives, without waiting for rest of batch (Verifying). Done when every ticked criterion is met and task's gates pass.
-4. **Commit** each task once, in its own commit, in its worktree. Tick every met criterion still unticked. Mark task done. Commit task's code, and its ticks when git tracks notes, together, with its `Ticket:` trailer ([landing](../../references/landing.md)). Land each worktree its Delivery row lands, one at a time (Worktrees in landing). When whole batch has landed, run slow checks (Gates in landing). When `CLAUDE.md` names architecture doc and change moves module's shape, update that doc in same commit.
+4. **Commit** each task in its own commit, as Commit in [landing](../../references/landing.md) says. Land each worktree its Delivery row lands, one at a time (Worktrees in landing). When whole batch has landed, run slow checks (Gates in landing).
 5. **Report** batch in chat. Per task: what changed, decisions made, anything flagged, path of each screenshot, and open hand checks, each with command that shows it. Name each commit as `git show HASH` and each task by its show command. Then go on as mode says (Modes).
-6. **Approve.** In manual mode, wait for reply. Unattended, approve at once. For changes to task: start it again, brief fresh implementor that starts from `git show HASH` (or fix small task yourself), repeat from step 3, and commit fix with same trailer. On approval, go to step 1 for next batch. When feature has no ready task left, load `kit:deliver` with Skill tool for it, and say whether mode is unattended.
+6. **Approve.** In manual mode, wait for reply. Unattended, approve at once. For changes to task: start it again, brief fresh implementor that starts from `git show HASH` (or fix small task yourself), repeat from step 3, and commit fix with same trailer. On approval, go to step 1 for next batch. When every task of feature is done, load `kit:deliver` with Skill tool for it, and say whether mode is unattended.
 
 ## Modes
 
@@ -32,6 +32,7 @@ Mode is unattended unless `$ARGUMENTS` holds word `manual`. User changes mode at
 - **Where.** Check task in its worktree, from its report and its ticked criteria.
 - **Diff.** Read diff only where report flags something, where gate fails, or when task's `review` is `none`. Feature's reviewers read rest.
 - **Screenshots.** Check screenshot criterion from report's line on that screenshot and any state saved beside it. Read image only where report flags it or nothing else settles criterion. Image stays in context for rest of session, and Report hands every screenshot to user.
+- **Review per task.** When user asks for review per task, review each task after Verify as [feature review](../deliver/feature-review.md) says, over its uncommitted diff, before its commit.
 - **Unmet criterion.** Untick every ticked criterion change doesn't meet.
 - **Gate failure.** Send it back to task's implementor, or fix it yourself on small task. Then verify again.
 - **No obvious fix.** When criterion isn't met and fix isn't obvious, report gap and ask as choice ([asking](../../references/asking.md)) before going on.

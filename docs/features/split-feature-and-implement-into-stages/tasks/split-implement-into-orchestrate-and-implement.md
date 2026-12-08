@@ -3,7 +3,7 @@ type: task
 status: completed
 feature: split-feature-and-implement-into-stages
 scope: large
-review: pending
+review: done
 depends_on: []
 summary: orchestrate takes the batch loop, modes and dispatch; implement builds one task in session; both read one landing reference.
 created_at: 2026-12-08T18:22:24Z

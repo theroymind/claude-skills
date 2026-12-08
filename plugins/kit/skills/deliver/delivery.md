@@ -13,4 +13,3 @@ Rules for Request and Stack rows of Delivery in [deliver](SKILL.md). Table there
 - **Record its URL** on note that row's URL on column names: set property `request=URL`.
 - **Upstream.** Link request on feature's ticket and on ticket of each task it holds, when request opens, draft or ready. When feature's last request is ready, set feature and its tasks in review. Never set them in review while any request is draft.
 - **Mark ready.** Mark draft request ready with forge's CLI, such as `gh pr ready URL` for GitHub or `glab mr update URL --ready` for GitLab.
-- **After delivery.** Push each new commit on delivered branch once its gates pass. Push rebased branch with `--force-with-lease`.

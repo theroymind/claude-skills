@@ -16,6 +16,10 @@ Delivery says where task forks from and lands, and which trailer each commit car
 | Request | session's branch | session's branch | `Ticket: ID`: task's external id, else feature's, on every commit |
 | Stack | its dependency's branch, else session's branch | its own branch, never landed | `Ticket: ID`: task's external id, else feature's, on every commit |
 
+## Commit
+
+Commit each task once, in its worktree. Tick every met criterion still unticked. Mark task done. Commit task's code, and its ticks when git tracks notes, together, with its `Ticket:` trailer (Delivery). When `CLAUDE.md` names architecture doc and change moves module's shape, update that doc in same commit.
+
 ## Worktrees
 
 - **One per task.** Build every task in its own git worktree, including task built alone and task you build yourself. Main tree stays free for user and other sessions, whose uncommitted edits would fail gates or ride along in commit.
@@ -31,6 +35,7 @@ Delivery says where task forks from and lands, and which trailer each commit car
 - **One feature per run.** With Request, build one feature per run: feature session's branch is for. Every task lands on that branch, and branch holds one request. When several features have ready tasks, ask which as choice ([asking](asking.md)).
 - **Default branch.** With Request, when session's branch is project's default branch, ask choice before building: stop so user moves to ticket's branch (recommended), or deliver this run Direct.
 - **No external id.** When task and feature have no external id, use Direct's trailers.
+- **After delivery.** Once feature's request is open, push each new commit on delivered branch once its gates pass. Push rebased branch with `--force-with-lease`.
 
 ## Stack
 

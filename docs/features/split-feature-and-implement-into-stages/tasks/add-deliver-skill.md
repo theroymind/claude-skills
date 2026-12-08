@@ -3,7 +3,7 @@ type: task
 status: completed
 feature: split-feature-and-implement-into-stages
 scope: large
-review: pending
+review: done
 depends_on: [split-implement-into-orchestrate-and-implement]
 summary: deliver holds feature review, hand checks, push or draft request, merge detection and finish, and orchestrate loads it.
 created_at: 2026-12-08T18:22:24Z
