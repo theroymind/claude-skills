@@ -10,7 +10,7 @@ Builds tasks `feature` wrote, in parallel batches of ready tasks, with one commi
 
 ## Steps
 
-1. **Pick batch.** With Request or Stack delivery, run checks in [delivery](delivery.md) first. With tasks in `$ARGUMENTS`, batch is those tasks. Otherwise batch is every ready task of every feature. Show each task with its feature. Start each task, and each feature still to do. Set started for each feature you start. Tell user which tasks you picked, in one line. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them, and [upstream](../../references/upstream.md) maps upstream verbs.
+1. **Pick batch.** With Request or Stack delivery, run checks in [delivery](delivery.md) first. With tasks in `$ARGUMENTS`, batch is those tasks. Otherwise batch is every ready task of every feature. Show each task with its feature. Start each task, and each feature still to do. Set started for each task and feature you start. Tell user which tasks you picked, in one line. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them, and [upstream](../../references/upstream.md) maps upstream verbs.
 2. **Build batch** at once, each task by its `scope`:
    - `medium` or `large`: dispatch one `kit:implementor` per task, as [dispatch](dispatch.md) says. Dispatch all before building anything yourself.
    - `small`: load `kit:build` with Skill tool. Build task yourself while implementors run. Tick each criterion as soon as its code and tests pass.
@@ -49,8 +49,8 @@ Delivery says where task forks from and lands, which trailer each commit carries
 | Variant | Task forks from | Task lands on | Trailer | Push | Request | URL on | Finished when |
 |---|---|---|---|---|---|---|---|
 | Direct | session's branch | session's branch | `Ticket: REF`: task's ref, or feature's ref on feature commit | after each landing, when `CLAUDE.md` says to push | none | none | user confirms its criteria (Modes) |
-| Request | session's branch | session's branch | `Ticket: ID`: feature's external id, on every commit | at delivery, after feature review | one, from session's branch to default branch | feature | its request is merged |
-| Stack | its dependency's branch, else session's branch | its own branch, never landed | `Ticket: ID`: feature's external id, on every commit | at delivery, after feature review, every task's branch | one per task, bottom first, from its branch to its dependency's branch, else default branch | each task | every request is merged |
+| Request | session's branch | session's branch | `Ticket: ID`: task's external id, else feature's, on every commit | at delivery, after feature review | one, from session's branch to default branch | feature | its request is merged |
+| Stack | its dependency's branch, else session's branch | its own branch, never landed | `Ticket: ID`: task's external id, else feature's, on every commit | at delivery, after feature review, every task's branch | one per task, bottom first, from its branch to its dependency's branch, else default branch | each task | every request is merged |
 
 With Request or Stack, read [delivery](delivery.md) before step 1. It holds rules those two rows need. Direct needs none of them.
 

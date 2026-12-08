@@ -13,7 +13,7 @@ Rules for Request and Stack rows of Delivery in [implement](SKILL.md). Table the
 - **No external id.** When feature has no external id, use Direct's trailers.
 - **Open each request** row's Request column names. Title it with feature's title, followed by task's title for stack. Link feature's external URL. Use command `CLAUDE.md` names, else forge's CLI, such as `glab mr create` for GitLab or `gh pr create` for GitHub. Never merge it.
 - **Record its URL** on note that row's URL on column names: set property `request=URL`.
-- **Upstream.** Link request on feature's ticket. When feature's last request is open, set feature in review.
+- **Upstream.** Link request on feature's ticket and on ticket of each task it holds. When feature's last request is open, set feature and its tasks in review.
 - **After delivery.** Push each new commit on delivered branch once its gates pass. Push rebased branch with `--force-with-lease`.
 
 ## Stack

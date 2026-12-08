@@ -22,7 +22,7 @@ Commands behind tracker verbs kit's skills name, for project whose tracker is ti
 | Verb | tix |
 |---|---|
 | draft feature | `tix add --draft --type feature --description D --acceptance A... TITLE`. Use project's own name for its top type when it has one. Add `--external-id ID --external-url URL` when ask has external ref. Add `--set delivery=stack` when it ships as stack |
-| draft task | `tix add --draft --type task --parent FEATURE --description D --acceptance A... --file PATH... --set scope=S --set review=R --set summary=TEXT TITLE` |
+| draft task | `tix add --draft --type task --parent FEATURE --description D --acceptance A... --file PATH... --set scope=S --set review=R --set summary=TEXT TITLE`. Add `--external-id ID --external-url URL` when task has external ref |
 | depend, undepend | `tix dep REF DEPENDENCY...`, `tix undep REF DEPENDENCY...` |
 | open draft | `tix set REF status=S`. S is status key config maps to `open`, such as `todo` |
 | set property | `tix set REF KEY=VALUE`, such as `review=done` |
