@@ -26,9 +26,9 @@ The feature doc gains `## Design` and `## Out of scope` between Description and 
 
 ## Acceptance criteria
 
-- [ ] `plugins/kit/skills/` holds `align`, `spec`, `breakdown`, `orchestrate` and `deliver`, and no `feature`.
-- [ ] No file under `plugins/kit/`, `README.md` or `CLAUDE_MD_TEMPLATE.md` names the `feature` skill or `aligning.md`.
-- [ ] `plugins/kit/evals/run.sh --case 'no-fire-question'` passes.
+- [x] `plugins/kit/skills/` holds `align`, `spec`, `breakdown`, `orchestrate` and `deliver`, and no `feature`.
+- [x] No file under `plugins/kit/`, `README.md` or `CLAUDE_MD_TEMPLATE.md` names the `feature` skill or `aligning.md`.
+- [x] `plugins/kit/evals/run.sh --case 'no-fire-question'` passes.
 - [ ] Hand check: `/kit:align` on a fuzzy ask ends with a choice of spec, pitch or stop, and has written no file.
 - [ ] Hand check: `/kit:spec` after it asks about test seams, then shows a doc with Design and Out of scope.
 - [ ] Hand check: `/kit:breakdown FEATURE` in a fresh session produces tasks from the doc alone.
