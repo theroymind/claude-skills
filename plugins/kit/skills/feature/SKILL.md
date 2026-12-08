@@ -25,7 +25,7 @@ One conversation that ends in feature doc anyone reads in one minute, and tasks 
 5. **Break it into tasks.** Make each task one slice (Slicing). Start from project's task template when it has one. Write its description, files and criteria as Notes says. Set its dependencies, `scope` and `review` (Task sizing).
 6. **Save as drafts.** Write each note once, straight to tracker, as draft: draft stays out of ready tasks until approved. Draft feature, with its external ref when ask has one, and its `delivery` property set to `stack` when it ships as stack. Draft each task with its description, criteria, files, `scope`, `review` and summary. Then set dependencies. Done when tracker's lint passes on every draft. Without tracker, go to step 7 and write files at step 8.
 7. **Review.** Show feature doc in full, then variants table when feature has one, then one line per task: id, title, `scope`, `review`, dependencies and summary. End turn asking for approval as review ([asking](../../references/asking.md)). Name show command for task's full text, and offer to print in full any tasks user names. Apply changes to drafts in place (set property, set criterion, depend, undepend), lint, and show summary again, until user approves. Without tracker, show doc and every task in full.
-8. **Approve.** Open every draft. Without tracker, write files where [artifacts](../../references/artifacts.md) says. Commit notes. End with line that builds them, ready to paste: `/kit:implement` followed by id of each task that is ready now.
+8. **Approve.** Open every draft. Without tracker, write files where [artifacts](../../references/artifacts.md) says. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). End with line that builds them, ready to paste: `/kit:implement` followed by id of each task that is ready now.
 
 ## Ticket path
 
@@ -80,4 +80,4 @@ One conversation that ends in feature doc anyone reads in one minute, and tasks 
 
 ## Done when
 
-User approved doc and its tasks, no draft of them is left, lint passes, notes are committed, and reply ends with `/kit:implement` line.
+User approved doc and its tasks, no draft of them is left, lint passes, notes git tracks are committed, and reply ends with `/kit:implement` line.

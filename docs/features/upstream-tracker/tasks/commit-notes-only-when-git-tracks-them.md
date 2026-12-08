@@ -1,6 +1,6 @@
 ---
 type: task
-status: open
+status: done
 feature: upstream-tracker
 scope: small
 review: none
@@ -23,6 +23,6 @@ updated_at: 2026-12-08T17:51:47Z
 
 ## Acceptance criteria
 
-- [ ] Step 8 of `feature` commits notes only when git tracks them.
-- [ ] Done when of `feature` passes with notes that git ignores.
-- [ ] Step 4 of `implement` commits ticks only when git tracks the notes.
+- [x] Step 8 of `feature` commits notes only when git tracks them.
+- [x] Done when of `feature` passes with notes that git ignores.
+- [x] Step 4 of `implement` commits ticks only when git tracks the notes.
