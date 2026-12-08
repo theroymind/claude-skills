@@ -21,7 +21,9 @@ fail() {
 }
 
 [ -d "$tree" ] || fail "no worktree at $tree"
-[ "$session_tree" != "$tree" ] || fail "called from the task's own worktree: call it from the session's tree"
+case "$session_tree/" in
+"$first_tree/.claude/worktrees/"*) fail "called from a task's worktree ($session_tree): call it from the session's tree" ;;
+esac
 
 branch=$(git -C "$tree" branch --show-current)
 target=$(git -C "$session_tree" branch --show-current)

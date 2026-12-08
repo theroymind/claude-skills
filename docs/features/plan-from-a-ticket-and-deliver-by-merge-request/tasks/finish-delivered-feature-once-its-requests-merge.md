@@ -3,7 +3,7 @@ type: task
 status: completed
 feature: plan-from-a-ticket-and-deliver-by-merge-request
 scope: small
-review: pending
+review: done
 depends_on: [deliver-stacked-feature-as-one-request-per-task]
 summary: Each implement run checks the recorded requests and finishes the features whose every request merged.
 created_at: 2026-12-08T02:33:37Z

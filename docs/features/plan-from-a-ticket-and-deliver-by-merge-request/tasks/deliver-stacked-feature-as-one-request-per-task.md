@@ -3,7 +3,7 @@ type: task
 status: completed
 feature: plan-from-a-ticket-and-deliver-by-merge-request
 scope: medium
-review: pending
+review: done
 depends_on: [add-delivery-section-to-implement]
 summary: A stacked feature gives each task its own branch and request, each targeting the task it depends on.
 created_at: 2026-12-08T02:33:37Z

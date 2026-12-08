@@ -3,7 +3,7 @@ type: task
 status: completed
 feature: plan-from-a-ticket-and-deliver-by-merge-request
 scope: medium
-review: pending
+review: done
 depends_on: [land-tasks-on-sessions-branch]
 summary: implement reads trailer, push and request rules from one Delivery table, with Direct and Request rows.
 created_at: 2026-12-08T02:33:37Z

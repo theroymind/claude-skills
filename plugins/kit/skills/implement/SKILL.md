@@ -10,12 +10,12 @@ Builds the tasks `feature` wrote in batches of ready tasks, in parallel, commits
 
 ## Steps
 
-1. **Pick the batch.** First read the state of each recorded request from the forge's CLI, and finish each feature whose every request is merged (Delivery, step 8). With tasks in `$ARGUMENTS`, the batch is those tasks. Otherwise it is every ready task of every feature, which builds in parallel since none waits on another. Show each with its feature, start each one, and start each feature too while it is still to do. Then tell the user which tasks you picked, in one line. With Request delivery, check the session's branch first (Delivery).
+1. **Pick the batch.** With Request or Stack delivery, first run the checks in [delivery](delivery.md), which finish the features whose requests merged. With tasks in `$ARGUMENTS`, the batch is those tasks. Otherwise it is every ready task of every feature, which builds in parallel since none waits on another. Show each with its feature, start each one, and start each feature too while it is still to do. Then tell the user which tasks you picked, in one line.
 2. **Build the batch** at once, each task by its `scope`:
    - `medium` or `large`: dispatch one `kit:implementor` per task (Dispatch), all before building anything yourself.
    - `small`: load `kit:build` with the Skill tool and build it yourself while the implementors run, ticking each criterion as soon as its code and tests pass.
 3. **Verify** each task as soon as its report arrives, without waiting for the rest of the batch (Dispatch). Check each task in its worktree from its report and its ticked criteria. Read its diff only where the report flags something, where a gate fails, or when its `review` is `none`, since the feature's reviewers read the rest. Check a criterion a screenshot proves from the report's line on that screenshot and any state saved beside it, and read the image only where the report flags it or nothing else can settle the criterion: an image stays in the context for the rest of the session, and the Report hands every screenshot to the user. Untick any ticked criterion the change doesn't meet. Send gate failures back to the task's implementor, or fix them yourself on a small task, then verify again. When a criterion isn't met and the fix isn't obvious, report the gap and ask as a choice ([asking](../../references/asking.md)) before going on.
-4. **Commit** each task once, in its own commit, in its worktree. Tick any criterion the change meets that is still unticked, mark the task done, and commit the task's code and ticks together with its `Ticket:` trailer (Delivery; Gates says which run counts). A stacked task's ticks stay out of that commit, and its branch never lands (Delivery). Then land the worktrees one at a time (Worktrees), pushing when Delivery says, and once the whole batch has landed, run the slow checks (Gates). When `CLAUDE.md` says where the project documents its architecture, a change that moves a module's shape updates that doc in the same commit.
+4. **Commit** each task once, in its own commit, in its worktree. Tick any criterion the change meets that is still unticked, mark the task done, and commit the task's code and ticks together with its `Ticket:` trailer (Delivery; Gates says which run counts). Then land each worktree its Delivery row lands, one at a time (Worktrees), pushing when Delivery says, and once the whole batch has landed, run the slow checks (Gates). When `CLAUDE.md` says where the project documents its architecture, a change that moves a module's shape updates that doc in the same commit.
 5. **Report** the batch in the chat: per task, what changed, the decisions made, anything flagged, the path of each screenshot, and the open hand checks, each with the command that shows it. Name each commit as `git show HASH` and each task by its show command. Then go on as the mode says (Modes).
 6. **Approve**, in manual mode from the reply, and unattended at once. For changes to a task, start it again, then brief a fresh implementor that starts from `git show HASH`, or fix it yourself on a small task, then repeat from step 3 and commit the fix with the same trailer. On approval, go back to step 1 for the next batch; once a feature has no ready task left, go to step 7 for it.
 7. **Review and deliver** each feature once, after its last task is approved. Review it when any of its tasks has `review` `pending` (Feature review). Then deliver it as its row in Delivery says.
@@ -31,30 +31,19 @@ The mode is unattended unless `$ARGUMENTS` holds the word `manual`. The user cha
 
 ## Delivery
 
-Delivery says where tasks land, which trailer each commit carries, how the work leaves the machine, and when the feature is finished. It is Request when the project's `CLAUDE.md` says it delivers by merge request, such as with the line `Delivery: merge request`. It is Stack for such a project's feature whose description says it ships as a stack. Otherwise it is Direct.
+Delivery says where a task forks from and lands, which trailer each commit carries, how the work leaves the machine, and when the feature is finished. The steps read the feature's row.
 
-| Variant | Task lands on | Trailer | Push | Deliver | Finished when |
-|---|---|---|---|---|---|
-| Direct (default) | session's branch | `Ticket: REF`, the task's ref, or the feature's on a feature commit | after each landing, when `CLAUDE.md` says to push | nothing more | the user confirms its criteria (Modes) |
-| Request | session's branch | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review | open one request, record its URL, never merge | its request is merged |
-| Stack | its own branch, never landed | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review, every task's branch | open one request per task, record each URL, never merge | every task's request is merged |
+- **Direct**, unless the project's `CLAUDE.md` says it delivers by merge request, such as with the line `Delivery: merge request`.
+- **Stack**, in such a project, when the feature's `delivery` property is `stack`.
+- **Request**, in such a project, otherwise.
 
-- **No external id.** When a Request or Stack feature has no external id, its commits carry Direct's trailers.
-- **Default branch.** With Request, when the session's branch is the project's default branch, ask a choice ([asking](../../references/asking.md)) before building: stop so the user moves to the ticket's branch (recommended), or deliver this run Direct.
-- **Open the request** from the session's branch to the default branch, titled with the feature's title and linking its external URL. Use the command `CLAUDE.md` names, else the forge's CLI, such as `glab mr create` for GitLab or `gh pr create` for GitHub.
-- **Record the URL** on the feature by setting the property `request=URL` (Tracker).
-- **Read the state** of a recorded request with the forge's CLI, such as `glab mr view URL` or `gh pr view URL --json state`. A feature with a request still open or closed unmerged stays open, so a review comment can still become one of its tasks.
-- **After delivery**, push each new commit on a delivered branch once its gates pass, and a rebased stacked branch with `--force-with-lease`.
+| Variant | Task forks from | Task lands on | Trailer | Push | Request | URL on | Finished when |
+|---|---|---|---|---|---|---|---|
+| Direct (default) | session's branch | session's branch | `Ticket: REF`, the task's ref, or the feature's on a feature commit | after each landing, when `CLAUDE.md` says to push | none | none | the user confirms its criteria (Modes) |
+| Request | session's branch | session's branch | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review | one, from the session's branch to the default branch | the feature | its request is merged |
+| Stack | its dependency's branch, else the session's branch | its own branch, never landed | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review, every task's branch | one per task, bottom first, from its branch to its dependency's branch, else the default branch | each task | every request is merged |
 
-A stacked task differs from Request in these ways:
-
-- **Branch.** Name a stacked task's branch `<session's branch>-<task>`, unless `CLAUDE.md` names a pattern. Use `-`, not `/`: git can't hold a branch `x/y` beside a branch `x`.
-- **Worktree.** Fork its worktree from its dependency's branch, or from the session's branch when it has no dependency: `git worktree add -b <branch> <first worktree>/.claude/worktrees/<task> <base branch>`.
-- **Commit.** Commit its code on its own branch, in its worktree. Never land it with `land.sh`. Keep the worktree until its request is open, then remove it and keep the branch.
-- **Notes.** Tick its criteria and mark it done in the session's tree, where the tracker reads them, so its request holds only code. Give its implementor the tick command run from the session's tree. When git tracks the notes, commit them on the session's branch with the `Ticket:` trailer.
-- **Rebase.** After any commit on a stacked task's branch, such as a fix, rebase each branch above it, bottom first: `git rebase <dependency's branch>` in its worktree. Run the gates on each rebased branch before pushing.
-- **Open the requests** bottom first, one per task, from its branch to its dependency's branch, or to the default branch when it has no dependency. Title each with the feature's title and the task's title, and link the feature's external URL.
-- **Record each URL** on its task by setting the property `request=URL` (Tracker).
+With Request or Stack, read [delivery](delivery.md) before step 1. It holds the rules those two rows need, and Direct needs none of them.
 
 ## Tracker
 
@@ -85,7 +74,7 @@ The implementor already knows its method (`build`), leaves the tree uncommitted,
 
 ## Worktrees
 
-Every task builds in its own git worktree under the repo's first worktree's `.claude/worktrees/`, a task built alone and one you build yourself included: `git worktree add -b <task> <first worktree>/.claude/worktrees/<task>`, after adding that folder to the repo's `.gitignore` if it isn't there. The main tree stays free for the user and for other sessions, whose uncommitted edits would otherwise fail the gates or ride along in a commit. A stacked task's worktree forks and names its branch as Delivery says.
+Every task builds in its own git worktree under the repo's first worktree's `.claude/worktrees/`, a task built alone and one you build yourself included: `git worktree add -b <task> <first worktree>/.claude/worktrees/<task>`, after adding that folder to the repo's `.gitignore` if it isn't there. The main tree stays free for the user and for other sessions, whose uncommitted edits would otherwise fail the gates or ride along in a commit. A task forks from the branch its Delivery row names.
 
 Land a committed task with `sh <skill folder>/land.sh <task> <gate command>`, one at a time. Call it from the session's tree: tasks land on the session's branch, the one checked out there, which is a ticket's branch when the session runs in a linked worktree. It rebases the task onto that branch, runs the gates when that branch moved since the task forked, fast-forwards it, and removes the task's worktree and branch. On a conflict or a failed gate it stops and says what to fix; fix it in the worktree and land again.
 
@@ -100,12 +89,12 @@ The gates are the repo's test and check commands. A **slow check** is one that r
 ## Feature review
 
 1. Mark the feature in review.
-2. Dispatch the reviewers at once, each a `kit:reviewer` with the repo path, the feature ref, the feature's commits, and the lenses it walks. List the commits by their trailers, never from memory or a range, since other features land in between: `git log --reverse --format='%h %s' -E --grep='^Ticket: (FEATURE|TASK|TASK)$'` with the trailer values of the feature and each of its tasks (Delivery). With Stack, add `--branches`, since the commits sit on the task branches.
+2. Dispatch the reviewers at once, each a `kit:reviewer` with the repo path, the feature ref, the feature's commits, and the lenses it walks. List the commits by their trailers, never from memory or a range, since other features land in between: `git log --reverse --format='%h %s' -E --grep='^Ticket: (FEATURE|TASK|TASK)$'` with the trailer values of the feature and each of its tasks (Delivery).
    - **Correct**, alone.
    - **Shape**: Modular and Composed, plus the language rules and the lenses the project's review profile adds, when the change has any.
    - **Performance**, alone only when the change adds or changes a loop, an allocation, or file or network work in code that runs per frame, per request or per row. Otherwise the Shape reviewer walks it too: drawing one more widget each frame is not enough.
 3. Merge the findings into one ranked list, one row per issue. Where two reviewers give different fixes for the same issue, or two findings contradict, read the code they cite, pick one, and give the reason in the Report.
-4. Fix the ones worth acting on with fresh implementors in parallel, one per group of findings that share no files, or yourself when small. Run the gates, and commit the fixes with the feature's `Ticket:` trailer. With Stack, commit each fix on the branch of the task whose code it changes, then rebase the branches above it (Delivery).
+4. Fix the ones worth acting on with fresh implementors in parallel, one per group of findings that share no files, or yourself when small. Run the gates, and commit the fixes with the feature's `Ticket:` trailer.
 5. Set `review=done` on every task the review covered and start the feature again.
 6. Report the findings, what was fixed and what was left, then go on as the mode says (Modes).
 

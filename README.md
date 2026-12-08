@@ -15,7 +15,7 @@ feature → implement
 | `feature` | You want to plan a feature, or log an idea | A short feature doc and its tasks, each with a `scope` and a `review` flag. Given an outside ticket that already has acceptance criteria, such as a Linear URL, it takes the ticket path: it skips the intent questions and talks through only the approach, the architecture and how the work ships |
 | `implement` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor, then one review of the whole feature when a task asks for it. With no task named it builds every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:implement manual` stops for approval after each batch |
 
-`implement` delivers a feature in one of three ways, chosen by a `Delivery:` line in the project's `CLAUDE.md`:
+`implement` delivers a feature in one of three ways, chosen by a `Delivery:` line in the project's `CLAUDE.md` and, for a stack, by the choice made in `feature`:
 
 | Delivery | Tasks land on | Leaves the machine as | Finished when |
 |---|---|---|---|

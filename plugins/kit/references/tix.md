@@ -13,6 +13,7 @@ The commands behind the tracker verbs the kit's skills name, for a project whose
 | ready tasks of a feature | `tix ready --parent FEATURE`, which lists each task's `scope` and `review`. A draft stays out of it |
 | unticked criteria | `tix ac ls --open REF` |
 | open hand checks | `tix ac hand`, one `REF N TEXT` per line, each closed with `tix tick REF N` |
+| recorded requests | `tix show REF --json` on each started feature, and on each of its tasks when its `delivery` is `stack`: the `request` property holds the URL |
 | path of a note | `tix path REF`, for a ticket or a doc |
 | lint | `tix lint REF...` |
 
@@ -20,7 +21,7 @@ The commands behind the tracker verbs the kit's skills name, for a project whose
 
 | Verb | tix |
 |---|---|
-| draft a feature | `tix add --draft --type feature --description D --acceptance A... TITLE`, or the project's own name for its top type, with `--external-id ID --external-url URL` when the ask has an external ref |
+| draft a feature | `tix add --draft --type feature --description D --acceptance A... TITLE`, or the project's own name for its top type, with `--external-id ID --external-url URL` when the ask has an external ref, and `--set delivery=stack` when it ships as a stack |
 | draft a task | `tix add --draft --type task --parent FEATURE --description D --acceptance A... --file PATH... --set scope=S --set review=R --set summary=TEXT TITLE` |
 | depend, undepend | `tix dep REF DEPENDENCY...`, `tix undep REF DEPENDENCY...` |
 | open a draft | `tix set REF status=S`, with S the status key the config maps to `open`, such as `todo` |
