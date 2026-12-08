@@ -1,6 +1,6 @@
 # Dispatch
 
-Rules for step 2 of [implement](SKILL.md): how to launch implementors and what each brief holds.
+Rules for step 2 of [orchestrate](SKILL.md): how to launch implementors and what each brief holds.
 
 ## Launching
 
@@ -22,6 +22,6 @@ Implementor already knows its method (`build`), leaves tree uncommitted, and loa
 - **Out of scope.** Other tasks, including ones building beside it in same tree, and files this task leaves alone.
 - **Open choices.** Anything feature left to judgement. Agent picks simplest sound option and reports it.
 - **Tests.** Behaviour to cover, and existing tests likely to break. Agent updates those without weakening them.
-- **Gates.** Exact test and check commands, all passing before agent reports. Keep slow check out (Gates in [implement](SKILL.md)): name it as check agent leaves to you, and give agent only part its task touches, such as one test file or one scenario.
+- **Gates.** Exact test and check commands, all passing before agent reports. Keep slow check out (Gates in [landing](../../references/landing.md)): name it as check agent leaves to you, and give agent only part its task touches, such as one test file or one scenario.
 - **Hand checks.** Each hand check of feature this task makes checkable. Agent leaves shortest way to reach that state, such as setup script, link or story, where project keeps them, and names it in report.
 - **Design.** For task built to match design, design's file. Agent compares its screenshots with it before reporting.

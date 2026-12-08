@@ -1,10 +1,10 @@
 # Delivery by request
 
-Rules for Request and Stack rows of Delivery in [implement](SKILL.md). Table there says what differs between rows. These rules say how. Tracker verbs: [tix](../../references/tix.md). Upstream verbs: [upstream](../../references/upstream.md).
+Rules for Request and Stack rows of Delivery in [landing](../../references/landing.md) and [orchestrate](../orchestrate/SKILL.md). Tables there say what differs between rows. These rules say how. Tracker verbs: [tix](../../references/tix.md). Upstream verbs: [upstream](../../references/upstream.md).
 
 ## Before step 1
 
-- **Merged features.** Find each recorded request and read its state with forge's CLI, such as `gh pr view URL --json state` for GitHub or `glab mr view` for GitLab. Finish each feature whose every request is merged (step 8). Leave open feature with request still open, or closed unmerged, so review comment can still become one of its tasks.
+- **Merged features.** Find each recorded request and read its state with forge's CLI, such as `gh pr view URL --json state` for GitHub or `glab mr view` for GitLab. Finish each feature whose every request is merged (Finish feature in orchestrate). Leave open feature with request still open, or closed unmerged, so review comment can still become one of its tasks.
 - **One feature per run.** With Request, build one feature per run: feature session's branch is for. Every task lands on that branch, and branch holds one request. When several features have ready tasks, ask which as choice ([asking](../../references/asking.md)).
 - **Default branch.** With Request, when session's branch is project's default branch, ask choice before building: stop so user moves to ticket's branch (recommended), or deliver this run Direct.
 

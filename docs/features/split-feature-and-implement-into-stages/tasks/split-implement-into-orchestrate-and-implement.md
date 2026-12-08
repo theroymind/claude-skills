@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: split-feature-and-implement-into-stages
 scope: large
 review: pending
@@ -27,9 +27,9 @@ Move the batch loop of `implement` into a new `orchestrate` skill with its modes
 
 ## Acceptance criteria
 
-- [ ] `orchestrate` holds the pick, build, verify, commit, report and approve steps.
-- [ ] `orchestrate` holds Modes, and `dispatch.md` and `await.sh` sit in its folder.
-- [ ] `implement` builds one named task in session and dispatches no agent.
-- [ ] `references/landing.md` holds Worktrees, Gates and the fork, land and trailer columns of Delivery.
-- [ ] `land.sh` runs from the path `landing.md` names, for both skills.
-- [ ] `implementor.md` names `orchestrate` as its dispatcher.
+- [x] `orchestrate` holds the pick, build, verify, commit, report and approve steps.
+- [x] `orchestrate` holds Modes, and `dispatch.md` and `await.sh` sit in its folder.
+- [x] `implement` builds one named task in session and dispatches no agent.
+- [x] `references/landing.md` holds Worktrees, Gates and the fork, land and trailer columns of Delivery.
+- [x] `land.sh` runs from the path `landing.md` names, for both skills.
+- [x] `implementor.md` names `orchestrate` as its dispatcher.
