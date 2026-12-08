@@ -24,13 +24,15 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
 3. **Look through each lens.** Walk change once per lens: Correct, Modular, Composed, Performance, each with its web frontend items when they apply, then each language rule and each lens profile adds. Write down every candidate, with line that triggered it.
    - **Correct pass.** Hunt, don't glance. For each function, pick inputs its callers can send, and inputs today's data never sends. Follow them through.
    - **Modular and Composed passes.** Read each changed call site with entries around it: new `case` or registry entry is judged against its neighbours.
+   - **Code past diff.** When code step 1 read past diff shows structural problem any lens names, write it down as Refactor note candidate. Search no further than step 1 read.
 
    Done when every lens has its candidates, or line saying what it checked and found nothing. These lines become report's Lenses line.
-4. **Verify.** Drop every candidate that fails any of four checks. Review's value is that every finding is real.
+4. **Verify.** Drop every candidate that fails any check below. Review's value is that every finding is real.
    - **Real.** Confirm problem in code: trace concrete call path or input that hits it. For cost candidate, name scale at which it matters (per frame, per request, per row, n of what). When only run you can't make would confirm candidate, put it in note under table that says what would confirm it. Always trace Bug.
-   - **Introduced.** Read finding's lines in diff hunk, which shows what change put there; file alone cannot. Problem on line change left alone is Follow-up. Cite code change deleted by its old line (`file.js:old 44`). Anchor comment change made false to line that made it false.
+   - **Introduced.** Read finding's lines in diff hunk, which shows what change put there; file alone cannot. Bug on line change left alone is Follow-up. Structural problem there is Refactor note. Cite code change deleted by its old line (`file.js:old 44`). Anchor comment change made false to line that made it false.
    - **Fix resolves.** Every identifier in Fix exists where fix puts it.
    - **Not settled.** Drop finding that reverses decision already recorded for this work: in feature doc, plan, ticket, or where profile says decisions live.
+   - **Refactor note.** Hold Refactor note to Real, Fix resolves and Not settled. Skip Introduced: note is about code change left alone.
 5. **Check claims.** Treat every comment, doc line and test name change adds as claim to falsify. Check inward claim (about code it sits on) against that code. Search for outward claim (another module, caller, ticket, library's guarantee): nothing in diff can disprove it. Claim you cannot confirm is finding: cite it or delete it.
 6. **Rank.** Order by consequence:
    1. **Blocking:** finding that would stop merge on its own, such as pull request's failing CI.
@@ -41,14 +43,15 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
    6. Cost at scale project reaches.
    7. Local shape.
 
-   Open Issue of first three with their label. Keep findings worth acting on. Cut nit that changes nothing for next reader. Then read list once for two findings that contradict, and settle them. Done when list is in this order, with no contradictions.
-7. **Report** in Findings format, and end turn without editing. Under `deliver`, send back report and nothing else. For pull request, end as [pull requests](references/pull-request.md) says. Otherwise end turn asking which findings to apply, as review ([asking](../../references/asking.md)): "Reply with the numbers to apply."
+   Open Issue of first three with their label. Keep findings worth acting on. Keep at most three Refactor notes, ranked by branches, duplicate paths and pass-through layers their move removes. Cut nit that changes nothing for next reader. Then read list once for two findings that contradict, and settle them. Done when list is in this order, with no contradictions.
+7. **Report** in Findings format, and end turn without editing. Under `deliver`, send back report and nothing else. For pull request, end as [pull requests](references/pull-request.md) says. Otherwise end turn asking which findings to apply, as review ([asking](../../references/asking.md)): "Reply with the numbers to apply." When report holds Refactor notes, add: "and the R numbers to log as ideas."
+8. **Log** each Refactor note user picks as idea (Refactor notes). Done when every picked note is logged, or user picked none.
 
 ## Dispatch
 
 - **Inline.** Review inline by default.
 - **Agent.** Dispatch `kit:reviewer` with target only when context already holds other work that reading would crowd. `deliver` always dispatches.
-- **Agent's findings.** Finding from agent you dispatched by hand enters your table once it passes step 4 in your own reading.
+- **Agent's findings.** Finding or Refactor note from agent you dispatched by hand enters your report once it passes step 4 in your own reading.
 
 ## Target
 
@@ -83,16 +86,28 @@ Seen, no action: the `Hotel` import in `economy.js` is unused since this change.
 
 Follow-up: `src/payroll.js:12` rounds each wage before summing, which predates this change.
 
+Refactor notes:
+- R1. `src/board.js` (L): `Board` keeps jobs, room states and shift rosters, three groups that share no state, so a change to one group edits the file every caller of all three imports. Move rooms and shifts into `rooms.js` and `shifts.js`, keeping `Board` methods as facade.
+
 Lenses: Correct (none; traced `tick` with an empty board), Modular (1), Composed (none; no new options or flags), Performance (2), `rules/js.md` (none), `docs/money.md` (none; no money math changed).
 ```
 
 - **Concrete change.** Finding without concrete change is observation. Cut it or find the move.
 - **Follow-up.** Put Follow-up on its own line under table, never in it.
+- **Refactor notes.** List them under table, never in it, numbered R1 on, each as file, Size, Issue and Fix in one or two sentences. They never block merge and are never fixed in this change.
 - **Pipes.** Escape `|` inside cell as `\|`, so table holds together.
 - **Project rule.** Cite project rule from profile by its file, in Issue.
 - **Lenses line.** End every report with Lenses line: each lens from step 3 and each file step 2 read, by name, with its finding numbers or what it checked. When lens or file is missing from that line, review is not done: go back and walk it.
-- **Clean.** Clean is valid result: "No findings" and Lenses line.
+- **Clean.** Clean is valid result: "No findings" and Lenses line. Refactor notes can sit under "No findings".
+
+## Refactor notes
+
+Refactor note records structural problem in code review read past diff, so it outlives review.
+
+- **Log.** Log each picked note with tracker's log idea verb ([tix](../../references/tix.md)). Without tracker, write it to Ideas location in [artifacts](../../references/artifacts.md).
+- **Idea.** Title is Fix's move. Summary is Issue. Free text holds file list, Fix, and change under review that found it.
+- **Duplicate.** Before logging, list notes of type idea. When one already covers note's problem, skip note and name that idea in reply.
 
 ## Done when
 
-Report holds every verified finding in rank order, its Lenses line names every lens walked and every file step 2 read, and no file was edited.
+Report holds every verified finding in rank order, its Lenses line names every lens walked and every file step 2 read, and no file was edited. Only logged ideas are written, after user picks them.

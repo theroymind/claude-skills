@@ -23,7 +23,7 @@ Builds tasks `breakdown` wrote, in parallel batches of ready tasks, with one com
 
 Mode is unattended unless `$ARGUMENTS` holds word `manual`. User changes mode at any time by saying so.
 
-- **Unattended.** Go from each Report straight to next step, without ending turn. End run with one report: every commit, every decision made in user's place, and every open hand check with command that shows it.
+- **Unattended.** Go from each Report straight to next step, without ending turn. End run with one report: every commit, every decision made in user's place, every open hand check with command that shows it, and every Refactor note from every review, numbered R1 on, with its feature. With Refactor notes, end asking which to log, as Refactor notes in [deliver](../deliver/SKILL.md) says for Attended.
 - **Manual.** End turn after each Report, asking for approval as review ([asking](../../references/asking.md)).
 - **Both.** When criterion can't be met as written, or task contradicts code, ask choice at once. Keep building tasks that question doesn't touch.
 

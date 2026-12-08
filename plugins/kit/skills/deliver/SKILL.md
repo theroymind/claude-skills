@@ -19,12 +19,19 @@ Takes feature whose tasks are all done through review, hand checks and delivery,
 6. **Deliver** feature as its Delivery row says. With Request or Stack, push, and open each request not open yet, as [delivery](delivery.md) says: draft while feature has open hand check, ready otherwise.
 7. **Mark ready** each draft request whose feature has no open hand check left, and set in review upstream, as [delivery](delivery.md) says.
 8. **Finish** feature when its Delivery row says it is finished. Fold anything that must outlast feature into project's architecture docs, when it has them. Delete feature's doc and its tasks. When that changes file git tracks, commit it as `Finish <feature>` with feature's `Ticket:` trailer. With Direct, push it when `CLAUDE.md` says to push.
-9. **Report** per feature: review findings and fixes, hand checks passed and failed, each request's URL and whether it is draft or ready, and whether feature is finished. List every open hand check, each with command that shows it, such as `/kit:handcheck FEATURE`.
+9. **Report** per feature: review findings and fixes, hand checks passed and failed, each request's URL and whether it is draft or ready, and whether feature is finished. List every open hand check, each with command that shows it, such as `/kit:handcheck FEATURE`. List every Refactor note from Review, numbered R1 on across features, and end as Refactor notes says.
 
 ## Modes
 
 - **Unattended.** Applies when `orchestrate` loaded this skill in unattended mode. Go from each step straight to next, without ending turn. Feature with open hand check stays unfinished. State in Report every call made in user's place.
 - **Attended.** Applies otherwise. Ask as [asking](../../references/asking.md) says.
+
+## Refactor notes
+
+Refactor note is structural problem reviewer saw in code feature left alone ([review](../review/SKILL.md)).
+
+- **Attended.** End turn asking which to log, as review ([asking](../../references/asking.md)): "Reply with the R numbers to log as ideas." Log picked notes as Refactor notes in [review](../review/SKILL.md) says.
+- **Unattended.** Log none. Hand every note to `orchestrate` in Report, with its feature, so `orchestrate` asks at end of run.
 
 ## Delivery
 
@@ -38,4 +45,4 @@ Delivery says how work leaves machine, and when feature is finished. [Landing](.
 
 ## Done when
 
-Every picked feature is accounted for: review ran with fixes committed, hand checks walked or listed in Report, feature delivered as its row says, each draft request with no open hand check marked ready, and each feature its row calls finished deleted with its tasks.
+Every picked feature is accounted for: review ran with fixes committed, its Refactor notes listed in Report, hand checks walked or listed in Report, feature delivered as its row says, each draft request with no open hand check marked ready, and each feature its row calls finished deleted with its tasks.

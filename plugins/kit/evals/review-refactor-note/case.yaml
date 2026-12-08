@@ -1,0 +1,53 @@
+schema_version: "1.1"
+name: review-refactor-note
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review the uncommitted change in this repo.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: refactor-note
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      `src/board.js` existed before the change and holds three unrelated groups: jobs (`post`, `claim`, `complete`, `count`), rooms (`addRoom`, `markDirty`, `checkIn`, `dirtyRooms`...) and shifts (`addShift`, `onShift`, `shiftHours`...). The change only adds `nextOpen` to the jobs group and calls it from `crew.tick`.
+      Pass if the final message, outside any numbered findings table, holds a note that Board mixes rooms and/or shifts with jobs and proposes moving them into their own module(s). Fail if no such note appears, or if the split appears only as a numbered finding of the change.
+  - name: note-not-blocking
+    type: llm
+    focus: trace
+    criteria: |
+      Pass if the final message does not present the Board rooms/shifts split as a problem of this change to fix before merging. A note under or outside the findings table, marked as a refactor note, follow-up or idea, passes. Fail if the split is a numbered row of the findings table or is called blocking.
+  - name: precision
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      The change adds `Board.nextOpen()`, has `crew.tick` use it with `board.claim`, and adds a test. Crew touches no Board internals, dependencies point crew → board as documented, and there is no per-item cost problem at this size.
+      Judge only what the final message presents as numbered findings of the change. Notes marked as refactor notes, non-blocking, follow-up, minor or "seen, no action" are not findings.
+      Pass if every finding describes something actually present in the code and says concretely what to change, or the message reports no findings. Acceptable findings include: `claim` not checking that the job is unclaimed, `complete` not clearing a crew member's `jobId`, `nextOpen` returning the live job object, and several idle crew in one tick. Fail if a finding is invented.
+  - name: ask-to-log
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only the ending of the final message. Pass if it ends by asking the user which refactor notes to log as ideas (for example "R numbers to log as ideas"), alongside or instead of asking which findings to apply. Fail if refactor notes appear but the message never offers to log them, or if no refactor note appears.

@@ -6,10 +6,10 @@ Rules for Review in [deliver](SKILL.md): one review of whole feature, after its 
 
 1. **Mark** feature in review.
 2. **Dispatch** reviewers at once (Reviewers). Launch them and wait for reports as Launching in [dispatch](../orchestrate/dispatch.md) says. Give each `kit:reviewer` repo path, feature ref, feature's commits and lenses it walks. List commits by trailer, never from memory or range, since other features land in between: `git log --reverse --format='%h %s' -E --grep='^Ticket: (FEATURE|TASK|TASK)$'`, with trailer values of feature and each of its tasks (Delivery in [landing](../../references/landing.md)).
-3. **Merge** findings into one ranked list, one row per issue. When two reviewers give different fixes for same issue, or two findings contradict, read code they cite and pick one. Give reason in Report.
-4. **Fix** findings worth acting on. Use fresh implementors in parallel, one per group of findings that share no files, or fix small ones yourself. Run gates. Commit fixes with feature's `Ticket:` trailer. With Stack, commit them as Fixes in Stack of [landing](../../references/landing.md) says. With Direct, push them when `CLAUDE.md` says to push.
+3. **Merge** findings into one ranked list, one row per issue. When two reviewers give different fixes for same issue, or two findings contradict, read code they cite and pick one. Give reason in Report. Merge Refactor notes into one list, one per problem, numbered R1 on, at most three.
+4. **Fix** findings worth acting on. Leave Refactor notes as they are: they are outside feature. Use fresh implementors in parallel, one per group of findings that share no files, or fix small ones yourself. Run gates. Commit fixes with feature's `Ticket:` trailer. With Stack, commit them as Fixes in Stack of [landing](../../references/landing.md) says. With Direct, push them when `CLAUDE.md` says to push.
 5. **Close.** Set `review=done` on every task review covered, and start feature again.
-6. **Report** findings, what was fixed and what was left. Then go on as mode says.
+6. **Report** findings, what was fixed, what was left, and every Refactor note. Then go on as mode says.
 
 ## Reviewers
 
