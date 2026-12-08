@@ -20,7 +20,7 @@ The commands behind the tracker verbs the kit's skills name, for a project whose
 
 | Verb | tix |
 |---|---|
-| draft a feature | `tix add --draft --type feature TITLE`, or the project's own name for its top type, with `--external-id ID --external-url URL` when the ask has an external ref |
+| draft a feature | `tix add --draft --type feature --description D --acceptance A... TITLE`, or the project's own name for its top type, with `--external-id ID --external-url URL` when the ask has an external ref |
 | draft a task | `tix add --draft --type task --parent FEATURE --description D --acceptance A... --file PATH... --set scope=S --set review=R --set summary=TEXT TITLE` |
 | depend, undepend | `tix dep REF DEPENDENCY...`, `tix undep REF DEPENDENCY...` |
 | open a draft | `tix set REF status=S`, with S the status key the config maps to `open`, such as `todo` |

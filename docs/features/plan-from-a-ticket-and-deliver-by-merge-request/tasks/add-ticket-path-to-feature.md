@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: plan-from-a-ticket-and-deliver-by-merge-request
 scope: medium
 review: none
@@ -23,10 +23,10 @@ Add a ticket path to `feature` for an outside ticket that already has acceptance
 
 ## Acceptance criteria
 
-- [ ] Step 1 defines the ticket path: an outside ticket with acceptance criteria.
-- [ ] On the ticket path, step 2 is skipped.
-- [ ] On the ticket path, step 3 covers approach, types, modules, boundaries and variants.
-- [ ] When the project delivers by request, step 3 asks one choice: one request or a stack.
-- [ ] Notes defines the ticket's feature note: ticket title, external ref, ticket criteria.
-- [ ] The description of that note holds how it works and each decision made.
-- [ ] For a stack, each task is one request with at most one dependency.
+- [x] Step 1 defines the ticket path: an outside ticket with acceptance criteria.
+- [x] On the ticket path, step 2 is skipped.
+- [x] On the ticket path, step 3 covers approach, types, modules, boundaries and variants.
+- [x] When the project delivers by request, step 3 asks one choice: one request or a stack.
+- [x] Notes defines the ticket's feature note: ticket title, external ref, ticket criteria.
+- [x] The description of that note holds how it works and each decision made.
+- [x] For a stack, each task is one request with at most one dependency.
