@@ -11,7 +11,7 @@ Walks user through every open hand check: shows product in state each check need
 
 ## Steps
 
-1. **List** open hand checks (Tracker). With `$ARGUMENTS`, keep only that feature's. Group checks that one state of product shows. When none is open, say so and stop. Done when every open check sits in one group.
+1. **List** open hand checks. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Without tracker, hand checks are unticked criteria that start with `Hand check: ` in feature docs [artifacts](../../references/artifacts.md) locates. With `$ARGUMENTS`, keep only that feature's. Group checks that one state of product shows. When none is open, say so and stop. Done when every open check sits in one group.
 2. **Show** one group. Bring product to that state (Showing). Tell user, one line per check, what to do there and what to look for.
 3. **Ask** one choice per check in group ([asking](../../references/asking.md)): Pass, Fail or Skip. Quote check's text in question, with its feature.
 4. **Record** every answer of group (Answers) before showing next group.
@@ -40,10 +40,6 @@ Rules for every way:
 - **Fail.** Take user's note on what was wrong. Ask for one line when answer has none. Log task under check's feature, written and sized as [feature](../feature/SKILL.md) says (Notes, Task sizing), with note in its description. Open task. Leave check unticked.
 - **Skip.** Leave check unticked.
 - **User decides.** Tick hand check only on user's Pass, however right product looks to you.
-
-## Tracker
-
-Steps name tracker actions by verb. With tix they are commands in [tix](../../references/tix.md). Other tracker that `CLAUDE.md` names has its own. Without tracker, hand checks are unticked criteria that start with `Hand check: ` in feature docs [artifacts](../../references/artifacts.md) locates.
 
 ## Done when
 

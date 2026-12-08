@@ -1,33 +1,28 @@
 ---
 name: debug
-description: Root-cause debugging. Use when a test fails, a build breaks, something that worked has stopped working, behaviour doesn't match expectations, or an unexpected error appears.
+description: Root-cause debugging. Use when a test, build or behaviour that worked now fails, or an unexpected error appears.
 ---
 
 # Debug
 
-When something breaks, stop feature work and keep the evidence: error output, logs and repro steps. Build nothing on a failing test or a broken build.
+When something breaks, stop feature work and keep evidence: error output, logs and repro steps. Build nothing on failing test or broken build.
 
 ## Steps
 
-1. **Reproduce.** Make it fail on demand with the repository's focused-test command. Run the failing test on its own to rule out interference from other tests. If it won't reproduce, work out which kind of failure it is:
-   - *Timing*: add timestamps around the suspect area, widen race windows with delays, run under load.
-   - *Environment*: compare runtime versions, OS, environment variables and data (empty versus populated). Try a clean environment such as CI.
-   - *State*: look for state leaking between tests or requests (globals, singletons, shared caches). Run the scenario alone and then after other operations.
-   - *Random*: add targeted logging and an alert on the error signature, record the conditions, and come back when it recurs.
-2. **Localize.** Find the failing layer: UI, API, database, build tooling, an external service, or the test itself. For a regression, run `git bisect run <focused test command>` between a known-good commit and `HEAD`.
-3. **Reduce.** Strip code, config and input down to the smallest case that still fails.
-4. **Fix the root cause.** Keep asking why until you reach the cause, not just the place where it shows. If a list shows duplicate rows, fix the query that produces them; don't deduplicate in the UI. If the test is wrong rather than the code, fix the test. Never skip it.
-5. **Guard.** Add a regression test that fails without the fix and passes with it.
-6. **Verify.** Run the focused test, the full suite and the build, then check the original scenario end to end.
+1. **Reproduce.** Make it fail on demand with repository's focused-test command. Run failing test alone to rule out other tests. When it won't reproduce, find which type of failure it is (Won't reproduce).
+2. **Localize.** Find failing layer: UI, API, database, build tooling, external service, or test itself. For regression, run `git bisect run <focused test command>` between known-good commit and `HEAD`.
+3. **Reduce.** Strip code, config and input down to smallest case that still fails.
+4. **Fix root cause.** Fix where cause is, not where it shows: when list shows duplicate rows, fix query that produces them, not UI. When test is wrong and code is right, fix test. Never skip it. Keep fix free of unrelated changes.
+5. **Guard.** Add regression test that fails without fix and passes with it.
+6. **Verify.** Run focused test, full suite and build. Check original scenario end to end. Remove temporary logging, and any log that holds sensitive data. Keep error boundaries and error logging that records request context.
 
-Keep the fix free of unrelated changes, so it stays clear what fixed the bug.
+## Won't reproduce
 
-## Triage hints
-
-- **A test fails after your change.** If you changed the code it covers, decide whether the test or the code is wrong. If you didn't, suspect a side effect through shared state, imports or globals. If the test was already flaky, look at timing, ordering and external dependencies.
-
-Take temporary logging out once the regression test guards the fix, and always remove logs that contain sensitive data. Error boundaries and error logging that records request context stay.
+- **Timing.** Add timestamps around suspect area, widen race windows with delays, run under load.
+- **Environment.** Compare runtime versions, OS, environment variables and data (empty versus populated). Try clean environment such as CI.
+- **State.** Look for state leaking between tests or requests: globals, singletons, shared caches. Run scenario alone, then after other operations.
+- **Random.** Add targeted logging and alert on error signature. Record conditions. Come back when it recurs.
 
 ## Done when
 
-You can state the root cause, the regression test exists, and the full suite and build pass.
+You can state root cause, regression test exists, and full suite and build pass.

@@ -6,57 +6,62 @@ disable-model-invocation: true
 
 # Tracker snapshot
 
-Write one JSON file that describes a tracker project: its issues, their parents, their dependencies and their merge requests. The Herdr `work-map` mod reads it and joins it to tix tickets by `external_id`. Read the tracker only. Never change anything in it.
+Writes one JSON file that describes tracker project: its issues, their parents, their dependencies and their merge requests. Herdr `work-map` mod reads it and joins it to tix tickets by `external_id`. Read tracker only; never change anything in it.
 
-## Prefer the panel's sync
+## Steps
 
-1. Find the tix root. It is the nearest folder above the current one that has `.tix/config.yml`.
-2. Read `<tix root>/.tix/tracker-config.json`. It says which tracker this repo uses and how:
+1. **Find tix root.** It is nearest folder above current one that has `.tix/config.yml`.
+2. **Prefer panel's sync** (Panel sync). When `<tix root>/.tix/tracker-config.json` exists, tell user to press refresh button of Herdr `work-map` panel, then stop. When it doesn't exist and user wants panel to sync, offer to write it with them. Go on to step 3 only when panel can't sync (no key), or user asked you to make snapshot.
+3. **Find project** (Finding project). Done when you hold one project, or one issue tree.
+4. **Read tracker** (Reading). Done when you hold every field tracker's tools return.
+5. **Write** `<tix root>/.tix/tracker.json`, replacing any old one (Snapshot file). Check that file parses with `python3 -m json.tool`.
+6. **Report** which project you used and how you found it (named, branch, or tix tickets). Say how many items you wrote, and how many match tix ticket's `external_id`.
 
-   ```json
-   {
-     "provider": "linear",
-     "scope": { "type": "project", "ref": "<project id or URL>" },
-     "key_pattern": "[A-Z][A-Z0-9]*-\\d+",
-     "reviews": [{ "host": "git.example.com", "type": "gitlab" }],
-     "start": { "base_branch": "main", "branch_skill": "create-branch", "worktree": true }
-   }
-   ```
+## Panel sync
 
-   - `provider` is `linear` or `github`. Only `provider` is required.
-   - `scope` is a project (`ref`: a Linear project id or URL, or `owner/repo` on GitHub) or a tree (`"type": "tree", "key": "<issue key>"`). Without it, the sync reuses the project in `tracker.json`, else the issue key in the branch.
-   - `reviews` lists the hosts whose MR/PR links count, each with `type` `gitlab` or `github`. Links on other hosts are dropped.
-   - `start` holds this repo's branch steps for the panel's Start button.
-3. If the file exists, the Herdr `work-map` panel syncs this repo itself: tell the user to press its refresh button. It does a full sync when the snapshot is over 24 hours old or points at another scope, else only changed issues. Linear reads its key from `LINEAR_API_KEY` or the keychain (`security add-generic-password -s linear-api-key -a "$USER" -w`); GitHub uses `gh`'s login. Then stop.
-4. If the file doesn't exist and the user wants the panel to sync, offer to write it with them: ask for the provider, the project and the review hosts. Never guess a project.
-5. Otherwise, or when the panel can't sync (no key, or the user asked you to do it), make the snapshot by hand below.
+`tracker-config.json` says which tracker this repo uses and how:
 
-## By hand
+```json
+{
+  "provider": "linear",
+  "scope": { "type": "project", "ref": "<project id or URL>" },
+  "key_pattern": "[A-Z][A-Z0-9]*-\\d+",
+  "reviews": [{ "host": "git.example.com", "type": "gitlab" }],
+  "start": { "base_branch": "main", "branch_skill": "create-branch", "worktree": true }
+}
+```
 
-### Find the project
+- **`provider`.** `linear` or `github`. Only required field.
+- **`scope`.** Project (`ref`: Linear project id or URL, or `owner/repo` on GitHub) or tree (`"type": "tree", "key": "<issue key>"`). Without it, sync reuses project in `tracker.json`, else issue key in branch.
+- **`reviews`.** Hosts whose MR/PR links count, each with `type` `gitlab` or `github`. Links on other hosts are dropped.
+- **`start`.** This repo's branch steps for panel's Start button.
+- **What panel does.** Full sync when snapshot is over 24 hours old or points at another scope, else only changed issues.
+- **Keys.** Linear reads its key from `LINEAR_API_KEY` or keychain (`security add-generic-password -s linear-api-key -a "$USER" -w`). GitHub uses `gh`'s login.
+- **Writing config.** Ask user for provider, project and review hosts. Never guess project.
 
-1. If the user named a project, a project URL, or an issue id, use that project.
-2. Otherwise read the current branch with `git branch --show-current`. Branches are named after their ticket, like `ino-343-fix-login`. Take the first issue key in the name, uppercase it (`INO-343`) and look it up. If it exists, use the project it belongs to. The branch wins over tix tickets that point elsewhere, because it is what the user is working on now.
-3. If the branch has no key, or the issue doesn't exist, run `tix ls --all --json` there and collect every `external_id`. Look those issues up and use the project they belong to. If they belong to several projects, ask which one.
-4. If the issue found in step 2 or 3 has no project, snapshot that issue's tree instead. Walk up to its top parent, then take that parent and all its sub-issues. Use the top parent's id, title and URL as `project`.
-5. If nothing above finds an issue, ask the user for a project, URL or issue id.
+## Finding project
 
-### Read the tracker
+Take first way that finds project:
 
-Use the issue tracker tools available in this session. Prefer the tracker's CLI when it is on the PATH; run its help once to find the commands that list a project's issues and show one issue's relations and links. Otherwise use the tracker's MCP server. Read:
+1. **Named.** When user named project, project URL or issue id, use that project.
+2. **Branch.** Read current branch with `git branch --show-current`. Branches are named after their ticket, like `ino-343-fix-login`. Take first issue key in name, uppercase it (`INO-343`) and look it up. When it exists, use its project. Branch wins over tix tickets that point elsewhere: it is what user works on now.
+3. **tix tickets.** Run `tix ls --all --json` and collect every `external_id`. Look those issues up and use their project. When they belong to several projects, ask which one.
+4. **Ask.** Ask user for project, URL or issue id.
 
-- the project's name, id and URL
-- every issue in the project, including sub-issues
-- for each issue: id (the human key, like `ABC-123`), title, state, parent, assignee name and id, URL
-- "blocks" or "blocked by" relations between issues
-- linked merge or pull requests: their id, URL and state
-- who the current user is: their id and name
+When issue found has no project, snapshot that issue's tree. Walk up to its top parent, then take that parent and all its sub-issues. Use top parent's id, title and URL as `project`.
 
-If the tools can't return some field, leave it out. Don't guess it.
+## Reading
 
-### Write the file
+Use issue tracker tools available in session. When tracker's CLI is on `PATH`, use it: run its help once to find commands that list project's issues and show one issue's relations and links. Otherwise use tracker's MCP server. When tools can't return field, leave it out; never guess it. Read:
 
-Write `<tix root>/.tix/tracker.json`, replacing any old one:
+- project's name, id and URL
+- every issue in project, including sub-issues
+- for each issue: id (human key, like `ABC-123`), title, state, parent, assignee name and id, URL
+- "blocks" and "blocked by" relations between issues
+- linked merge or pull requests: id, URL and state
+- current user's id and name
+
+## Snapshot file
 
 ```json
 {
@@ -81,12 +86,14 @@ Write `<tix root>/.tix/tracker.json`, replacing any old one:
 }
 ```
 
-- `source` is the tracker's name in lowercase.
-- `synced_at` is the current UTC time.
-- `viewer` is the current user. Leave it out if you can't find who that is. The panel then makes a full sync next time.
-- `status` is one of `open`, `in_progress`, `in_review`, `done`, `canceled`. Map the tracker's own state names onto these.
-- `depends_on` lists the issues this one is blocked by.
-- `parent` is the parent issue's id, or null.
-- An MR's `state` is `open`, `merged` or `closed`.
+- **`source`.** Tracker's name in lowercase.
+- **`synced_at`.** Current UTC time.
+- **`viewer`.** Current user. Leave it out when you can't find who that is; panel then makes full sync next time.
+- **`status`.** One of `open`, `in_progress`, `in_review`, `done`, `canceled`. Map tracker's own state names onto these.
+- **`depends_on`.** Issues this one is blocked by.
+- **`parent`.** Parent issue's id, or null.
+- **MR `state`.** `open`, `merged` or `closed`.
 
-Check the file parses with `python3 -m json.tool` before you finish. Then tell the user which project you used and how you found it (named, branch, or tix tickets). Say how many items you wrote and how many match a tix ticket's `external_id`.
+## Done when
+
+User was sent to panel's refresh button, or `tracker.json` parses and report names project, how it was found, items written and items matched.

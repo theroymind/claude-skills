@@ -1,30 +1,36 @@
 # Pull requests
 
-The branch of `review` for a pull request or merge request: the context it loads before the lenses, who it is written for, how a large one is split, and how it ends.
+Branch of `review` for pull request or merge request: context it loads before lenses, who it is written for, how large one is split, and how it ends.
 
-## Before the lenses
+## Before lenses
 
-1. **Context.** Run the profile's Context step. With none, use the forge's CLI (`gh pr view` and `gh pr diff`, or `glab mr view` and `glab mr diff`) and check the head out in a new worktree under `.claude/worktrees/`, so the user's checkout is never touched. Done when you hold the title, description, author, base, head sha, diff, CI state, conflict state, the worktree path, and the full body of every unresolved discussion.
-2. **Ticket.** Fetch the ticket the branch or description names, through the profile's Ticket step or the tracker the project's instructions name. Its acceptance criteria outrank the author's description.
-3. **Readiness.** Each of these is a **Blocking:** finding with no file: failing CI, conflicts with the base, and an unresolved discussion no hunk addresses. To call a discussion addressed, judge from its full body and cite the hunk that addresses it.
-4. **Fit.** An acceptance criterion with no code or test behind it is a finding. So is a statement in the description that the diff contradicts; the diff wins. Work beyond the ticket gets a note.
+1. **Context.** Run profile's Context step. With none, use forge's CLI (`gh pr view` and `gh pr diff`, or `glab mr view` and `glab mr diff`). Check head out in new worktree under `.claude/worktrees/`, so user's checkout is never touched. Done when you hold title, description, author, base, head sha, diff, CI state, conflict state, worktree path, and full body of every unresolved discussion.
+2. **Ticket.** Fetch ticket that branch or description names, through profile's Ticket step or tracker project's instructions name. Its acceptance criteria outrank author's description.
+3. **Readiness.** Report each of these as **Blocking:** finding with no file: failing CI, conflicts with base, unresolved discussion no hunk addresses. To call discussion addressed, judge from its full body and cite hunk that addresses it.
+4. **Fit.** Report acceptance criterion with no code or test behind it as finding. Report statement in description that diff contradicts as finding: diff wins. Give work beyond ticket a note.
 
 ## Author
 
-Compare the author with the user (`gh api user`, or `glab api user`).
+Compare author with user (`gh api user`, or `glab api user`).
 
 - **Self.** Report everything that survives Rank.
-- **Peer.** Every finding spends the author's attention. Keep the ones they would be glad to hear about. Cut local shape, anything a linter or type checker already reports, and anything the author already named in the description, a comment or a discussion. Aim for 3 to 8 findings, cutting from the bottom and never a Bug or Blocking one.
-- **Questions.** When the fact is verified but your judgment of it is not, write the Issue as the question you'd ask: "is the nil case reachable here? I found no caller that avoids it."
+- **Peer.** Every finding spends author's attention. Keep ones they would be glad to hear about. Cut local shape, anything linter or type checker already reports, and anything author already named in description, comment or discussion. Aim for 3 to 8 findings. Cut from bottom, never Bug or Blocking.
+- **Questions.** When fact is verified but your judgment of it is not, write Issue as question you'd ask: "is the nil case reachable here? I found no caller that avoids it."
 
 ## Large changes
 
-Past about 300 changed lines, or across several layers, split the lenses across `kit:reviewer` agents: one with Correct and the profile's lenses, one with Modular, Composed and Performance. Give each the worktree path, the ticket's criteria and its lenses. Run at most two at a time and wait for both before going on. Merge their findings, collapsing two on the same line and concern into one, then run Verify on every merged finding yourself: an agent's line number is a claim. The merged report's Lenses line joins both agents' Lenses lines, so a lens neither agent walked shows up as missing.
+Past about 300 changed lines, or across several layers, split lenses across `kit:reviewer` agents.
+
+- **Split.** One agent with Correct and profile's lenses. One with Modular, Composed and Performance.
+- **Brief.** Give each worktree path, ticket's criteria and its lenses.
+- **Run.** Run at most two at a time. Wait for both before going on.
+- **Merge.** Merge their findings. Collapse two findings on same line and concern into one. Run Verify on every merged finding yourself: agent's line number is claim.
+- **Lenses line.** Join both agents' Lenses lines in merged report, so lens neither agent walked shows up as missing.
 
 ## Report
 
-After the Findings table:
+After Findings table:
 
-- **Self.** End asking which findings to apply, as a review ([asking](../../../references/asking.md)): "Reply with the numbers to apply."
-- **Peer, with a Posting step.** End asking which to post, as a review: "Reply with the numbers to post." Post only the numbers chosen, through the profile's Posting step. A finding with no file, or a Follow-up, cannot be posted on a line and is never offered.
-- **Peer, with no Posting step.** End with the table for the user to paste. Nothing is posted.
+- **Self.** End asking which findings to apply, as review ([asking](../../../references/asking.md)): "Reply with the numbers to apply."
+- **Peer, with Posting step.** End asking which to post, as review: "Reply with the numbers to post." Post only chosen numbers, through profile's Posting step. Never offer finding with no file, or Follow-up: neither can be posted on line.
+- **Peer, with no Posting step.** End with table for user to paste. Post nothing.

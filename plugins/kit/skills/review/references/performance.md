@@ -1,10 +1,10 @@
 # Performance
 
-Static reasoning about what the code does at scale. Every finding names the scale that makes it matter. A finding whose fix is a trade-off recommends measuring rather than asserting.
+Static reasoning about what code does at scale. Name in every finding the scale that makes it matter. When fix is trade-off, recommend measuring, not asserting.
 
-- **Work in the hot path.** Allocation, string building, regex compilation, logging, synchronous I/O inside a per-frame, per-request or per-row loop.
-- **Shape mismatch.** A lookup in a list where a map is due, nested loops over the same collection, a sort or a full scan inside a loop, a recomputation of a value the loop doesn't change.
-- **Chatty boundary.** One call per item across a process, network or database boundary (N+1). Batch, join or prefetch. The loop may be in another file, where a callee makes the call for each item its caller hands it.
-- **Unbounded growth.** A cache with no eviction, a listener never removed, a collection that only ever grows, a retry with no cap.
-- **Needless copies.** Cloning a structure to read it, serialising to compare, converting between representations at every step instead of once at the edge.
-- **Serial waits.** Independent async work awaited one after the other; blocking work on the main or event thread.
+- **Work in hot path.** Allocation, string building, regex compilation, logging or synchronous I/O inside per-frame, per-request or per-row loop.
+- **Shape mismatch.** Lookup in list where map is due, nested loops over same collection, sort or full scan inside loop, recomputation of value loop doesn't change.
+- **Chatty boundary.** One call per item across process, network or database boundary (N+1). Propose batch, join or prefetch. Loop may be in another file, where callee makes call for each item its caller hands it.
+- **Unbounded growth.** Cache with no eviction, listener never removed, collection that only grows, retry with no cap.
+- **Needless copies.** Cloning structure to read it, serialising to compare, converting between representations at every step instead of once at edge.
+- **Serial waits.** Independent async work awaited one after other. Blocking work on main or event thread.
