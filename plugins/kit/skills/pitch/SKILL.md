@@ -7,11 +7,11 @@ argument-hint: [idea, ticket or chosen shape]
 
 # Pitch
 
-Writes one page that sells change to team: what is split today, shape that joins it, and rules that keep it joined. Readers are team's devs and later agent sessions, so code names are fine. Pitch shares idea at one point in time; send plan with tasks to `feature`.
+Writes one page that sells change to team: what is split today, shape that joins it, and rules that keep it joined. Readers are team's devs and later agent sessions, so code names are fine. Pitch shares idea at one point in time; send plan with tasks to `spec`.
 
 ## Steps
 
-1. **Research.** Read ticket and docs ask names. Find every site change touches. Count each group of sites with search: every number in pitch comes from search, never from guess. Done when you can name each source of split, sites that use it, and what fails when site gets it wrong.
+1. **Research.** When `align` ran in this session, skip reading and finding: only count sites. Otherwise read ticket and docs ask names, and find every site change touches. Count each group of sites with search: every number in pitch comes from search, never from guess. Done when you can name each source of split, sites that use it, and what fails when site gets it wrong.
 2. **Pick sections.** Start from core in [template](references/template.md). Add each optional section whose condition change meets. Done when each optional section is in or out for reason you can state in one line.
 3. **Draft.** Write pitch to location [artifacts](../../references/artifacts.md) gives for pitches, in shape template and its example show. Done when draft fits about one screen and passes every check in template's Checks section.
 4. **Review.** Show full draft in chat and end turn as review ([asking](../../references/asking.md)). On changes, revise and show it again.

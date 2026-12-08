@@ -1,0 +1,72 @@
+---
+name: breakdown
+description: Breaks a feature doc into tasks that build it. Use when a feature doc is approved and needs tasks, or when a failed hand check or a review comment needs a task.
+argument-hint: [feature id]
+---
+
+# Breakdown
+
+Turns feature doc into tasks that build it. Feature doc is only contract, so it runs in fresh session too. Send task that already exists to `implement`.
+
+## Steps
+
+1. **Read.** Show feature doc named by id. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Without tracker, read file [artifacts](../../references/artifacts.md) locates. Read code its Design names. When doc lacks decision you need to slice, ask it as choice ([asking](../../references/asking.md)), and write answer into doc's Design. For other inputs, see Inputs. Done when every decision slicing needs is in doc.
+2. **Choose delivery.** When project's `CLAUDE.md` says it delivers by merge request, ask one choice ([asking](../../references/asking.md)): one request, or stack with one request per task (Slicing). Skip it for failed hand check and review comment.
+3. **Break it into tasks.** Make each task one slice (Slicing). Start from project's task template when it has one. Write its description, files and criteria as Notes says. Set its dependencies, `scope` and `review` (Task sizing).
+4. **Save as drafts.** Write each task once, straight to tracker, as draft: draft stays out of ready tasks until approved. Set feature's `delivery` property to `stack` when it ships as stack. Draft each task with its description, criteria, files, `scope`, `review`, summary, and external ref when it has one. Then set dependencies. Done when tracker's lint passes on every draft. Without tracker, go to step 5 and write files at step 6.
+5. **Review.** Show one line per task: id, title, `scope`, `review`, dependencies and summary. End turn asking for approval as review ([asking](../../references/asking.md)). Name show command for task's full text, and offer to print in full any tasks user names. Apply changes to drafts in place (set property, set criterion, depend, undepend), lint, and show summary again, until user approves. Without tracker, show every task in full.
+6. **Approve.** Open every draft. Without tracker, write files where [artifacts](../../references/artifacts.md) says. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). End with line that builds them, ready to paste: `/kit:orchestrate` followed by feature's id.
+
+## Inputs
+
+Each input below makes tasks under existing feature doc.
+
+- **Sub-issues.** When feature's ticket has sub-issues, read them with session's tracker tools. With `linear`, read ticket ([upstream](../../references/upstream.md)) returns them. Step 3 makes one task per sub-issue and does not slice again: team already split work. Each task's external ref is its sub-issue's id and URL. Sub-issue blocked by another depends on other's task.
+- **Failed hand check.** Write one task from check and user's note on what was wrong, with note in its description.
+- **Review comment.** Write one task from comment on request, with comment in its description.
+
+## Notes
+
+- **Template wins.** When project has template for note type, its sections and guidance written in them are rules. Bullets below fill in only what template leaves out.
+- **Task.** `feature` link to its feature, `scope`, `review`, its dependencies, and these sections:
+  - `## Description`: two to four sentences of prose for whoever builds it. Say what changes, why, the one decision that isn't obvious, and in half a sentence why it does or doesn't get review. No lists.
+  - `## Files`, when project's tracker reads one: paths task likely touches, one per item.
+  - `## Acceptance criteria`: three to seven criteria. Each is one thing agent building it can test, small enough to tick as soon as it lands. Order them roughly as they get built.
+- **Task wording.** Agent with none of this conversation reads task, so word it in style of Simplified Technical English (ASD-STE100).
+  - Use one word per concept: project glossary's term when it has one, never synonym.
+  - Make each criterion check one thing in at most 20 words. Split criterion that joins two checks with "and".
+  - State result you can check, such as "the login page shows the error", not intention.
+  - Keep each description sentence to at most 25 words.
+  - Replace vague words (should, properly, correctly, robust, various, etc., as needed, if possible) with the case they stand for.
+  - Tracker's wording rules win when it has them. Its lint checks them.
+- **Design values.** When task is built to match design, name design's file in its description. Put values measured from design in its criteria: sizes, spacing, type sizes, colours. "As on the canvas" can't be ticked.
+- **Criteria, not subtasks.** Ticked criteria are progress tracker's views show. Make subtask only for piece that needs its own dependency or its own review, or could be built in parallel.
+
+## Slicing
+
+- **Vertical.** Default. Make each task one complete path through stack that leaves project working.
+- **Prefactor first.** When change is hard in code's current shape, put task that makes it easy before task that makes change.
+- **Core first.** Put simulation or core logic before UI or client on top of it.
+- **Risk first.** Prove uncertain piece before building on it.
+- **Independent.** Give no dependency to tasks that don't need each other's output.
+- **Wide refactor.** Mechanical change that breaks every call site at once, such as renamed column or retyped shared symbol, cannot be vertical slice. Sequence it:
+  - expand: add new form beside old
+  - migrate: move call sites in batches by package or folder, each batch one task that depends on expand
+  - contract: delete old form, in task that depends on every batch
+- **Stack.** When feature ships as stack, each task is one request and depends on at most one task: the request it targets.
+
+## Task sizing
+
+| `scope` | Means | `review` |
+|---|---|---|
+| `small` | Few files in one place, nothing to decide | `none` |
+| `medium` | One package or boundary, one or two decisions | `pending` when it changes core type, crosses package boundary, or carries logic with edge cases such as math, state or ordering |
+| `large` | Several packages, or new core types | `pending` |
+
+- **Values.** `review` is `none` (no review), `pending` (review is due) or `done` (it passed). `implement` moves `pending` to `done`.
+- **Design.** Task built to match design, such as canvas, mockup or board, is `pending` at any scope. Only reviewer compares result with design by eye.
+- **Split.** Split large task when it splits cleanly along Slicing.
+
+## Done when
+
+User approved tasks, no draft of them is left, lint passes, notes git tracks are committed, and reply ends with `/kit:orchestrate` line.

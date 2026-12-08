@@ -37,7 +37,7 @@ Rules for every way:
 ## Answers
 
 - **Pass.** Tick check.
-- **Fail.** Take user's note on what was wrong. Ask for one line when answer has none. Log task under check's feature, written and sized as [feature](../feature/SKILL.md) says (Notes, Task sizing), with note in its description. Open task. Leave check unticked.
+- **Fail.** Take user's note on what was wrong. Ask for one line when answer has none. Log task under check's feature, written and sized as [breakdown](../breakdown/SKILL.md) says (Notes, Task sizing), with note in its description. Open task. Leave check unticked.
 - **Skip.** Leave check unticked.
 - **User decides.** Tick hand check only on user's Pass, however right product looks to you.
 

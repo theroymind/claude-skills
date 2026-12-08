@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: split-feature-and-implement-into-stages
 scope: medium
 review: none
@@ -26,11 +26,11 @@ Add `breakdown` with the slicing, sizing and task wording rules of `feature`, th
 
 ## Acceptance criteria
 
-- [ ] `breakdown` holds Slicing, Task sizing and the task rules of Notes.
-- [ ] Slicing has a rule that puts prefactoring first.
-- [ ] Slicing has a rule for a wide refactor: expand, migrate in batches, contract.
-- [ ] `breakdown` maps one task per sub-issue when the feature's ticket has sub-issues.
-- [ ] `breakdown` asks one request or a stack when the project delivers by request.
-- [ ] `skills/feature/` is deleted.
-- [ ] `handcheck` and `refactor` name `breakdown` or `align` where they named `feature`.
-- [ ] `pitch` skips its research step when it runs after `align`.
+- [x] `breakdown` holds Slicing, Task sizing and the task rules of Notes.
+- [x] Slicing has a rule that puts prefactoring first.
+- [x] Slicing has a rule for a wide refactor: expand, migrate in batches, contract.
+- [x] `breakdown` maps one task per sub-issue when the feature's ticket has sub-issues.
+- [x] `breakdown` asks one request or a stack when the project delivers by request.
+- [x] `skills/feature/` is deleted.
+- [x] `handcheck` and `refactor` name `breakdown` or `align` where they named `feature`.
+- [x] `pitch` skips its research step when it runs after `align`.

@@ -1,13 +1,13 @@
 ---
 name: refactor
-description: "Finds one structural problem in a whole repository, module or component tree, weighs at least two shapes, and hands the chosen one to feature."
+description: "Finds one structural problem in a whole repository, module or component tree, weighs at least two shapes, and hands the chosen one to align."
 disable-model-invocation: true
 argument-hint: [problem, module, component, or "find something"]
 ---
 
 # Refactor
 
-Ends in one decision, handed to `feature` to plan: structural problem, shape that removes it, and what that shape gives up. Judge candidate by branches, modes, duplicate paths, pass-through layers and special-case rules it removes, never by line count: lines often go up once tests are written. Send cleanup inside one file to `build`.
+Ends in one decision, handed to `align` to plan: structural problem, shape that removes it, and what that shape gives up. Judge candidate by branches, modes, duplicate paths, pass-through layers and special-case rules it removes, never by line count: lines often go up once tests are written. Send cleanup inside one file to `build`.
 
 ## Steps
 
@@ -20,7 +20,7 @@ Ends in one decision, handed to `feature` to plan: structural problem, shape tha
 7. **Shape alternatives.** Write at least two shapes that remove problem, drawn from [shapes](references/shapes.md). Each fixes problem in different place. Compare them (Comparison). Recommend shape that removes problem and also removes cost common path pays today. When no shape does both, recommend shape with fewest Adds. Rule out shape that cures split by making special case fully separate path: common path's bugs then show up only there. Done when every shape answers reason from step 5.
 8. **Audit behaviour change.** For recommended shape, list every behaviour that changes (Audit). For each, say whether test covers it today. Done when every guard, move and reordered call has one line with coverage marked.
 9. **Propose.** Show as review ([asking](../../references/asking.md)): goal, problem with its counted sites, why it exists, comparison table, recommendation, what it gives up, audit, and one line per dropped candidate saying why. End turn asking user to pick shape or push back. On pushback, add objection as constraint and go back to step 7.
-10. **Hand off.** Load `feature` with chosen shape as ask, carrying sites, what it gives up, and audit. Make characterization tests for uncovered audit lines first slice. Make audit's riskiest item next slice. Turn each audit line into criterion or test. When user wants to share shape with team first, load `pitch` with same material.
+10. **Hand off.** Load `align` with chosen shape as ask, carrying sites, what it gives up, and audit. Carry this slice guidance for `breakdown`: characterization tests for uncovered audit lines are first slice, and audit's riskiest item is next slice. Turn each audit line into criterion or test. When user wants to share shape with team first, load `pitch` with same material.
 
 ## Scope
 
@@ -69,4 +69,4 @@ List behaviour each kind of change can shift:
 
 ## Done when
 
-User picked shape, and `feature` has it as ask with its sites, what it gives up, and audit with coverage marked.
+User picked shape, and `align` has it as ask with its sites, what it gives up, and audit with coverage marked.
