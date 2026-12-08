@@ -58,9 +58,9 @@ The implementor already knows its method (`build`), leaves the tree uncommitted,
 
 ## Worktrees
 
-Every task builds in its own git worktree under `.claude/worktrees/`, a task built alone and one you build yourself included: `git worktree add -b <task> .claude/worktrees/<task>`, after adding that folder to the repo's `.gitignore` if it isn't there. The main tree stays free for the user and for other sessions, whose uncommitted edits would otherwise fail the gates or ride along in a commit.
+Every task builds in its own git worktree under the repo's first worktree's `.claude/worktrees/`, a task built alone and one you build yourself included: `git worktree add -b <task> <first worktree>/.claude/worktrees/<task>`, after adding that folder to the repo's `.gitignore` if it isn't there. The main tree stays free for the user and for other sessions, whose uncommitted edits would otherwise fail the gates or ride along in a commit.
 
-Land a committed task with `sh <skill folder>/land.sh <task> <gate command>`, one at a time. It rebases the task onto the main tree's branch, runs the gates when that branch moved since the task forked, fast-forwards, and removes the worktree and its branch. On a conflict or a failed gate it stops and says what to fix; fix it in the worktree and land again.
+Land a committed task with `sh <skill folder>/land.sh <task> <gate command>`, one at a time. Call it from the session's tree: tasks land on the session's branch, the one checked out there, which is a ticket's branch when the session runs in a linked worktree. It rebases the task onto that branch, runs the gates when that branch moved since the task forked, fast-forwards it, and removes the task's worktree and branch. On a conflict or a failed gate it stops and says what to fix; fix it in the worktree and land again.
 
 ## Gates
 

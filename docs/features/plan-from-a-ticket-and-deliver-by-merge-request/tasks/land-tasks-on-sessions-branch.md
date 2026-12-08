@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: plan-from-a-ticket-and-deliver-by-merge-request
 scope: small
 review: none
@@ -23,8 +23,8 @@ Make `land.sh` fast-forward the branch of the tree it is called from. Today it t
 
 ## Acceptance criteria
 
-- [ ] Called from a linked worktree on branch B, `land.sh` fast-forwards B.
-- [ ] Called from the first worktree, `land.sh` fast-forwards that worktree's branch, as before.
-- [ ] `land.sh` finds the task worktree under the first worktree's `.claude/worktrees/` from either tree.
-- [ ] `land.sh` fails with a message when the calling tree is not on a branch.
-- [ ] The Worktrees section of `implement` says tasks land on the session's branch.
+- [x] Called from a linked worktree on branch B, `land.sh` fast-forwards B.
+- [x] Called from the first worktree, `land.sh` fast-forwards that worktree's branch, as before.
+- [x] `land.sh` finds the task worktree under the first worktree's `.claude/worktrees/` from either tree.
+- [x] `land.sh` fails with a message when the calling tree is not on a branch.
+- [x] The Worktrees section of `implement` says tasks land on the session's branch.

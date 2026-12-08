@@ -3,7 +3,7 @@ set -eu
 
 if [ $# -lt 1 ]; then
 	echo "usage: land.sh <worktree> [gate command...]" >&2
-	echo "  lands the committed branch of .claude/worktrees/<worktree> on the main tree's branch:" >&2
+	echo "  lands the committed branch of .claude/worktrees/<worktree> on the branch of the tree it is called from:" >&2
 	echo "  rebases it, runs the gates when the rebase moved it, fast-forwards, removes the worktree" >&2
 	exit 2
 fi
@@ -11,8 +11,9 @@ fi
 name="$1"
 shift
 
-main_tree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
-tree="$main_tree/.claude/worktrees/$name"
+first_tree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+session_tree=$(git rev-parse --show-toplevel)
+tree="$first_tree/.claude/worktrees/$name"
 
 fail() {
 	echo "land: $1" >&2
@@ -20,11 +21,12 @@ fail() {
 }
 
 [ -d "$tree" ] || fail "no worktree at $tree"
+[ "$session_tree" != "$tree" ] || fail "called from the task's own worktree: call it from the session's tree"
 
 branch=$(git -C "$tree" branch --show-current)
-target=$(git -C "$main_tree" branch --show-current)
+target=$(git -C "$session_tree" branch --show-current)
 [ -n "$branch" ] || fail "$tree is not on a branch"
-[ -n "$target" ] || fail "the main tree is not on a branch"
+[ -n "$target" ] || fail "$session_tree is not on a branch: check out the session's branch there first"
 
 if [ -n "$(git -C "$tree" status --porcelain)" ]; then
 	fail "$name has uncommitted changes: commit them in $tree first"
@@ -34,7 +36,7 @@ if [ "$(git -C "$tree" rev-list --count "$target..$branch")" -eq 0 ]; then
 	fail "$branch has no commit that $target lacks"
 fi
 
-target_head=$(git -C "$main_tree" rev-parse "$target")
+target_head=$(git -C "$session_tree" rev-parse "$target")
 fork_point=$(git -C "$tree" merge-base "$branch" "$target")
 
 if [ "$fork_point" != "$target_head" ]; then
@@ -49,10 +51,10 @@ if [ "$fork_point" != "$target_head" ]; then
 	fi
 fi
 
-if ! git -C "$main_tree" merge --quiet --ff-only "$branch"; then
-	fail "could not fast-forward $target in $main_tree: an uncommitted file there overlaps this change"
+if ! git -C "$session_tree" merge --quiet --ff-only "$branch"; then
+	fail "could not fast-forward $target in $session_tree: an uncommitted file there overlaps this change"
 fi
 
-git -C "$main_tree" worktree remove "$tree"
-git -C "$main_tree" branch --quiet -d "$branch"
-echo "landed $branch on $target at $(git -C "$main_tree" rev-parse --short "$target")"
+git -C "$first_tree" worktree remove "$tree"
+git -C "$session_tree" branch --quiet -d "$branch"
+echo "landed $branch on $target at $(git -C "$session_tree" rev-parse --short "$target")"

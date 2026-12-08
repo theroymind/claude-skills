@@ -1,6 +1,6 @@
 ---
 type: feature
-status: todo
+status: in_progress
 summary: feature plans from an outside ticket without the intent questions, and implement delivers direct, by one merge request or by a stack.
 created_at: 2026-12-08T02:33:37Z
 updated_at: 2026-12-08T02:33:37Z
