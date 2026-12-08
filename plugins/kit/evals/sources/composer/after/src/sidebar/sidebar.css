@@ -1,0 +1,19 @@
+/*
+ * Collapsed, the sidebar shows avatars and unread badges only. Labels and titles are hidden from sight but kept
+ * for screen readers, so each row's button still has a name. `display: none` would remove the name too.
+ */
+.sidebar-collapsed .channel-list-title,
+.sidebar-collapsed .channel-item-label,
+.sidebar-collapsed .card-body {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Muting is not offered while collapsed, so the button leaves the tab order as well. */
+.sidebar-collapsed .channel-mute {
+  display: none;
+}
