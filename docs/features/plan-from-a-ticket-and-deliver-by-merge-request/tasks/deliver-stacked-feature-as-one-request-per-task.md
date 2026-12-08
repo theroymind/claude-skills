@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: plan-from-a-ticket-and-deliver-by-merge-request
 scope: medium
 review: pending
@@ -23,10 +23,10 @@ Add the Stack row to Delivery for a feature planned as a stack. Each task keeps 
 
 ## Acceptance criteria
 
-- [ ] The Delivery table has a Stack row.
-- [ ] A stacked task's worktree forks from its dependency's branch, else from the session's branch.
-- [ ] A stacked task's branch name starts with the session's branch name, unless `CLAUDE.md` names a pattern.
-- [ ] A stacked task is committed on its own branch and is never landed with `land.sh`.
-- [ ] After a fix on one branch, `implement` rebases each branch above it and runs the gates.
-- [ ] `implement` opens one request per task, bottom first, each targeting its dependency's branch.
-- [ ] `implement` records each request's URL on its task.
+- [x] The Delivery table has a Stack row.
+- [x] A stacked task's worktree forks from its dependency's branch, else from the session's branch.
+- [x] A stacked task's branch name starts with the session's branch name, unless `CLAUDE.md` names a pattern.
+- [x] A stacked task is committed on its own branch and is never landed with `land.sh`.
+- [x] After a fix on one branch, `implement` rebases each branch above it and runs the gates.
+- [x] `implement` opens one request per task, bottom first, each targeting its dependency's branch.
+- [x] `implement` records each request's URL on its task.
