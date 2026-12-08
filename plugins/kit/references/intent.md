@@ -1,4 +1,4 @@
-# Aligning
+# Intent
 
 Pin down what user wants before how to build it: they ask for "a dashboard" when what they need is list of running experiments. Run it when ask leaves out who it's for, why it matters now, or what done looks like.
 

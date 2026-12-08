@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: split-feature-and-implement-into-stages
 scope: medium
 review: none
@@ -25,10 +25,10 @@ Add `align` and `spec` beside `feature`, which stays until the next task. `align
 
 ## Acceptance criteria
 
-- [ ] `references/aligning.md` is renamed to `references/intent.md`.
-- [ ] `align` holds the research step, the intent step and the talk-through step of `feature`.
-- [ ] `align` ends with one choice: spec, pitch or stop.
-- [ ] `align` has no step that writes a note or a file.
-- [ ] `spec` asks one choice on test seams before it writes the doc.
-- [ ] `spec` defines the feature doc sections: Description, Design, Out of scope, Acceptance criteria.
-- [ ] `spec` says that Design names modules and types, and no file paths.
+- [x] `references/aligning.md` is renamed to `references/intent.md`.
+- [x] `align` holds the research step, the intent step and the talk-through step of `feature`.
+- [x] `align` ends with one choice: spec, pitch or stop.
+- [x] `align` has no step that writes a note or a file.
+- [x] `spec` asks one choice on test seams before it writes the doc.
+- [x] `spec` defines the feature doc sections: Description, Design, Out of scope, Acceptance criteria.
+- [x] `spec` says that Design names modules and types, and no file paths.

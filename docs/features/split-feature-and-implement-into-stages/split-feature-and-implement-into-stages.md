@@ -1,6 +1,6 @@
 ---
 type: feature
-status: todo
+status: in_progress
 summary: feature splits into align, spec and breakdown, and implement splits into implement, orchestrate and deliver.
 created_at: 2026-12-08T18:22:24Z
 updated_at: 2026-12-08T18:22:24Z
