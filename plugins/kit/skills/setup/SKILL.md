@@ -14,7 +14,7 @@ Copies kit's language rules into project, so Claude Code loads each one whenever
 2. **Ask** which languages to set up, as choice ([asking](../../references/asking.md)), with `multiSelect` on. Give one option per rule. Put rules project already uses first, marked recommended.
 3. **Copy** each chosen rule to `.claude/rules/kit/<extension>.md` in project root. When copy is already there and differs, show diff and ask, as choice, whether to replace it. Leave unchanged copy alone.
 4. **Check artifact locations** against defaults in [artifacts](../../references/artifacts.md) (Conflicts). Propose override lines as review ([asking](../../references/asking.md)). Write nothing until user approves. Put them in `CLAUDE.local.md` when `CLAUDE.md` is shared with team, and in `CLAUDE.md` otherwise.
-5. **Ask whether notes are private**, as choice ([asking](../../references/asking.md)): private (kept out of git) or committed. When private and project has no `.tix/`, run `tix init --private --docs DIR`. DIR is folder for feature docs from step 4, `docs` by default.
+5. **Ask whether notes are private**, as choice ([asking](../../references/asking.md)): private (kept out of git) or committed. When private and project has no `.tix/`, run `tix init --private --docs DIR`. DIR is root folder of notes from step 4, parent of `features/`, `docs` by default. Leave existing `.tix/` as it is, and say in Report whether git tracks its notes.
 6. **Ask upstream**, as choice: Linear or none. For none, skip to step 7. For Linear:
    1. Ask team key T, such as `ENG`.
    2. Run `linear states --team T`. Ask, as choice, which state is started and which is in review, one question each.
@@ -40,4 +40,4 @@ Fill profile from what project already has. Leave out section project has nothin
 
 ## Done when
 
-Every chosen rule is in `.claude/rules/kit/`, matching plugin's copy unless user chose to keep their own. Every conflicting artifact location has override user approved or declined. Notes are private when user chose so. For Linear, `.tix/tracker-config.json` holds `provider` and `states` user approved. Project with no review profile has one user approved or declined.
+Every chosen rule is in `.claude/rules/kit/`, matching plugin's copy unless user chose to keep their own. Every conflicting artifact location has override user approved or declined. Project with no `.tix/` that chose private notes has private vault. For Linear, `.tix/tracker-config.json` holds `provider` and `states` user approved. Project with no review profile has one user approved or declined.

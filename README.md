@@ -47,7 +47,7 @@ Run `plugins/kit/evals/run.sh` with any `claude plugin eval` options, such as `-
 Run `/kit:setup` in the project. Beyond language rules, it asks two questions:
 
 - **Hobby repo.** Notes committed, upstream none. Feature docs and tasks live in the repo, and kit runs no `linear` command.
-- **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `implement` then moves each Linear issue through those states and links its merge request.
+- **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `implement` then moves each Linear issue through those states and links its merge request. In Review and the link come when a request opens, so the repo's `CLAUDE.md` needs `Delivery: merge request`.
 
 ## Language rules
 

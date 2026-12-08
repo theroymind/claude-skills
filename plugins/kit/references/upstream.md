@@ -1,6 +1,6 @@
 # Upstream
 
-Commands behind upstream verbs kit's skills name, for note whose ticket lives in team's tracker. Note joins its upstream ticket by its `external_id`: ID below is that id. Skip verb for note with no external id. Skip it too when `.tix/tracker-config.json` or `linear` is missing.
+Commands behind upstream verbs kit's skills name, for note whose ticket lives in team's tracker. Note joins its upstream ticket by its `external_id`: ID below is that id. Skip verb for note with no external id. Skip it too when `linear` is missing, or when `.tix/tracker-config.json` is missing or its `provider` isn't `linear`. Skip set started or set in review when `states` lacks its key: `/kit:setup` fills it.
 
 ## Verbs
 
@@ -13,5 +13,5 @@ Commands behind upstream verbs kit's skills name, for note whose ticket lives in
 
 ## Config
 
-- **Provider.** `provider` in `.tix/tracker-config.json`. Only `linear` has commands here.
-- **States.** `states` in `.tix/tracker-config.json` holds team's state names, such as `{"started": "In Progress", "in_review": "In Review"}`. Each Linear team names its own states.
+- **Fields.** `provider` and `states` in `.tix/tracker-config.json`, as [tracker-snapshot](../skills/tracker-snapshot/SKILL.md) defines them. Only `linear` has commands here.
+- **Direct.** Set in review and link request run when request opens ([delivery](../skills/implement/delivery.md)). Project that delivers Direct opens none, so its issues stay started.

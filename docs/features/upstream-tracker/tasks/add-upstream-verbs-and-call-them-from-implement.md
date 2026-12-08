@@ -3,7 +3,7 @@ type: task
 status: done
 feature: upstream-tracker
 scope: medium
-review: pending
+review: done
 depends_on: []
 summary: upstream.md maps upstream verbs to linear commands, and implement sets started, links the request and sets in review.
 created_at: 2026-12-08T17:51:47Z

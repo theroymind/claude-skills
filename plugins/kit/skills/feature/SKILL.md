@@ -29,7 +29,7 @@ One conversation that ends in feature doc anyone reads in one minute, and tasks 
 
 ## Ticket path
 
-- **Read.** Read ticket with session's tracker tools. Its title, description and criteria become ask. Its id and URL become feature's external ref. Read its sub-issues with read ticket ([upstream](../../references/upstream.md)).
+- **Read.** Read ticket with session's tracker tools. Its title, description and criteria become ask. Its id and URL become feature's external ref. Read its sub-issues with same tools. With `linear`, read ticket ([upstream](../../references/upstream.md)) returns both.
 - **When.** Take ticket path when ticket has acceptance criteria. Ticket then settles who it's for, why, and what done looks like.
 - **Skip.** Skip step 2. In step 3, skip who it's for.
 - **Sub-issues.** When ticket has sub-issues, step 5 makes one task per sub-issue and does not slice again: team already split work. Each task's external ref is its sub-issue's id and URL. Sub-issue blocked by another depends on other's task.
