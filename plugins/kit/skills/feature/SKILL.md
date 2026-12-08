@@ -24,7 +24,7 @@ One conversation that ends in two things: a feature doc anyone can read in a min
 5. **Break it into tasks.** Each task is one slice (Slicing), starting from the project's task template when it has one. Write its description, files and criteria as Notes says. Set its dependencies, `scope` and `review` (Task sizing).
 6. **Save as drafts.** Write each note once, straight to the tracker as a draft, which keeps it out of the ready tasks until approved: draft the feature, with its external ref when the ask has one, then draft each task with its description, criteria, files, `scope`, `review` and summary, then set its dependencies. Done when the tracker's lint passes on every draft. Without a tracker, go to step 7 and write the files at step 8.
 7. **Review.** Show the feature doc in full, then the variants table when the feature has one, then one line per task: id, title, `scope`, `review`, dependencies and summary. End the turn asking for approval as a review ([asking](../../references/asking.md)), naming the show command for a task's full text and offering to print any tasks the user names in full. Apply changes to the drafts in place (set a property, set a criterion, depend, undepend), lint, and show the summary again, until the user approves. Without a tracker, show the doc and every task in full.
-8. **Approve.** Open every draft. Without a tracker, write the files where [artifacts](../../references/artifacts.md) says. Commit the notes.
+8. **Approve.** Open every draft. Without a tracker, write the files where [artifacts](../../references/artifacts.md) says. Commit the notes. End with the line that builds them, ready to paste: `/kit:implement` followed by the id of each task that is ready now.
 
 ## Tracker
 
@@ -72,4 +72,4 @@ Split a large task when it splits cleanly along Slicing.
 
 ## Done when
 
-The user approved the doc and its tasks, no draft of them is left, the lint passes and the notes are committed.
+The user approved the doc and its tasks, no draft of them is left, the lint passes, the notes are committed and the reply ends with the `/kit:implement` line.
