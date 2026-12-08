@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: split-feature-and-implement-into-stages
 scope: small
 review: none
@@ -28,8 +28,8 @@ Update every remaining mention of the old flow. The in-progress ticket feature n
 
 ## Acceptance criteria
 
-- [ ] `README.md` shows the flow `align → spec → breakdown → orchestrate → deliver`.
-- [ ] The README table has one row for each of the seven skills in that flow.
-- [ ] `review` and `tracker-snapshot` name `orchestrate` or `deliver` where they named `implement`.
-- [ ] The hand checks of the ticket feature name `/kit:align` and `/kit:orchestrate`.
-- [ ] `grep -rn 'kit:feature\|aligning' plugins README.md CLAUDE_MD_TEMPLATE.md` prints nothing.
+- [x] `README.md` shows the flow `align → spec → breakdown → orchestrate → deliver`.
+- [x] The README table has one row for each of the seven skills in that flow.
+- [x] `review` and `tracker-snapshot` name `orchestrate` or `deliver` where they named `implement`.
+- [x] The hand checks of the ticket feature name `/kit:align` and `/kit:orchestrate`.
+- [x] `grep -rn 'kit:feature\|aligning' plugins README.md CLAUDE_MD_TEMPLATE.md` prints nothing.

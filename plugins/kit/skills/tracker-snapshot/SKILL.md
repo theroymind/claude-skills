@@ -35,7 +35,7 @@ Writes one JSON file that describes tracker project: its issues, their parents, 
 - **`provider`.** `linear` or `github`. Only required field.
 - **`scope`.** Project (`ref`: Linear project id or URL, or `owner/repo` on GitHub) or tree (`"type": "tree", "key": "<issue key>"`). Without it, sync reuses project in `tracker.json`, else issue key in branch.
 - **`reviews`.** Hosts whose MR/PR links count, each with `type` `gitlab` or `github`. Links on other hosts are dropped.
-- **`states`.** Team's state names for started and in review. `implement` moves issues to them ([upstream](../../references/upstream.md)).
+- **`states`.** Team's state names for started and in review. `orchestrate` and `deliver` move issues to them ([upstream](../../references/upstream.md)).
 - **`start`.** This repo's branch steps for panel's Start button.
 - **What panel does.** Full sync when snapshot is over 24 hours old or points at another scope, else only changed issues.
 - **Keys.** Linear reads its key from `LINEAR_API_KEY` or keychain (`security add-generic-password -s linear-api-key -a "$USER" -w`). GitHub uses `gh`'s login.

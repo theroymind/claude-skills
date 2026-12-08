@@ -1,6 +1,6 @@
 {
   "name": "kit",
-  "description": "Cross-project engineering workflow skills: plan a feature, implement its tasks, review, debug, commit",
+  "description": "Cross-project engineering workflow skills: align on a feature, spec it, break it down, build its tasks, deliver, review, debug, commit",
   "author": {
     "name": "Eric Roy"
   }

@@ -42,12 +42,12 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
    7. Local shape.
 
    Open Issue of first three with their label. Keep findings worth acting on. Cut nit that changes nothing for next reader. Then read list once for two findings that contradict, and settle them. Done when list is in this order, with no contradictions.
-7. **Report** in Findings format, and end turn without editing. Under `implement`, send back report and nothing else. For pull request, end as [pull requests](references/pull-request.md) says. Otherwise end turn asking which findings to apply, as review ([asking](../../references/asking.md)): "Reply with the numbers to apply."
+7. **Report** in Findings format, and end turn without editing. Under `deliver`, send back report and nothing else. For pull request, end as [pull requests](references/pull-request.md) says. Otherwise end turn asking which findings to apply, as review ([asking](../../references/asking.md)): "Reply with the numbers to apply."
 
 ## Dispatch
 
 - **Inline.** Review inline by default.
-- **Agent.** Dispatch `kit:reviewer` with target only when context already holds other work that reading would crowd. `implement` always dispatches.
+- **Agent.** Dispatch `kit:reviewer` with target only when context already holds other work that reading would crowd. `deliver` always dispatches.
 - **Agent's findings.** Finding from agent you dispatched by hand enters your table once it passes step 4 in your own reading.
 
 ## Target

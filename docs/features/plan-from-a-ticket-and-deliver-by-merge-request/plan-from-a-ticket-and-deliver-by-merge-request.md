@@ -24,8 +24,8 @@ The table is data that the steps read, with no second set of steps. Notes are de
 
 ## Acceptance criteria
 
-- [ ] Hand check: At work, `/kit:feature <Linear URL>` asks about approach and architecture, and never who it is for or why.
-- [ ] Hand check: At work, `/kit:implement` on a one-request feature ends with one open GitLab merge request, unmerged.
+- [ ] Hand check: At work, `/kit:align <Linear URL>` asks about approach and architecture, and never who it is for or why.
+- [ ] Hand check: At work, `/kit:orchestrate` on a one-request feature ends with one open GitLab merge request, unmerged.
 - [ ] Hand check: At work, a stacked feature ends with one request per task, each targeting the one below.
 - [ ] Hand check: Each commit in those requests carries `Ticket: <Linear id>`.
-- [ ] Hand check: In mining-game, `/kit:implement` still lands on `master` and pushes.
+- [ ] Hand check: In mining-game, `/kit:orchestrate` still lands on `master` and pushes.

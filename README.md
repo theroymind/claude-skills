@@ -4,36 +4,43 @@ Personal Claude Code plugins. The `kit` plugin holds the engineering workflow sk
 
 ## Building a feature
 
-Two skills:
+Three stages you drive, then two that run on their own:
 
 ```
-feature → implement
+align ─┬─ spec → breakdown → orchestrate → deliver
+       └─ pitch
 ```
 
 | Skill | Use when | Produces |
 |---|---|---|
-| `feature` | You want to plan a feature, or log an idea | A short feature doc and its tasks, each with a `scope` and a `review` flag. Given an outside ticket that already has acceptance criteria, such as a Linear URL, it takes the ticket path: it skips the intent questions and talks through only the approach, the architecture and how the work ships |
-| `implement` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor, then one review of the whole feature when a task asks for it. With no task named it builds every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:implement manual` stops for approval after each batch |
+| `align` | You want to plan or think through a feature, or hand over a ticket | Shared understanding, in the session only: research, intent, approach and architecture, one question at a time. It writes nothing and ends on a choice of `spec`, `pitch` or stop. Given an outside ticket that already has acceptance criteria, such as a Linear URL, it skips the intent questions |
+| `spec` | `align` is done and you want the feature doc, or you want to log an idea | A short feature doc: Description, Design, Out of scope and Acceptance criteria. Design holds the types, modules, decisions and test seams, and names no file paths |
+| `pitch` | `align` is done and you want to share the idea with the team first | A one-page before and after architecture pitch, published as a tracker doc |
+| `breakdown` | A feature doc is approved, or a failed hand check or review comment needs a task | Tasks, each with a `scope` and a `review` flag. It reads only the feature doc, so it also runs in a fresh session. A ticket's sub-issues become one task each |
+| `implement` | You want to build one task yourself | One commit for that task, built in the session |
+| `orchestrate` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor. With a feature named it builds that feature's ready tasks; with nothing named, every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:orchestrate manual` stops for approval after each batch. It loads `deliver` for each feature with no task left |
+| `deliver` | A feature's tasks are all built, or its hand checks or request need finishing | One review of the whole feature when a task asks for it, the hand checks walked when you are there, the work pushed or its request opened, and the feature finished once delivered |
 
-`implement` delivers a feature in one of three ways, chosen by a `Delivery:` line in the project's `CLAUDE.md` and, for a stack, by the choice made in `feature`:
+Run `align`, `spec` and `breakdown` in one session, so each builds on the same conversation. `orchestrate` starts from the tasks alone.
+
+A feature is delivered in one of three ways, chosen by a `Delivery:` line in the project's `CLAUDE.md` and, for a stack, by the choice made in `breakdown`:
 
 | Delivery | Tasks land on | Leaves the machine as | Finished when |
 |---|---|---|---|
-| Direct (default) | the session's branch | a push, when `CLAUDE.md` says to push | you confirm its criteria |
-| Request | the session's branch | one merge request for the feature, never merged by `implement` | the request is merged |
+| Direct (default) | the session's branch | a push after each landing, when `CLAUDE.md` says to push | every criterion is ticked, hand checks included |
+| Request | the session's branch | one merge request for the feature, never merged by `deliver` | the request is merged |
 | Stack | a branch per task, forked from the task it depends on | one request per task, each targeting the one below | every request is merged |
 
-Request and Stack trail each commit with the ticket's id. The next `implement` run reads each request's state from the forge and finishes the features that merged.
+Request and Stack trail each commit with the ticket's id. A request opens as a draft while the feature has an open hand check, and `deliver` marks it ready once none is left. The next `deliver` run reads each request's state from the forge and finishes the features that merged.
 
-For a quick fix (a few lines, nothing to decide), go straight to `build`. To find a structural problem worth fixing first, start with `refactor`: give it a named problem, a component tree, a module, or "find a system to improve", and it picks one problem, weighs shapes for it and hands the chosen one to `feature`.
+For a quick fix (a few lines, nothing to decide), go straight to `build`. To find a structural problem worth fixing first, start with `refactor`: give it a named problem, a component tree, a module, or "find a system to improve", and it picks one problem, weighs shapes for it and hands the chosen one to `align`.
 
 ## Along the way
 
 - `debug`, `ui`: while implementing
-- `review`: findings on a change's bugs, shape and cost, run by `implement` once on a finished feature that has a task marked for review, or by hand on any diff or pull request. A project's review profile (`.claude/kit/review.md`, written by `/kit:setup`) adds its own rules as lenses on top of the kit's language rules for the changed files, and says where pull request context, tickets and posted comments come from
-- `handcheck`: walking the open hand checks, the criteria only you can judge: it shows the product in the state each one needs, records pass, fail or skip, logs a task for each fail and finishes the features left with none
+- `review`: findings on a change's bugs, shape and cost, run by `deliver` once on a finished feature that has a task marked for review, or by hand on any diff or pull request. A project's review profile (`.claude/kit/review.md`, written by `/kit:setup`) adds its own rules as lenses on top of the kit's language rules for the changed files, and says where pull request context, tickets and posted comments come from
+- `handcheck`: walking the open hand checks, the criteria only you can judge: it shows the product in the state each one needs, records pass, fail or skip, logs a task for each fail and hands the features left with none to `deliver`
 - `commit`: saving work, one logical change per commit
-- `pitch`: writing a one-page before and after architecture pitch for the team, published as a tracker doc
 - `retro`: looking back on a session
 - `tracker-snapshot`: writing a read-only snapshot of a tracker project (Linear, GitHub Issues) to `.tix/tracker.json`, for the Herdr work-map panel
 - `agent-docs`: writing skills, `CLAUDE.md` or `AGENTS.md`
@@ -47,7 +54,7 @@ Run `plugins/kit/evals/run.sh` with any `claude plugin eval` options, such as `-
 Run `/kit:setup` in the project. Beyond language rules, it asks two questions:
 
 - **Hobby repo.** Notes committed, upstream none. Feature docs and tasks live in the repo, and kit runs no `linear` command.
-- **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `implement` then moves each Linear issue through those states and links its merge request. In Review and the link come when a request opens, so the repo's `CLAUDE.md` needs `Delivery: merge request`.
+- **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `orchestrate` and `deliver` then move each Linear issue through those states and link its merge request. The link comes when a request opens and In Review when it is ready, so the repo's `CLAUDE.md` needs `Delivery: merge request`.
 
 ## Language rules
 

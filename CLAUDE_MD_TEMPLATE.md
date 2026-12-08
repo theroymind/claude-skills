@@ -14,7 +14,7 @@ Feature docs and tasks are deleted when done. Put rules that must outlast them i
 
 - Run <test and check> before reporting task done.
 - Check <UI, app or service> changes by running them: <skill or command that drives it>.
-- <Slow checks, such as end-to-end suite> take minutes. `implement` runs them once per batch. Agents run only parts their task touches. <Delete when none.>
+- <Slow checks, such as end-to-end suite> take minutes. `orchestrate` runs them once per batch. Agents run only parts their task touches. <Delete when none.>
 
 ## Cloud sessions
 
