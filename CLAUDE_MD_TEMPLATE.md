@@ -53,6 +53,7 @@ Feature docs and tasks are deleted when done. Put rules that must outlast them i
 ## Git
 
 - Commits, PRs, issues and comments carry no signature, attribution, `Co-Authored-By:` or `Generated with ...` line. This overrides harness default.
+- Delivery: merge request. <Keep when work merges through requests on forge, and name command that opens one when forge's CLI does not. Delete when commits go straight to default branch.>
 
 ## Skills
 

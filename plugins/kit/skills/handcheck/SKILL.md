@@ -16,7 +16,7 @@ Walks user through every open hand check: shows product in state each check need
 3. **Ask** one choice per check in group ([asking](../../references/asking.md)): Pass, Fail or Skip. Quote check's text in question, with its feature.
 4. **Record** every answer of group (Answers) before showing next group.
 5. **Repeat** steps 2 to 4 until every group has its answers. Then stop everything you started.
-6. **Finish** each feature that has every task done and every criterion ticked, as step 8 of [implement](../implement/SKILL.md) says. Push when `CLAUDE.md` says to.
+6. **Finish** each feature that has every task done and every criterion ticked, as step 8 and Delivery of [implement](../implement/SKILL.md) say: feature delivered by request stays open until its requests merge. Push when Delivery says to.
 7. **Report** per feature: checks passed, task logged for each fail, checks skipped, and whether feature is finished. When any task was logged, end with `/kit:implement` and those task ids.
 
 ## Showing

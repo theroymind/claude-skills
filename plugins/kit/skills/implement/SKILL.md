@@ -10,7 +10,7 @@ Builds the tasks `feature` wrote in batches of ready tasks, in parallel, commits
 
 ## Steps
 
-1. **Pick the batch.** With tasks in `$ARGUMENTS`, the batch is those tasks. Otherwise it is every ready task of every feature, which builds in parallel since none waits on another. Show each with its feature, start each one, and start each feature too while it is still to do. Then tell the user which tasks you picked, in one line. With Request delivery, check the session's branch first (Delivery).
+1. **Pick the batch.** First read the state of each recorded request from the forge's CLI, and finish each feature whose every request is merged (Delivery, step 8). With tasks in `$ARGUMENTS`, the batch is those tasks. Otherwise it is every ready task of every feature, which builds in parallel since none waits on another. Show each with its feature, start each one, and start each feature too while it is still to do. Then tell the user which tasks you picked, in one line. With Request delivery, check the session's branch first (Delivery).
 2. **Build the batch** at once, each task by its `scope`:
    - `medium` or `large`: dispatch one `kit:implementor` per task (Dispatch), all before building anything yourself.
    - `small`: load `kit:build` with the Skill tool and build it yourself while the implementors run, ticking each criterion as soon as its code and tests pass.
@@ -19,30 +19,32 @@ Builds the tasks `feature` wrote in batches of ready tasks, in parallel, commits
 5. **Report** the batch in the chat: per task, what changed, the decisions made, anything flagged, the path of each screenshot, and the open hand checks, each with the command that shows it. Name each commit as `git show HASH` and each task by its show command. Then go on as the mode says (Modes).
 6. **Approve**, in manual mode from the reply, and unattended at once. For changes to a task, start it again, then brief a fresh implementor that starts from `git show HASH`, or fix it yourself on a small task, then repeat from step 3 and commit the fix with the same trailer. On approval, go back to step 1 for the next batch; once a feature has no ready task left, go to step 7 for it.
 7. **Review and deliver** each feature once, after its last task is approved. Review it when any of its tasks has `review` `pending` (Feature review). Then deliver it as its row in Delivery says.
-8. **Finish the feature** once every task is done and the user confirms the feature's criteria (Modes says when no confirmation is due): fold anything that must outlast the feature into the project's architecture docs, when it has them, delete the feature's doc and its tasks, and commit that as `Finish <feature>` with the feature's `Ticket:` trailer (Delivery).
+8. **Finish the feature** once every task is done and its row in Delivery says it is finished: fold anything that must outlast the feature into the project's architecture docs, when it has them, and delete the feature's doc and its tasks. Commit that as `Finish <feature>` with the feature's `Ticket:` trailer (Delivery) only when it changes a file git tracks.
 
 ## Modes
 
 The mode is unattended unless `$ARGUMENTS` holds the word `manual`. The user changes it at any time by saying so.
 
-- **Unattended.** Go from each Report straight to the next step, without ending the turn. Run the feature review and its fixes the same way. Finish a feature with no open hand check without asking. Leave a feature with an open hand check unfinished. End the run with one report: every commit, every decision made in the user's place, and every open hand check with the command that shows it.
-- **Manual.** End the turn after each Report asking for approval as a review ([asking](../../references/asking.md)). Finish a feature only on the user's word.
+- **Unattended.** Go from each Report straight to the next step, without ending the turn. Run the feature review and its fixes the same way. With Direct, finish a feature with no open hand check without asking, and leave a feature with an open hand check unfinished. End the run with one report: every commit, every decision made in the user's place, and every open hand check with the command that shows it.
+- **Manual.** End the turn after each Report asking for approval as a review ([asking](../../references/asking.md)). With Direct, finish a feature only on the user's word.
 - **Both.** Ask a choice as soon as a criterion can't be met as written or a task contradicts the code (step 3), and keep building the tasks that question doesn't touch.
 
 ## Delivery
 
-Delivery says where tasks land, which trailer each commit carries, and how the work leaves the machine. It is Request when the project's `CLAUDE.md` says it delivers by merge request, such as with the line `Delivery: merge request`. It is Stack for such a project's feature whose description says it ships as a stack. Otherwise it is Direct.
+Delivery says where tasks land, which trailer each commit carries, how the work leaves the machine, and when the feature is finished. It is Request when the project's `CLAUDE.md` says it delivers by merge request, such as with the line `Delivery: merge request`. It is Stack for such a project's feature whose description says it ships as a stack. Otherwise it is Direct.
 
-| Variant | Task lands on | Trailer | Push | Deliver |
-|---|---|---|---|---|
-| Direct (default) | session's branch | `Ticket: REF`, the task's ref, or the feature's on a feature commit | after each landing, when `CLAUDE.md` says to push | nothing more |
-| Request | session's branch | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review | open one request, record its URL, never merge |
-| Stack | its own branch, never landed | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review, every task's branch | open one request per task, record each URL, never merge |
+| Variant | Task lands on | Trailer | Push | Deliver | Finished when |
+|---|---|---|---|---|---|
+| Direct (default) | session's branch | `Ticket: REF`, the task's ref, or the feature's on a feature commit | after each landing, when `CLAUDE.md` says to push | nothing more | the user confirms its criteria (Modes) |
+| Request | session's branch | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review | open one request, record its URL, never merge | its request is merged |
+| Stack | its own branch, never landed | `Ticket: ID`, the feature's external id, on every commit | at delivery, after the feature review, every task's branch | open one request per task, record each URL, never merge | every task's request is merged |
 
 - **No external id.** When a Request or Stack feature has no external id, its commits carry Direct's trailers.
 - **Default branch.** With Request, when the session's branch is the project's default branch, ask a choice ([asking](../../references/asking.md)) before building: stop so the user moves to the ticket's branch (recommended), or deliver this run Direct.
 - **Open the request** from the session's branch to the default branch, titled with the feature's title and linking its external URL. Use the command `CLAUDE.md` names, else the forge's CLI, such as `glab mr create` for GitLab or `gh pr create` for GitHub.
 - **Record the URL** on the feature by setting the property `request=URL` (Tracker).
+- **Read the state** of a recorded request with the forge's CLI, such as `glab mr view URL` or `gh pr view URL --json state`. A feature with a request still open or closed unmerged stays open, so a review comment can still become one of its tasks.
+- **After delivery**, push each new commit on a delivered branch once its gates pass, and a rebased stacked branch with `--force-with-lease`.
 
 A stacked task differs from Request in these ways:
 
@@ -111,4 +113,4 @@ When the user asks for a review per task instead, review each task after Verify 
 
 ## Done when
 
-Every task picked is committed, ticked, done and approved, each feature's review has run with its fixes committed, each feature is delivered as its Delivery row says, and every feature with no open hand check is deleted with its tasks.
+Every task picked is committed, ticked, done and approved, each feature's review has run with its fixes committed, each feature is delivered as its Delivery row says, and every feature its Delivery row calls finished is deleted with its tasks.

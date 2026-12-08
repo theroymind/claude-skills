@@ -12,8 +12,18 @@ feature → implement
 
 | Skill | Use when | Produces |
 |---|---|---|
-| `feature` | You want to plan a feature, or log an idea | A short feature doc and its tasks, each with a `scope` and a `review` flag |
+| `feature` | You want to plan a feature, or log an idea | A short feature doc and its tasks, each with a `scope` and a `review` flag. Given an outside ticket that already has acceptance criteria, such as a Linear URL, it takes the ticket path: it skips the intent questions and talks through only the approach, the architecture and how the work ships |
 | `implement` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor, then one review of the whole feature when a task asks for it. With no task named it builds every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:implement manual` stops for approval after each batch |
+
+`implement` delivers a feature in one of three ways, chosen by a `Delivery:` line in the project's `CLAUDE.md`:
+
+| Delivery | Tasks land on | Leaves the machine as | Finished when |
+|---|---|---|---|
+| Direct (default) | the session's branch | a push, when `CLAUDE.md` says to push | you confirm its criteria |
+| Request | the session's branch | one merge request for the feature, never merged by `implement` | the request is merged |
+| Stack | a branch per task, forked from the task it depends on | one request per task, each targeting the one below | every request is merged |
+
+Request and Stack trail each commit with the ticket's id. The next `implement` run reads each request's state from the forge and finishes the features that merged.
 
 For a quick fix (a few lines, nothing to decide), go straight to `build`. To find a system worth simplifying first, start with `refactor`: it picks one, weighs shapes for it and hands the chosen one to `feature`.
 

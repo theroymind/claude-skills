@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: plan-from-a-ticket-and-deliver-by-merge-request
 scope: small
 review: pending
@@ -25,9 +25,9 @@ With Request or Stack delivery, a feature stays open until every request merges,
 
 ## Acceptance criteria
 
-- [ ] Step 1 of `implement` reads the state of each recorded request from the forge's CLI.
-- [ ] `implement` finishes each feature whose every request is merged.
-- [ ] Finish commits the deleted notes only when git tracks them.
-- [ ] Step 6 of `handcheck` finishes a feature as Delivery says.
-- [ ] `CLAUDE_MD_TEMPLATE.md` has one line that names the project's delivery.
-- [ ] `README.md` describes the ticket path and the three deliveries.
+- [x] Step 1 of `implement` reads the state of each recorded request from the forge's CLI.
+- [x] `implement` finishes each feature whose every request is merged.
+- [x] Finish commits the deleted notes only when git tracks them.
+- [x] Step 6 of `handcheck` finishes a feature as Delivery says.
+- [x] `CLAUDE_MD_TEMPLATE.md` has one line that names the project's delivery.
+- [x] `README.md` describes the ticket path and the three deliveries.
