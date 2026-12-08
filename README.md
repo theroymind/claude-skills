@@ -25,7 +25,7 @@ feature → implement
 
 Request and Stack trail each commit with the ticket's id. The next `implement` run reads each request's state from the forge and finishes the features that merged.
 
-For a quick fix (a few lines, nothing to decide), go straight to `build`. To find a system worth simplifying first, start with `refactor`: it picks one, weighs shapes for it and hands the chosen one to `feature`.
+For a quick fix (a few lines, nothing to decide), go straight to `build`. To find a structural problem worth fixing first, start with `refactor`: give it a named problem, a component tree, a module, or "find a system to improve", and it picks one problem, weighs shapes for it and hands the chosen one to `feature`.
 
 ## Along the way
 
@@ -33,6 +33,7 @@ For a quick fix (a few lines, nothing to decide), go straight to `build`. To fin
 - `review`: findings on a change's bugs, shape and cost, run by `implement` once on a finished feature that has a task marked for review, or by hand on any diff or pull request. A project's review profile (`.claude/kit/review.md`, written by `/kit:setup`) adds its own rules as lenses on top of the kit's language rules for the changed files, and says where pull request context, tickets and posted comments come from
 - `handcheck`: walking the open hand checks, the criteria only you can judge: it shows the product in the state each one needs, records pass, fail or skip, logs a task for each fail and finishes the features left with none
 - `commit`: saving work, one logical change per commit
+- `pitch`: writing a one-page before and after architecture pitch for the team, published as a tracker doc
 - `retro`: looking back on a session
 - `tracker-snapshot`: writing a read-only snapshot of a tracker project (Linear, GitHub Issues) to `.tix/tracker.json`, for the Herdr work-map panel
 - `agent-docs`: writing skills, `CLAUDE.md` or `AGENTS.md`
