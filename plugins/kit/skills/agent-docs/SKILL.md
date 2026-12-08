@@ -20,6 +20,7 @@ Pointer: always-loaded line that names material outside context and says when to
 - **No-ops.** Delete instructions model already follows by default. Test by running document against default. Replace weak phrases (_be thorough_) with specific behaviour.
 - **Environment.** Leave out what build scripts, config, directory layout and `--help` already say. Write what agent can't find by looking: unwritten conventions, reasons behind choices, gotchas no config admits. Restate environment only when lookup is expensive.
 - **Enforced rules.** When hook, linter or check enforces rule, write at most how to resolve its failure.
+- **Invented rules.** Write only what user gave and what agent can't find by looking. Add no limits, pre-checks or failure branches of your own. Keep user's facts as given: "re-run until X" stays unbounded.
 - **Positive targets.** State target behaviour ("write one-line comments"). Bans put banned behaviour in context. Keep ban only as hard guardrail, paired with target.
 
 ## Style
