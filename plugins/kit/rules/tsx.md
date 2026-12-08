@@ -28,12 +28,15 @@ How to write React components and hooks that render once per change and read as 
 ## Components
 
 - **One job.** Describe component in one sentence without "and". Length alone is not the test: long table that renders table is fine.
-- **Split when JSX stops reading as outline**: nesting past four levels, five or more styled elements in one return, or same markup shape written twice with different data. Make each region named subcomponent in its own folder under parent, with its styles beside it. Parent's return then reads as list of parts.
+- **Split when JSX stops reading as outline**: nesting past four levels, five or more styled elements in one return, or same markup shape written twice with different data. When region carries logic of its own, make it named subcomponent in its own folder under parent, with its styles beside it. Keep plain markup inline. Parent's return then reads as list of parts.
 - **Compose parts; don't configure by props.** Take `children`, named slots or compound parts, not props that decide what renders.
   - **Shaping prop.** Prop that sets region's text, picks which elements appear, or sets state of child it renders (title, description, button's `disabled`) is structure passed through prop. Caller renders that part itself.
   - **Behaviour prop.** Prop that feeds behaviour component owns is fine: focus key, id it loads data for, handler on its own input. Judge props by what they do, not how many there are.
   - **Slot in disguise.** Generic name (`Card`, `Panel`, `Row`) with content-shaped props (`label`, `content`, `icon`), or internal `renderX` that picks element, is slot caller should own.
   - **Compound components.** For component with several regions, use compound components (`<Modal.Header>`, `<Modal.Body>`, `<Modal.Actions>`). Parent owns shared state and behaviour and passes them to its parts through context. Caller assembles parts and sets each one's content and state directly.
+  - **Parts serve caller.** Compound exists so call site is easy to read and change. Make part only where caller makes choice: places, omits, swaps or fills it. Fixed layout, labels, titles, text and dividers stay inside part that owns them; class name on region does not make it part. Use fewest parts that still read as outline: dozen parts for one card is worse than one component.
+  - **Layout stays in root.** Part every caller renders in same place is layout, not choice. Root renders it; content goes in through prop or slot.
+  - **One caller, fixed layout.** When one caller renders fixed layout, keep one component and extract only pieces with logic of their own. Don't build compound.
   - **No wrappers.** Never wrap one compound component in another. When component renders parts that already compose, delete wrapper and move what it added into those parts.
 - **Props say what component does**, not where caller is: `showSummary`, not `isOnReviewPage`.
 - **One line per conditional branch**: `{isEmpty && <ListEmpty />}`, not large inline block.
