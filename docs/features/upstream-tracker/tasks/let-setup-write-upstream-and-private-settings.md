@@ -1,6 +1,6 @@
 ---
 type: task
-status: open
+status: done
 feature: upstream-tracker
 scope: medium
 review: none
@@ -24,10 +24,10 @@ updated_at: 2026-12-08T17:51:47Z
 
 ## Acceptance criteria
 
-- [ ] `setup` asks, as choice, which upstream the project has: Linear or none.
-- [ ] For Linear, `setup` writes `provider` and `states` to `.tix/tracker-config.json`.
-- [ ] `setup` reads the state names from `linear states --team T` and asks which two to use.
-- [ ] `setup` asks, as choice, whether the project's notes are private.
-- [ ] For private notes with no `.tix/`, `setup` runs `tix init --private --docs DIR`.
-- [ ] `setup` leaves an existing `tracker-config.json` unchanged unless the user approves the diff.
-- [ ] The README states the setup for a hobby repo and for a work repo.
+- [x] `setup` asks, as choice, which upstream the project has: Linear or none.
+- [x] For Linear, `setup` writes `provider` and `states` to `.tix/tracker-config.json`.
+- [x] `setup` reads the state names from `linear states --team T` and asks which two to use.
+- [x] `setup` asks, as choice, whether the project's notes are private.
+- [x] For private notes with no `.tix/`, `setup` runs `tix init --private --docs DIR`.
+- [x] `setup` leaves an existing `tracker-config.json` unchanged unless the user approves the diff.
+- [x] The README states the setup for a hobby repo and for a work repo.

@@ -1,12 +1,12 @@
 ---
 name: setup
-description: Copies the kit's language rules into this project's .claude/rules, for the languages you choose.
+description: Copies the kit's language rules into this project's .claude/rules, for the languages you choose, and sets up private notes and the Linear upstream in .tix/.
 disable-model-invocation: true
 ---
 
 # Setup
 
-Copies kit's language rules into project, so Claude Code loads each one whenever it reads or edits file of that language. Each rule is `${CLAUDE_PLUGIN_ROOT}/rules/<extension>.md`, scoped by its `paths` frontmatter. Run it again to add language or pick up newer version of rule.
+Copies kit's language rules into project, so Claude Code loads each one whenever it reads or edits file of that language. Also sets whether notes are private and which upstream tracker project has. Each rule is `${CLAUDE_PLUGIN_ROOT}/rules/<extension>.md`, scoped by its `paths` frontmatter. Run it again to add language or pick up newer version of rule.
 
 ## Steps
 
@@ -14,8 +14,13 @@ Copies kit's language rules into project, so Claude Code loads each one whenever
 2. **Ask** which languages to set up, as choice ([asking](../../references/asking.md)), with `multiSelect` on. Give one option per rule. Put rules project already uses first, marked recommended.
 3. **Copy** each chosen rule to `.claude/rules/kit/<extension>.md` in project root. When copy is already there and differs, show diff and ask, as choice, whether to replace it. Leave unchanged copy alone.
 4. **Check artifact locations** against defaults in [artifacts](../../references/artifacts.md) (Conflicts). Propose override lines as review ([asking](../../references/asking.md)). Write nothing until user approves. Put them in `CLAUDE.local.md` when `CLAUDE.md` is shared with team, and in `CLAUDE.md` otherwise.
-5. **Propose review profile** when project has none at location in [artifacts](../../references/artifacts.md), following template in [profile](../review/references/profile.md) (Profile sources). Show it as review ([asking](../../references/asking.md)). Write nothing until user approves. When location is not git-ignored, add it to `.git/info/exclude`, unless user says team shares profile.
-6. **Report.** One line per language: added, replaced or left alone. One line: where artifact overrides went. One line: where review profile went. Say that project-specific exceptions belong in project's `CLAUDE.md` or `CLAUDE.local.md`, which rules defer to, and that `.claude/rules/kit/` is ready to commit.
+5. **Ask whether notes are private**, as choice ([asking](../../references/asking.md)): private (kept out of git) or committed. When private and project has no `.tix/`, run `tix init --private --docs DIR`. DIR is folder for feature docs from step 4, `docs` by default.
+6. **Ask upstream**, as choice: Linear or none. For none, skip to step 7. For Linear:
+   1. Ask team key T, such as `ENG`.
+   2. Run `linear states --team T`. Ask, as choice, which state is started and which is in review, one question each.
+   3. Set `provider` to `linear` and `states.started` and `states.in_review` to those names in `.tix/tracker-config.json` ([upstream](../../references/upstream.md), fields in [tracker-snapshot](../tracker-snapshot/SKILL.md)). Write new file directly. When file exists and would change, show diff as review and write nothing until user approves.
+7. **Propose review profile** when project has none at location in [artifacts](../../references/artifacts.md), following template in [profile](../review/references/profile.md) (Profile sources). Show it as review ([asking](../../references/asking.md)). Write nothing until user approves. When location is not git-ignored, add it to `.git/info/exclude`, unless user says team shares profile.
+8. **Report.** One line per language: added, replaced or left alone. One line: where artifact overrides went. One line: whether notes are private and if `tix init` ran. One line: upstream and state names, or none. One line: where review profile went. Say that project-specific exceptions belong in project's `CLAUDE.md` or `CLAUDE.local.md`, which rules defer to, and that `.claude/rules/kit/` is ready to commit.
 
 ## Conflicts
 
@@ -35,4 +40,4 @@ Fill profile from what project already has. Leave out section project has nothin
 
 ## Done when
 
-Every chosen rule is in `.claude/rules/kit/`, matching plugin's copy unless user chose to keep their own. Every conflicting artifact location has override user approved or declined. Project with no review profile has one user approved or declined.
+Every chosen rule is in `.claude/rules/kit/`, matching plugin's copy unless user chose to keep their own. Every conflicting artifact location has override user approved or declined. Notes are private when user chose so. For Linear, `.tix/tracker-config.json` holds `provider` and `states` user approved. Project with no review profile has one user approved or declined.

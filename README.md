@@ -42,6 +42,13 @@ For a quick fix (a few lines, nothing to decide), go straight to `build`. To fin
 
 Run `plugins/kit/evals/run.sh` with any `claude plugin eval` options, such as `--case 'review-*' --runs 1`. It judges with Sonnet, runs each case's scaffold, allows Bash, and puts the real `node` binary on `PATH`, since the eval sandbox cannot follow fnm's per-shell symlink. `git` inside a run needs a real binary ahead of `/usr/bin/git`, such as Homebrew's. The `botlands-*` and `odin-draw-live` cases scaffold from clones in `plugins/kit/evals/fixtures/` (`gh repo clone theroymind/botlands` and `theroymind/odin-proto` there), or from wherever `BOTLANDS_ARCHIVE` and `ODIN_ARCHIVE` point.
 
+## Setting up a project
+
+Run `/kit:setup` in the project. Beyond language rules, it asks two questions:
+
+- **Hobby repo.** Notes committed, upstream none. Feature docs and tasks live in the repo, and kit runs no `linear` command.
+- **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `implement` then moves each Linear issue through those states and links its merge request.
+
 ## Language rules
 
 `plugins/kit/rules/<extension>.md` holds the rules for one language, scoped with `paths` frontmatter. Run `/kit:setup` in a project to pick languages and copy their rules into `.claude/rules/kit/`, where Claude Code loads each one whenever a matching file is read or edited. Project-specific exceptions go in the project's `CLAUDE.md`.
