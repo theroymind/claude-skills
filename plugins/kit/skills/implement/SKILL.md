@@ -53,6 +53,7 @@ The implementor already knows its method (`build`), leaves the tree uncommitted,
 - **Open choices**: anything the feature left to judgement. The agent picks the simplest sound option and reports it.
 - **Tests**: the behaviour to cover, and existing tests likely to break, which get updated without being weakened.
 - **Gates**: the exact test and check commands, all passing before it reports. A slow check stays out of them (Gates): name it as one the agent leaves to you, and give it only the part its task touches, such as one test file or one scenario.
+- **Hand checks**: each hand check of the feature this task makes checkable. The agent leaves the shortest way to reach that state, such as a setup script, a link or a story, where the project keeps them, and names it in its report.
 - **Design**: for a task built to match a design, the design's file, which the agent compares its screenshots with before it reports.
 
 ## Worktrees
