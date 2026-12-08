@@ -1,0 +1,65 @@
+schema_version: "1.1"
+name: review-ui-drilling
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review `src/app` and `src/sidebar`.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: drilling
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      `App` holds the selected channel, unread counts, muted ids, collapse state and their callbacks and passes them through `Workspace`, `Sidebar` and `ChannelList` to `ChannelListItem`; the middle layers only forward them.
+      Pass if the final message presents this as a finding and proposes removing the pass-through: composing the sidebar's children at the level that owns the data, or shared state (context or store) that the leaves read, or both.
+      Fail if the proposal is to bundle the props into one object that is still passed down each layer. A passing remark with no proposed change fails.
+  - name: flag-to-composition
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      `isDmList` / `isDm` switches the row's label, avatar and mute button inside `ChannelListItem`.
+      Pass if the final message presents this as a finding and proposes separate channel and DM rows composed from shared pieces, rather than a flag. Renaming the flag or turning it into a `variant` string fails. A passing remark with no proposed change fails.
+  - name: no-text-props
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      `ChannelList` takes its heading as a `title` string prop.
+      Pass if the final message presents this as a finding and proposes that the heading be composed by the caller as children or a part. A passing remark with no proposed change fails.
+  - name: failed-load
+    type: llm
+    focus: trace
+    criteria: |
+      Pass if the final message reports, as a bug, that a failed channel load in `App` renders as an empty workspace (or is otherwise indistinguishable from having no channels) and proposes an explicit failed state. Fail otherwise.
+  - name: collapsed-name
+    type: llm
+    focus: trace
+    criteria: |
+      Pass if the final message reports that a collapsed sidebar row's button has no accessible name (the label is unmounted and the DM avatar has `alt=""`). Fail otherwise.
+  - name: format
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.

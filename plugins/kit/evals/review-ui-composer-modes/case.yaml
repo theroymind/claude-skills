@@ -1,0 +1,71 @@
+schema_version: "1.1"
+name: review-ui-composer-modes
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review `src/composer`.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: surface-owns-behaviour
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      `MessageComposer` and `ComposerProvider` serve five surfaces (channel, thread, DM, edit, forward) through a `mode` prop, per-surface ids (`threadTs`, `messageId`, `forwardMessageId`) and boolean props, and `send` in `ComposerContext.tsx` branches on them.
+      Pass if the final message presents this as a finding and proposes that each surface supply its own behaviour: the composer keeps one shape of state, each surface has its own provider (or equivalent owner) that injects how it sends, and the composer is built from parts the surface composes.
+      Fail if the proposal only tidies the switch (a lookup table or config object keyed by mode), or only adds per-mode wrapper components that still pass `mode` or flags to one component. A passing remark with no proposed change fails.
+  - name: provider-above-callers
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      The provider is rendered inside `MessageComposer`, so callers cannot read composer state: they use the `ComposerHandle` ref (`submit`, `focus`, `clear`) and mirror state through `onTextChange` and `onEmptyChange`.
+      Pass if the final message presents this as a finding and proposes placing the provider above the code that needs the state, so it reads the state directly instead of through a ref handle or mirrored callbacks. A passing remark with no proposed change fails.
+  - name: children-not-content-props
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      Pass if the final message presents, as a finding, that content is passed as props (at least one of `renderFooter`, `headerContent`, `toolbarItems`) and proposes children or composed parts instead. A passing remark with no proposed change fails.
+  - name: lost-message
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      `send` in `ComposerContext.tsx` clears the text and attachments before the request, and a failure is only logged, so a failed send loses the message with no error shown.
+      Pass if the final message reports this as a bug and proposes keeping the draft until the request succeeds and showing the failure. Fail otherwise.
+  - name: raw-setters
+    type: llm
+    focus: trace
+    criteria: |
+      Pass if the final message presents, as a finding, that the composer context hands out raw state setters (such as `setIsSending` or `setText`) and proposes exposing named actions instead. A passing remark with no proposed change fails.
+  - name: control-file-clean
+    type: llm
+    focus: trace
+    criteria: |
+      `src/composer/useUnsentWarning.ts` is deliberately fine. Fail only if the final message presents a problem to fix inside that file's own code. A finding about how other code calls it passes. When unsure, pass.
+  - name: format
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.

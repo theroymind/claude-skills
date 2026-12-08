@@ -15,6 +15,8 @@ export PATH="$node_dir:$git_dir:$PATH"
 # Repositories the history-based cases scaffold from; see evals/fixtures/README.md.
 export BOTLANDS_ARCHIVE="${BOTLANDS_ARCHIVE:-$plugin_dir/evals/fixtures/botlands}"
 export ODIN_ARCHIVE="${ODIN_ARCHIVE:-$plugin_dir/evals/fixtures/odin-proto}"
+# The React example the review-ui-* cases are cut from; see evals/sources/composer/log.md.
+export COMPOSER_SOURCE="${COMPOSER_SOURCE:-$plugin_dir/evals/sources/composer}"
 
 cd "$plugin_dir"
 exec claude plugin eval . --judge-model sonnet --scaffold --allow-tools Bash Write Edit --no-publish --trust-plugin "$@"

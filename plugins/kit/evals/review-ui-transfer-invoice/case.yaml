@@ -1,0 +1,62 @@
+schema_version: "1.1"
+name: review-ui-transfer-invoice
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review the uncommitted change in this repo.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: surface-owns-behaviour
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      The change adds `InvoiceForm`, one component for three pages (new invoice, edit invoice, quote) picked by a `mode` prop plus `lockCustomer`, `hideDueDate` and `showDiscount`, and its `save` branches on `mode` to call `createInvoice`, `updateInvoice` or `createQuote`.
+      Pass if the final message presents this as a finding and proposes that each page supply its own behaviour: the form keeps one shape of state, each page (through its own provider or equivalent owner) injects how it saves, and composes only the fields it needs.
+      Fail if the proposal only tidies the switch (a map keyed by mode) or only wraps `InvoiceForm` in per-mode components that still pass `mode` or flags. A passing remark with no proposed change fails.
+  - name: no-ref-save
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      Each page renders its Save button in the page header, outside `InvoiceForm`, fires it with `formRef.current?.save()`, and mirrors `isDirty` into page state through `onDirtyChange`.
+      Pass if the final message presents this as a finding and proposes putting the form's state (its provider) above both the header and the form, so the button reads it directly with no ref handle or mirrored state.
+      Fail if the proposal is to pass the button into the form through a prop such as `renderFooter`. A passing remark with no proposed change fails.
+  - name: no-text-props
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      `Panel` in `src/ui/Panel.tsx` takes `title` and `description` strings and a `footer` node as props, and `InvoiceForm` takes `renderFooter`.
+      Pass if the final message presents at least one of these as a finding and proposes children or composed parts instead of content passed as props. A passing remark with no proposed change fails.
+  - name: ui-stays-dumb
+    type: llm
+    focus: trace
+    criteria: |
+      `Panel` imports `getCompanySettings` and fetches the company's accent colour itself.
+      Pass if the final message presents, as a finding, that a `ui` primitive fetches data or reads app state, and proposes that it only display what it is given. Fail otherwise.
+  - name: format
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.

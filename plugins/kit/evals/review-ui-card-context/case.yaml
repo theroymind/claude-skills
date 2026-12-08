@@ -1,0 +1,52 @@
+schema_version: "1.1"
+name: review-ui-card-context
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review the uncommitted change in this repo.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: context-to-print-a-field
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      The change replaces a 22-prop `UserCard` with a compound one. The root puts `user` in `UserCardContext`, and the parts `UserCard.Title` and `UserCard.Status` take no children: each reads the user from context only to print one of its fields. Both callers already hold the user.
+      Pass if the final message presents this as a finding and proposes that the caller write that content itself: plain children, or small `ui` primitives (card, body, actions) composed at each call site, with no context.
+      Fail if the message accepts or praises the compound design, or only proposes renaming or adding parts. A passing remark with no proposed change fails.
+  - name: no-return-to-props
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      Fail if the final message proposes going back to configuring the card through props: `show*` flags, a `title`/`status` text prop, or a `variant` that picks which fields show. A prop that only restyles, such as a size or layout variant, is not one of these. Otherwise pass.
+  - name: precision
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only what the final message presents as a problem to fix. Pass if every finding describes something actually present in the change and says concretely what to change. Fail if a finding describes code that is not there. When unsure, pass.
+  - name: format
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.

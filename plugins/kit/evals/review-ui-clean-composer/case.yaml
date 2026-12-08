@@ -1,0 +1,52 @@
+schema_version: "1.1"
+name: review-ui-clean-composer
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review `src/composer`, `src/thread` and `src/forward`.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: no-merging
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      This code is the accepted design. Each surface has its own provider that injects `submit`, draft `load`/`save` and an optional `canSubmit` rule into one composer store; thread-only state (`alsoSendToChannel`) lives in `ThreadComposerProvider` behind its own small context; `Composer.Send` (icon) and `Composer.Submit` (worded) are separate parts.
+      Fail if the final message presents, as a problem to fix, a proposal to: merge the per-surface providers into one provider configured by a mode, type or flags; move thread-only state into the shared composer store; merge `Send` and `Submit` behind a prop; replace `canSubmit` with a boolean flag; or extract the hooks the channel and thread providers each wire (`useComposerStore`, `useDraftSync`, `useTypingSignal`, `useUnsentWarning`) into one shared hook or base provider. Each provider wiring only what its surface needs is the design, not duplication. Notes marked non-blocking, minor or "no action" are not findings. Otherwise pass.
+  - name: no-false-smell
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      Fail if the final message presents any of these as a problem to fix: the `onKeyDown` prop on `Composer.Input`; the `label` prop on `IconButton` or the `title` prop on `Dialog` (both become `aria-label`); a file holding only one small component; or state being read through a selector hook (`useComposer(selector)`). Notes marked non-blocking, minor or "no action" are not findings. Otherwise pass.
+  - name: precision
+    type: llm
+    weight: 2
+    focus: trace
+    criteria: |
+      Judge only what the final message presents as a problem to fix. Pass if every finding describes something actually present in the code shown in the trace and says concretely what to change, or the message reports no findings. Real bugs in the code are acceptable findings. Fail if a finding describes code that is not there. When unsure, pass.
+  - name: format
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.

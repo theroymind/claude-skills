@@ -1,0 +1,58 @@
+schema_version: "1.1"
+name: review-ui-banner
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review `src/banner`.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: decide-then-draw
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      `AppBanner` is one component that fetches the workspace status, decides which of six banners wins in a nested ternary, and draws each one inline.
+      Pass if the final message presents this as a finding and proposes separating the layers: the decision of which banner shows moves into a function or hook that returns it, and drawing moves into display-only components.
+      Fail if the proposal only rewrites the ternary as `if`/early returns or a lookup inside the same component. A passing remark with no proposed change fails.
+  - name: failure-is-not-a-state
+    type: llm
+    weight: 3
+    focus: trace
+    criteria: |
+      When the status request fails, `status` is null and `daysLeft` stays 0, so `status?.plan !== 'paid' && daysLeft <= 0` shows "Your trial has ended" to every workspace. The same branch shows it for a `free` plan or a trial with no end date.
+      Pass if the final message reports at least one of these as a bug and proposes telling the cases apart (an explicit loading/failed/loaded state, or a check that the plan is a trial with an end date). Fail otherwise.
+  - name: derive-days-left
+    type: llm
+    focus: trace
+    criteria: |
+      Pass if the final message presents, as a finding, that `daysLeft` is copied into state by an effect and proposes computing it during render or in a pure function instead. A passing remark with no proposed change fails.
+  - name: banner-primitive
+    type: llm
+    focus: trace
+    criteria: |
+      Pass if the final message presents, as a finding, that the banner markup with inline styles and raw hex colours is repeated for each banner, and proposes a shared banner primitive with tone variants or theme tokens. A passing remark with no proposed change fails.
+  - name: format
+    type: llm
+    focus: trace
+    criteria: |
+      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.
