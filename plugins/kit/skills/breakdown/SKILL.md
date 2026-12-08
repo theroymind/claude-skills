@@ -63,7 +63,7 @@ Each input below makes tasks under existing feature doc.
 | `medium` | One package or boundary, one or two decisions | `pending` when it changes core type, crosses package boundary, or carries logic with edge cases such as math, state or ordering |
 | `large` | Several packages, or new core types | `pending` |
 
-- **Values.** `review` is `none` (no review), `pending` (review is due) or `done` (it passed). `implement` moves `pending` to `done`.
+- **Values.** `review` is `none` (no review), `pending` (review is due) or `done` (it passed). `deliver` moves `pending` to `done`.
 - **Design.** Task built to match design, such as canvas, mockup or board, is `pending` at any scope. Only reviewer compares result with design by eye.
 - **Split.** Split large task when it splits cleanly along Slicing.
 

@@ -1,6 +1,6 @@
 # Landing
 
-Rules for building task in its worktree and landing it, for [implement](../skills/implement/SKILL.md) and [orchestrate](../skills/orchestrate/SKILL.md).
+Rules for building task in its worktree and landing it, for [implement](../skills/implement/SKILL.md) and [orchestrate](../skills/orchestrate/SKILL.md). [Deliver](../skills/deliver/SKILL.md) holds push, request and finish.
 
 ## Delivery
 
@@ -24,6 +24,21 @@ Delivery says where task forks from and lands, and which trailer each commit car
 - **Session's branch.** Tasks land on branch checked out in session's tree. That is ticket's branch when session runs in linked worktree.
 - **What `land.sh` does.** Rebases task onto session's branch, runs gates when that branch moved since task forked, fast-forwards it, removes task's worktree and branch.
 - **Failure.** On conflict or failed gate, `land.sh` stops and says what to fix. Fix it in worktree and land again.
+- **Push.** With Direct, push after each landing, when `CLAUDE.md` says to push.
+
+## Request and Stack
+
+- **One feature per run.** With Request, build one feature per run: feature session's branch is for. Every task lands on that branch, and branch holds one request. When several features have ready tasks, ask which as choice ([asking](asking.md)).
+- **Default branch.** With Request, when session's branch is project's default branch, ask choice before building: stop so user moves to ticket's branch (recommended), or deliver this run Direct.
+- **No external id.** When task and feature have no external id, use Direct's trailers.
+
+## Stack
+
+- **Branch.** Name stacked task's branch `<session's branch>-<task>`, unless `CLAUDE.md` names pattern. Use `-`, not `/`: git can't hold branch `x/y` beside branch `x`.
+- **Worktree.** Make it with `git worktree add -b <branch> <first worktree>/.claude/worktrees/<task> <base branch>`. Keep it until task's request is open, then remove it and keep branch. For later commit on that branch, add worktree back with same command without `-b` and base branch.
+- **Commit** task's code on its own branch, in its worktree. Never land it with `land.sh`.
+- **Notes.** Tick task's criteria and mark it done in session's tree, where tracker reads them, so its request holds only code. Give its implementor tick command run from session's tree. When git tracks notes, commit them on session's branch with `Ticket:` trailer.
+- **Fixes.** Commit each fix on branch of task whose code it changes. After any commit on stacked task's branch, rebase each branch above it, bottom first, with `git rebase <dependency's branch>` in its worktree. Run gates on each rebased branch before pushing.
 
 ## Gates
 

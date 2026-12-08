@@ -32,7 +32,7 @@ Four sections, in this order:
 - **One job per part.** Say nothing in one part of note that another part already says. When description sentence would pass as criterion, make it one and cut it from description.
 - **Answers only.** Settle every question in conversation, so doc holds only answers.
 - **Idea.** Summary and free text, logged with tracker's idea verb. It becomes feature once it's worked out.
-- **Lifetime.** Feature and its tasks live only while they're being built. `implement` deletes them once feature is done, so code and project's architecture docs stay only truth.
+- **Lifetime.** Feature and its tasks live only while they're being built. `deliver` deletes them once feature is done, so code and project's architecture docs stay only truth.
 - **Ticket.** When feature came from ticket: title is ticket's title. External ref is ticket's id and URL. Criteria are ticket's criteria, plus any `Hand check: ` conversation adds. Description says how it works, and Design holds each decision made in `align`. Leave out what user gets and why: ticket says those.
 
 ## Done when

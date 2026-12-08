@@ -1,6 +1,6 @@
 # Feature review
 
-Rules for Review and deliver in [orchestrate](../orchestrate/SKILL.md): one review of whole feature, after its last task is approved.
+Rules for Review in [deliver](SKILL.md): one review of whole feature, after its last task is approved.
 
 ## Steps
 
@@ -16,6 +16,10 @@ Rules for Review and deliver in [orchestrate](../orchestrate/SKILL.md): one revi
 - **Correct.** Alone.
 - **Shape.** Modular and Composed, plus language rules and lenses project's review profile adds, when change has any.
 - **Performance.** Alone only when change adds or changes loop, allocation, or file or network work in code that runs per frame, per request or per row. Otherwise Shape reviewer walks it too. Drawing one more widget each frame is not enough.
+
+## Stack
+
+- **Review commits.** Add `--branches` to feature review's `git log`, since commits sit on task branches.
 
 ## Review per task
 

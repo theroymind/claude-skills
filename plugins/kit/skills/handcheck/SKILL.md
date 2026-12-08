@@ -1,13 +1,12 @@
 ---
 name: handcheck
-description: Walk the open hand checks with the user, record each answer, and finish features left with none
-disable-model-invocation: true
+description: "Walks the open hand checks with the user and records each answer. Use when the user wants to check features by hand, or when deliver reaches a feature's hand checks."
 argument-hint: [feature]
 ---
 
 # Handcheck
 
-Walks user through every open hand check: shows product in state each check needs, records user's answer, and finishes each feature left with none open. Skip it for criterion that test or script can prove: tick that one from its proof.
+Walks user through every open hand check: shows product in state each check needs, records user's answer, and hands each feature left with none open to `deliver`. Skip it for criterion that test or script can prove: tick that one from its proof.
 
 ## Steps
 
@@ -16,8 +15,8 @@ Walks user through every open hand check: shows product in state each check need
 3. **Ask** one choice per check in group ([asking](../../references/asking.md)): Pass, Fail or Skip. Quote check's text in question, with its feature.
 4. **Record** every answer of group (Answers) before showing next group.
 5. **Repeat** steps 2 to 4 until every group has its answers. Then stop everything you started.
-6. **Finish** each feature that has every task done and every criterion ticked, as step 8 and Delivery of [implement](../implement/SKILL.md) say: feature delivered by request stays open until its requests merge. Push when Delivery says to.
-7. **Report** per feature: checks passed, task logged for each fail, checks skipped, and whether feature is finished. When any task was logged, end with `/kit:implement` and those task ids.
+6. **Deliver.** When `deliver` did not load this skill, load `kit:deliver` with Skill tool for each feature left with no open check, as [deliver](../deliver/SKILL.md) says.
+7. **Report** per feature: checks passed, task logged for each fail, checks skipped, and whether feature is finished. When any task was logged, end with `/kit:orchestrate` and feature's id.
 
 ## Showing
 
@@ -43,4 +42,4 @@ Rules for every way:
 
 ## Done when
 
-Every hand check listed has recorded answer, every fail has open task, every feature with nothing left open is finished, and nothing you started still runs.
+Every hand check listed has recorded answer, every fail has open task, `deliver` ran for every feature with nothing left open, unless `deliver` loaded this skill, and nothing you started still runs.

@@ -6,7 +6,7 @@ argument-hint: [task]
 
 # Implement
 
-Builds one task `feature` wrote, in this session, with one commit. Send batch of tasks to build unattended to `orchestrate`, and change too small for task to `build`.
+Builds one task `breakdown` wrote, in this session, with one commit. Send batch of tasks to build unattended to `orchestrate`, and change too small for task to `build`.
 
 ## Steps
 
@@ -18,7 +18,7 @@ Builds one task `feature` wrote, in this session, with one commit. Send batch of
 6. **Verify.** Run task's gates (Gates in landing). Done when every ticked criterion is met and gates pass.
 7. **Commit** task once, in its worktree. Tick every met criterion still unticked. Mark task done. Commit task's code, and its ticks when git tracks notes, together, with its `Ticket:` trailer (Delivery in landing). When `CLAUDE.md` names architecture doc and change moves module's shape, update that doc in same commit.
 8. **Land** worktree when its Delivery row lands it (Worktrees in landing).
-9. **Report** in chat: what changed, decisions made, anything flagged, path of each screenshot, and open hand checks, each with command that shows it. Name commit as `git show HASH`. When feature has no task left, name `/kit:orchestrate FEATURE`, which runs its review and delivery.
+9. **Report** in chat: what changed, decisions made, anything flagged, path of each screenshot, and open hand checks, each with command that shows it. Name commit as `git show HASH`. When feature has no task left, name `/kit:deliver FEATURE`, which runs its review and delivery.
 
 ## Done when
 

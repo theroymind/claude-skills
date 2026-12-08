@@ -1,6 +1,6 @@
 ---
 type: task
-status: todo
+status: completed
 feature: split-feature-and-implement-into-stages
 scope: large
 review: pending
@@ -28,10 +28,10 @@ Add `deliver`, which `orchestrate` loads once a feature has no task left. It hol
 
 ## Acceptance criteria
 
-- [ ] `deliver` holds the push, request, URL and "finished when" columns of Delivery.
-- [ ] `deliver` runs the feature review, then walks hand checks with `handcheck`, then delivers.
-- [ ] With an open hand check, `deliver` opens the request as a draft.
-- [ ] `deliver` marks a draft request ready when its last hand check passes.
-- [ ] The ticket is set in review when its request is ready, not when the draft opens.
-- [ ] `deliver` checks recorded requests for merges and finishes each merged feature.
-- [ ] `orchestrate` loads `deliver` for each feature with no task left.
+- [x] `deliver` holds the push, request, URL and "finished when" columns of Delivery.
+- [x] `deliver` runs the feature review, then walks hand checks with `handcheck`, then delivers.
+- [x] With an open hand check, `deliver` opens the request as a draft.
+- [x] `deliver` marks a draft request ready when its last hand check passes.
+- [x] The ticket is set in review when its request is ready, not when the draft opens.
+- [x] `deliver` checks recorded requests for merges and finishes each merged feature.
+- [x] `orchestrate` loads `deliver` for each feature with no task left.
