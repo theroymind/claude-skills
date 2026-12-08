@@ -1,6 +1,6 @@
 ---
 type: feature
-status: open
+status: in_progress
 summary: Kit treats Linear as an upstream joined by external id: implement moves the issue's state and links its request, and feature makes one task per sub-issue.
 created_at: 2026-12-08T17:51:47Z
 updated_at: 2026-12-08T17:51:47Z

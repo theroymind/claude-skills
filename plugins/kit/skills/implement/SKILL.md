@@ -10,7 +10,7 @@ Builds tasks `feature` wrote, in parallel batches of ready tasks, with one commi
 
 ## Steps
 
-1. **Pick batch.** With Request or Stack delivery, run checks in [delivery](delivery.md) first. With tasks in `$ARGUMENTS`, batch is those tasks. Otherwise batch is every ready task of every feature. Show each task with its feature. Start each task, and each feature still to do. Tell user which tasks you picked, in one line. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them.
+1. **Pick batch.** With Request or Stack delivery, run checks in [delivery](delivery.md) first. With tasks in `$ARGUMENTS`, batch is those tasks. Otherwise batch is every ready task of every feature. Show each task with its feature. Start each task, and each feature still to do. Set started for each feature you start. Tell user which tasks you picked, in one line. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them, and [upstream](../../references/upstream.md) maps upstream verbs.
 2. **Build batch** at once, each task by its `scope`:
    - `medium` or `large`: dispatch one `kit:implementor` per task, as [dispatch](dispatch.md) says. Dispatch all before building anything yourself.
    - `small`: load `kit:build` with Skill tool. Build task yourself while implementors run. Tick each criterion as soon as its code and tests pass.

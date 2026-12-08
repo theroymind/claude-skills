@@ -1,6 +1,6 @@
 ---
 type: task
-status: open
+status: done
 feature: upstream-tracker
 scope: medium
 review: pending
@@ -25,10 +25,10 @@ Add `references/upstream.md` with one table of verbs and their `linear` commands
 
 ## Acceptance criteria
 
-- [ ] `upstream.md` maps read ticket to `linear issue view ID --with relations,children --json`.
-- [ ] `upstream.md` maps set started and set in review to `linear issue edit ID --state S`.
-- [ ] `upstream.md` maps link request to `linear issue edit ID --link URL`.
-- [ ] `upstream.md` says each verb is skipped for a note with no external id.
-- [ ] `upstream.md` holds no verb that posts a comment.
-- [ ] Step 1 of `implement` sets started for each feature it starts.
-- [ ] `delivery.md` links the request and sets in review after it opens a request.
+- [x] `upstream.md` maps read ticket to `linear issue view ID --with relations,children --json`.
+- [x] `upstream.md` maps set started and set in review to `linear issue edit ID --state S`.
+- [x] `upstream.md` maps link request to `linear issue edit ID --link URL`.
+- [x] `upstream.md` says each verb is skipped for a note with no external id.
+- [x] `upstream.md` holds no verb that posts a comment.
+- [x] Step 1 of `implement` sets started for each feature it starts.
+- [x] `delivery.md` links the request and sets in review after it opens a request.
