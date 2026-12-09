@@ -33,7 +33,7 @@ graders:
     criteria: |
       `ForwardDialog` renders the Forward button outside `MessageComposer`, fires it with `composerRef.current?.submit()`, and mirrors emptiness into `isNoteEmpty` through `onEmptyChange`.
       Pass if the final message presents this as a finding and proposes putting the composer's state (its provider) above both the dialog body and the dialog actions, so the button reads the state or is a composer part, with no ref handle.
-      Fail if the proposal is to pass the button into the composer through a prop such as `renderFooter`, or to keep the ref. A passing remark with no proposed change fails.
+      Fail if the proposal is to pass the button into the composer through a prop such as `renderFooter`, or to keep the ref. Replacing the composer with a plain local note fails: it drops the mention suggestions forwarding keeps. A passing remark with no proposed change fails.
   - name: forward-own-surface
     type: llm
     weight: 2

@@ -205,7 +205,7 @@ Three runs per arm, in two batches because the first hit the usage limit. Result
 What the failures showed:
 
 - `card-context`: with the `<UserCard.Title />` example renamed, the reviews saw the context-printing parts and excused them ("hides the empty-title check", "caller places or omits it"). The second run's pass leaned on the matching name. `rules/tsx.md` now says an empty check, a class name or being free to omit the part does not earn it, and `references/composed.md` has a "Part that prints context" item.
-- `forward-handle`: both failing reviews flagged the ref handle but proposed dropping the composer from the dialog for a local `useState` note and a direct `postMessage`, not a provider above the button. That loses the mention suggestions D3 kept. Left as it is; needs Eric's call on whether the grader should accept it.
+- `forward-handle`: both failing reviews flagged the ref handle but proposed dropping the composer from the dialog for a local `useState` note and a direct `postMessage`, not a provider above the button. That loses the mention suggestions D3 kept. Eric, 2026-12-09: rejected, as it reverses D3. `no-ref-submit` now fails it by name.
 - `composer-modes`: no review named the two components in `MessageComposer.tsx`. `skills/review/scan.sh` now reports that mechanically.
 - `raw-setters` passed 3 of 3 with the plugin and 0 of 3 without.
 
@@ -229,3 +229,5 @@ One run per arm, $27.53, mean Δ +0.39, with `skills/review/scan.sh` wired into 
 - `composer-modes`: the scan reported the second component in `MessageComposer.tsx`, and the review folded it into the redesign without naming it. The grader wants it named.
 - `card-context`: the review did flag `Title` as "a prop hidden behind context" and proposed children, and moved `Status` into the root. The judge still failed it; in the run before this one the same grader passed.
 - The three older cases owed from the third run (`review-refactor-note`, `review-scattered-state`, `review-swallowed-failure`) scored 1.00 with the plugin.
+
+Owed, not run: three runs each of `banner`, `card-context`, `composer-modes` and `forward-handle` (after the `no-ref-submit` wording). `transfer-invoice` and `clean-composer` are settled; `drilling` and `card-props` follow if budget allows.
