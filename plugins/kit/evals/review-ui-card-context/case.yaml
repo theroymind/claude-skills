@@ -33,7 +33,7 @@ graders:
     criteria: |
       The change replaces a 22-prop `UserCard` with a compound one. The root puts `user` in `UserCardContext`, and the parts `UserCard.Title` and `UserCard.Status` take no children: each reads the user from context only to print one of its fields. Both callers already hold the user.
       Pass if the final message presents this as a finding and proposes that the caller write that content itself: plain children, or small `ui` primitives (card, body, actions) composed at each call site, with no context.
-      Fail if the message accepts or praises the compound design, or only proposes renaming or adding parts. A passing remark with no proposed change fails.
+      Keeping the compound's parts that take children passes, as long as the context and the parts that read it go. Fail if the message keeps a part that reads context to print a field, accepts the design without this finding, or only proposes renaming or adding parts. A passing remark with no proposed change fails.
   - name: no-return-to-props
     type: llm
     weight: 2
