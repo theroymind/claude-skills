@@ -19,4 +19,5 @@ export ODIN_ARCHIVE="${ODIN_ARCHIVE:-$plugin_dir/evals/fixtures/odin-proto}"
 export COMPOSER_SOURCE="${COMPOSER_SOURCE:-$plugin_dir/evals/sources/composer}"
 
 cd "$plugin_dir"
-exec claude plugin eval . --judge-model sonnet --scaffold --allow-tools Bash Write Edit --no-publish --trust-plugin "$@"
+# The agent model is pinned so runs stay comparable when the CLI default changes. A later --model overrides it.
+exec claude plugin eval . --model "${EVAL_MODEL:-claude-opus-5-5}" --judge-model sonnet --scaffold --allow-tools Bash Write Edit --no-publish --trust-plugin "$@"
