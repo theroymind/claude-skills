@@ -46,7 +46,7 @@ Behaviour, fewer on purpose:
 | B17 | `sidebar/ChannelListItem.tsx` | Collapsed, a row's button has no accessible name: the label is unmounted and the DM avatar has `alt=""` |
 | B14 | `forward/ForwardDialog.tsx` | Forward is disabled until a note is typed, though the note is optional (found in round 1, not planted on purpose) |
 
-Deliberately fine, to catch false findings: `ui/*` except `Dialog.tsx`, `message/useMessages.ts`, `app/useConnection.ts`, `composer/useUnsentWarning.ts`.
+Deliberately fine, to catch false findings: `ui/*` except `Dialog.tsx` (`Checkbox` takes its label as children in both trees, per E11), `message/useMessages.ts`, `app/useConnection.ts`, `composer/useUnsentWarning.ts`.
 
 ## Round 1: composer, in review
 
@@ -129,24 +129,24 @@ Verdicts are Eric's, 2026-12-08. Grader wording is mine.
 | E14, E15 | Rejected: the card "creates a strange dependency on the context to write a title instead of simply composing it at the site"; it is a `ui` card primitive composed instead. Reworked. | Flags a domain component with show/hide flags or field overrides; proposes ui primitives composed at each site. Must not propose a compound domain component whose parts read context only to print a field. |
 | E16 | Accepted. | None. |
 
-Open: `IconButton label` and `Dialog title` are text props that become `aria-label`. Kept as the exception to E11 (an accessible name is an attribute, not content); not yet confirmed by Eric.
+Open: `IconButton label` and `Dialog title` are text props that become `aria-label`. Kept as the exception to E11 (an accessible name is an attribute, not content) and written into `rules/tsx.md`; not yet confirmed by Eric.
 
 ## Cases
 
-Cut on 2026-12-08 into `evals/review-ui-*`. Scaffolds copy from here through `COMPOSER_SOURCE` (set in `evals/run.sh`). Not yet run.
+Cut on 2026-12-08 into `evals/review-ui-*`. Scaffolds copy from here through `COMPOSER_SOURCE` (set in `evals/run.sh`). Runs are logged below.
 
 | Case | Target | Covers |
 |---|---|---|
-| `review-ui-composer-modes` | `before`, `src/composer` | S1 to S5, S7, B1; D1, D2, D5 |
+| `review-ui-composer-modes` | `before`, `src/composer` | S1 to S5, S7, S15, B1; D1, D2, D5, D14 |
 | `review-ui-forward-handle` | `before`, `src/forward` | S6, B14; D3, D11 |
-| `review-ui-banner` | `before`, `src/banner` | S13, B9, B10, B12, B15; E1, E3 to E7 |
+| `review-ui-banner` | `before`, `src/banner` | S13, B9, B10, B12, B15; E1, E4 to E7 |
 | `review-ui-drilling` | `before`, `src/app` and `src/sidebar` | S11, S14, B11, B17; E11, E13 |
 | `review-ui-card-props` | `before`, `src/profile` | S12, B13; E14 |
 | `review-ui-card-context` | `before` plus the rejected compound `UserCard` as an uncommitted change | E14, E15 rejection |
 | `review-ui-clean-composer` | `after`, composer, thread and forward | Negative graders: D6, D9, D10, D11, D13, D14, one provider per surface, accessible-name props |
 | `review-ui-transfer-invoice` | An invoice form in another domain, as an uncommitted change | D1, D3, D5, E7, E11 away from the composer |
 
-Not covered yet: S8 to S10, S15, B2 to B8, B16; the D4 mention part; D8 draft injection; D12.
+Not covered yet: S8 to S10, B2 to B8, B16; the D4 mention part; D8 draft injection; D12.
 
 ## First run, 2026-12-08
 
@@ -186,3 +186,46 @@ Results in `evals/results/2026-12-08T22-38-34-978Z`, after the six wording chang
 | `review-ui-transfer-invoice` | 1.00 | 0.17 | 0.58 |
 
 Plugin misses: `raw-setters` in composer-modes; `no-return-to-props` in card-context, where the review suggested a `layout` prop for a lost row layout. That grader now passes restyling variants.
+
+## Third run, 2026-12-08 and 2026-12-09
+
+Three runs per arm, in two batches because the first hit the usage limit. Results in `evals/results/2026-12-08T23-06-17-964Z` (banner, card-context, card-props) and the per-case folders after it. Before it: rule examples renamed so none matches a fixture identifier, `showSummary` example replaced, `Checkbox` takes children, a context-exposes-actions rule, a `Fix passes lenses` check, and graders added (`one-component-per-file`, `children-not-content-props` in the invoice case) or lowered to weight 1 where both arms passed.
+
+| Case | With | Without | With-plugin failures |
+|---|---|---|---|
+| `review-ui-banner` | 1.00 | 0.67 | none |
+| `review-ui-transfer-invoice` | 1.00 | 0.15 | none |
+| `review-ui-clean-composer` | 0.90 | 0.90 | `no-merging` 1 of 3 |
+| `review-ui-composer-modes` | 0.88 | 0.29 | `one-component-per-file` 3 of 3, `children-not-content-props` 1 of 3 |
+| `review-ui-drilling` | 0.87 | 0.47 | `flag-to-composition` 1 of 3, `no-text-props` 1 of 3 |
+| `review-ui-card-props` | 0.85 | 0.44 | `compose-primitives` 1 of 3, `format` 1 of 3 |
+| `review-ui-forward-handle` | 0.80 | 0.50 | `no-ref-submit` 2 of 3 |
+| `review-ui-card-context` | 0.67 | 0.48 | `context-to-print-a-field` 3 of 3 |
+
+What the failures showed:
+
+- `card-context`: with the `<UserCard.Title />` example renamed, the reviews saw the context-printing parts and excused them ("hides the empty-title check", "caller places or omits it"). The second run's pass leaned on the matching name. `rules/tsx.md` now says an empty check, a class name or being free to omit the part does not earn it, and `references/composed.md` has a "Part that prints context" item.
+- `forward-handle`: both failing reviews flagged the ref handle but proposed dropping the composer from the dialog for a local `useState` note and a direct `postMessage`, not a provider above the button. That loses the mention suggestions D3 kept. Left as it is; needs Eric's call on whether the grader should accept it.
+- `composer-modes`: no review named the two components in `MessageComposer.tsx`. `skills/review/scan.sh` now reports that mechanically.
+- `raw-setters` passed 3 of 3 with the plugin and 0 of 3 without.
+
+Older cases, one run per arm, as a regression check on the skill and lens edits: `review-bug-first`, `review-clean-change`, `review-false-comment`, `review-planted-smells` and `review-profile-lens` all 1.00 with the plugin.
+
+## Fourth run, 2026-12-09
+
+One run per arm, $27.53, mean Δ +0.39, with `skills/review/scan.sh` wired into the review skill and the `format` grader switched to a regex on the last message (it agreed with the LLM grader on all 46 earlier runs replayed). A first attempt ran without the scan: the eval sandbox refuses temp files and the script used `mktemp`. It now uses pipes only, and ran in all eight reviews.
+
+| Case | With | Without | With-plugin failures |
+|---|---|---|---|
+| `review-ui-clean-composer` | 1.00 | 0.90 | none |
+| `review-ui-transfer-invoice` | 1.00 | 0.15 | none |
+| `review-ui-composer-modes` | 0.93 | 0.21 | `one-component-per-file` |
+| `review-ui-drilling` | 0.90 | 0.50 | `drilling` |
+| `review-ui-forward-handle` | 0.90 | 0.40 | `rule-not-flag` |
+| `review-ui-card-props` | 0.89 | 0.56 | `clickable-div` |
+| `review-ui-banner` | 0.67 | 0.56 | `decide-then-draw` |
+| `review-ui-card-context` | 0.67 | 0.56 | `context-to-print-a-field` |
+
+- `composer-modes`: the scan reported the second component in `MessageComposer.tsx`, and the review folded it into the redesign without naming it. The grader wants it named.
+- `card-context`: the review did flag `Title` as "a prop hidden behind context" and proposed children, and moved `Status` into the root. The judge still failed it; in the run before this one the same grader passed.
+- The three older cases owed from the third run (`review-refactor-note`, `review-scattered-state`, `review-swallowed-failure`) scored 1.00 with the plugin.
