@@ -20,7 +20,7 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
 ## Steps
 
 1. **Scope.** Take target from `$ARGUMENTS`: diff, PR number, branch or path (Target). Read `git diff --stat`, then every hunk. Then read past diff: callers and callees of each changed public surface, far enough to see every boundary change crosses. When change belongs to feature or ticket, read it: its acceptance criteria, types and boundaries are contract change is held to. Done when every changed file and every boundary it crosses has been read.
-2. **Load extra lenses** (Extra lenses). Done when you have read every file profile names for changed paths, every matching language rule, and web frontend reference when it applies.
+2. **Load extra lenses** (Extra lenses). Done when you have read every file profile names for changed paths, every matching language rule, and web frontend reference when it applies, and scan has run on changed files.
 3. **Look through each lens.** Walk change once per lens: Correct, Modular, Composed, Performance, each with its web frontend items when they apply, then each language rule and each lens profile adds. Write down every candidate, with line that triggered it.
    - **Correct pass.** Hunt, don't glance. For each function, pick inputs its callers can send, and inputs today's data never sends. Follow them through.
    - **Modular and Composed passes.** Read each changed call site with entries around it: new `case` or registry entry is judged against its neighbours.
@@ -65,6 +65,7 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
 
 - **Profile.** Find project's review profile at location in [artifacts](../../references/artifacts.md) and apply it as [profile](references/profile.md) says. With none, four lenses are whole review.
 - **Language rules.** For each changed file whose path matches kit [language rule](../../rules/) by its `paths` frontmatter, read project's copy in `.claude/rules/kit/` when it has one, else kit's. Each one is extra lens.
+- **Scan.** When change touches `.ts`, `.tsx` or `.jsx` files, run `sh <skill folder>/scan.sh PATH...` on changed files, or on module's folder. `<skill folder>` is `${CLAUDE_SKILL_DIR}`, or folder that holds this file when that shows unexpanded. It prints what pattern can find, one line each: `file:line: check: what to judge`. Each line is candidate for step 3 under lens that owns it, never finding by itself: text prop that only becomes `aria-label` is fine. Lines that share cause become one finding. Scan finds no bug and judges no design, so lenses still walk whole change.
 - **Web frontend.** When change touches browser UI code (React, Vue, Angular or Svelte component, template, hook, composable, service or store), read [web frontend](references/web-frontend.md). Its sections join lenses of same name.
 
 ## Findings
@@ -99,7 +100,7 @@ Lenses: Correct (none; traced `tick` with an empty board), Modular (1), Composed
 - **Refactor notes.** List them under table, never in it, numbered R1 on, each as file, Size, Issue and Fix in one or two sentences. They never block merge and are never fixed in this change.
 - **Pipes.** Escape `|` inside cell as `\|`, so table holds together.
 - **Project rule.** Cite project rule from profile by its file, in Issue.
-- **Lenses line.** End every report with Lenses line: each lens from step 3 and each file step 2 read, by name, with its finding numbers or what it checked. When lens or file is missing from that line, review is not done: go back and walk it.
+- **Lenses line.** End every report with Lenses line: each lens from step 3 and each file step 2 read, by name, with its finding numbers or what it checked, and scan with its candidate count. When lens or file is missing from that line, review is not done: go back and walk it.
 - **Clean.** Clean is valid result: "No findings" and Lenses line. Refactor notes can sit under "No findings".
 
 ## Refactor notes
