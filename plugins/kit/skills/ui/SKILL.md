@@ -9,6 +9,8 @@ Build UI **composed**: small primitives that know nothing about domain, assemble
 
 Concrete primitives, token files, variant tool and lint gates belong to project; its `CLAUDE.md` or project UI skill names them. Read two or three existing primitives before inventing shape, and follow the shape they share.
 
+**Language rule.** Before writing, for each file you will touch whose path matches kit [language rule](../../rules/) by its `paths` frontmatter, read project's copy in `.claude/rules/kit/` when it has one, else kit's. It holds framework's form of what follows, and its rules bind as these do.
+
 ## Composition
 
 **Case-or-part test.** Before adding to component, ask: is this *case* or *part*?
@@ -28,6 +30,8 @@ Card                                    Card { title, has_footer, footer_text, h
 - **Decorations as siblings.** Layer decorations as siblings in tree (depth stack, `zstack`, overlapping children), not as callbacks or render props (`overlay_fn`, `content_fn`) injected into primitive. Everything that draws is visible node.
 - **Children over content props.** Pass content as children. Prop holding markup, or array of objects each rendering chunk, is subcomponent caller writes in loop.
 - **Shared state through context.** Compound parts share state through context (`provide`/`inject`, context object, parent handle). Parent provides read-only state plus mutator functions; each part reads it. Call site stays pure structure.
+- **Part is not prop in disguise.** Part that takes no children and reads shared state only to print value caller already holds hides content behind context. Caller writes value itself, as children.
+- **Decide, then draw.** When which of several things shows depends on data and state, keep three jobs apart: pure function from data to named outcome; state holder (hook, store, controller) that gathers data and local state and returns that outcome with its actions; and element that only maps outcome to display-only element. Display-only element takes data and callbacks, and calls no API.
 - **Generic by default.** Put new primitives in shared UI kit, theme-driven, with no product content baked in. Keep element local only when it's bound to one feature's mechanics.
 
 ### Extraction triggers
@@ -77,4 +81,7 @@ Any one means split now. They are smells, not metrics:
 - Element files carry no raw spacing, colour or type values; any new value is theme token.
 - No component writes state it doesn't own, and no effect keeps state in sync.
 - Every list keys on domain id, and markup holds no logic past single call.
-- Project's lint and check gates pass. User verifies visuals, and you tell them so.
+- Language rule for every touched file was read, and no part prints shared state caller holds.
+- Whatever decides what shows is pure function you could test without rendering, and nothing that draws fetches or decides.
+- Project's lint and check gates pass. When project's lint doesn't cover kit's rules and files are `.ts`, `.tsx` or `.jsx`, run `sh <skill folder>/../../scripts/scan.sh` on files you touched, where `<skill folder>` is `${CLAUDE_SKILL_DIR}` or folder that holds this file: fix each line it prints, or say in report why line doesn't hold.
+- User verifies visuals, and you tell them so.

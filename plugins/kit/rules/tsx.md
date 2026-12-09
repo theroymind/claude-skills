@@ -41,6 +41,7 @@ How to write React components and hooks that render once per change and read as 
   - **Layout stays in root.** Part every caller renders in same place is layout, not choice. Root renders it; content goes in through children or slot.
   - **One caller, fixed layout.** When one caller renders fixed layout, keep one component and extract only pieces with logic of their own. Don't build compound.
   - **No wrappers.** Never wrap one compound component in another. When component renders parts that already compose, delete wrapper and move what it added into those parts.
+- **Decide, then draw.** Component that picks which of several things shows from fetched data and state does not also draw them. Pure function returns named outcome (`nextStep(order, now)`), hook gathers data and returns that outcome with its actions, and one component `switch`es on it to display-only components that take data and callbacks. Dismissals and in-flight state live in hook.
 - **Props say what component does**, not where caller is: `density="compact"`, not `isInSidebar`.
 - **One line per conditional branch**: `{isEmpty && <ListEmpty />}`, not large inline block.
 - **Hooks or compound components over render props** and function children, which nest badly and hide structure.

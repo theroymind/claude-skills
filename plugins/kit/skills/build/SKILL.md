@@ -21,6 +21,7 @@ Build one thin slice at a time, and leave system working after each one. Send pl
 - **Simplest thing that works.** Three similar lines are better than premature abstraction. Wait for third use before abstracting. Build nothing for hypothetical requirements.
 - **Plain over clever.** Write version reader already knows how to read: straight-line control flow, one idea per line, intermediate values named for what they mean, concrete types before generic ones. Choose familiar language feature over compact idiom. When simple version and fast version differ, write simple one unless task names cost.
 - **One path per behaviour.** Extend existing code path. Don't grow parallel one that does nearly same thing.
+- **UI through `ui`.** When slice touches UI code (components, layout, styling, theme), load `kit:ui` before writing and meet its Done when.
 - **Stay in scope.** Touch only what task needs. List anything else you notice under *Noticed but not touching* in report, and offer to make tasks for it.
 
 ## Done when

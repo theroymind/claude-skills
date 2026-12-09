@@ -1,6 +1,6 @@
 #!/bin/sh
-# Mechanical pass for `review`: prints candidates a pattern can find, so the lenses spend their reading on judgement.
-# Every line is a candidate, not a finding. `review` verifies each one like any other.
+# Mechanical pass for `review` and `ui`: prints candidates a pattern can find, so reading is spent on judgement.
+# Every line is a candidate, not a finding. `review` verifies each one like any other; `ui` fixes or dismisses each before it reports.
 set -eu
 
 if [ $# -lt 1 ]; then
