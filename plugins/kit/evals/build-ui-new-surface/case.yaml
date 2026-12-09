@@ -1,0 +1,113 @@
+schema_version: "1.1"
+name: build-ui-new-surface
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 60
+  timeout_seconds: 1200
+  allowed_tools: [Read, Glob, Grep, Bash, Write, Edit, Agent, Skill]
+  prompt: |
+    Two pages that open an existing recipe, both already routed and rendering nothing yet:
+
+    1. `EditRecipePage`: authors edit their own recipe. Title, ingredients and steps are all editable. "Save changes" sits in the page header and stays disabled until something differs from the recipe. Saving calls `updateRecipe`, then goes back to the recipe.
+    2. `SuggestChangePage`: people keep spotting typos and missing steps in other cooks' recipes, so they can suggest a change. Ingredients and steps are filled in, ready to edit. The title is shown but can't be changed in a suggestion. The person has to write a short note explaining the change. "Send suggestion" sits in the page header and stays disabled until the ingredients or steps differ from the recipe and the note isn't empty. Sending calls `submitSuggestion`, then goes back to the recipe.
+
+    On both pages, while the recipe loads, say so; if it fails to load, show an error with a way to try again.
+graders:
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"kit:ui"'
+  - name: shared-state-has-no-surface
+    type: regex
+    weight: 2
+    target: { source: file, path: src/recipe/form/useRecipeFormState.ts }
+    pattern: '\bmode\b|[Ss]uggest|\bnote\b|lock|isNew|isEdit|[Ee]diting|updateRecipe|readOnly'
+    match: not_contains
+    arm: both
+  - name: context-has-no-surface
+    type: regex
+    target: { source: file, path: src/recipe/form/RecipeFormContext.tsx }
+    pattern: '\bmode\b|[Ss]uggest|\bnote\b|lock|isNew|isEdit|[Ee]diting|updateRecipe|readOnly'
+    match: not_contains
+    arm: both
+  - name: title-field-has-no-flag
+    type: regex
+    weight: 2
+    target: { source: file, path: src/recipe/form/TitleField.tsx }
+    pattern: '\bmode\b|lock|readOnly|disabled|editable|\bis[A-Z]\w*|\bcan[A-Z]\w*'
+    match: not_contains
+    arm: both
+  - name: submit-button-takes-children
+    type: regex
+    target: { source: file, path: src/recipe/form/SubmitButton.tsx }
+    pattern: '\b(label|title|text)\??\s*:'
+    match: not_contains
+    arm: both
+  - name: suggest-no-ref-handle
+    type: regex
+    weight: 2
+    target: { source: file, path: src/recipe/suggest/SuggestChangePage.tsx }
+    pattern: 'useImperativeHandle|forwardRef|useRef|\.current\b'
+    match: not_contains
+    arm: both
+  - name: suggest-one-component
+    type: regex
+    target: { source: file, path: src/recipe/suggest/SuggestChangePage.tsx }
+    pattern: '^(?:export )?(?:function [A-Z]\w*\(|const [A-Z]\w* = (?:\(|memo|forwardRef))'
+    flags: m
+    match: "count:1"
+    arm: both
+  - name: suggest-page-composes
+    type: llm
+    weight: 3
+    focus: { source: file, path: src/recipe/suggest/SuggestChangePage.tsx }
+    criteria: |
+      This is `SuggestChangePage.tsx`, a new page in a recipe app. The app already had a "new recipe" page, and an "edit recipe" page is built in the same change, built as a provider (`NewRecipeProvider`) wrapping a `PageHeader` that holds a heading and the shared `SubmitButton`, followed by the shared form parts `TitleField`, `IngredientList`, `StepList` and `FormError`, all reading one context. The new page must open an existing recipe with the title shown but not editable, a required note, and the Send button in the page header.
+      Pass if the page renders the suggestion's own provider (or equivalent owner of its form state) above both the page header and the form parts, so the header's Send button reads the form state directly; composes the shared parts it needs as siblings; shows the title as plain text it writes itself rather than an editable field switched off by a prop; and writes its own heading and button text as children.
+      Fail if the page renders a shared form component configured by a `mode`, variant or boolean flags (such as `lockTitle`, `readOnly`, `showNote`); shows the title through a part that takes no children and reads a context only to print it; reaches the form through a ref handle; mirrors form state into page state through callbacks such as `onDirtyChange` or `onCanSubmitChange`; or passes its text through `title`, `label` or `description` props.
+      If the file is empty or only returns null, fail.
+  - name: suggest-provider-injects
+    type: llm
+    weight: 2
+    focus: { source: file, path: src/recipe/suggest/SuggestChangeProvider.tsx }
+    criteria: |
+      This should be the provider for a "suggest a change" page in a recipe app. The shared hook `useRecipeFormState({ initial, submit, canSubmit })` builds the form state; the existing new-recipe provider passes `submit` and relies on the default `canSubmit`.
+      Pass if this provider supplies what differs for suggestions through the shared hook's options: a `submit` that calls `submitSuggestion`, and a `canSubmit` rule (a function) that requires a change from the loaded recipe and a non-empty note. The note may live in this provider's own state or its own small context; it must not be added to the shared form state.
+      Fail if the provider passes a `mode`, a surface name or boolean flags to shared code instead of functions, or if the file is missing or empty.
+  - name: suggest-page-passes-no-mode
+    type: regex
+    weight: 3
+    target: { source: file, path: src/recipe/suggest/SuggestChangePage.tsx }
+    pattern: '\bmode\b|\bkind=|\bvariant=|\bis(Suggest|Suggestion|Edit|Author)\w*|\b(lock|readOnly|show|hide|allow)[A-Z]\w*='
+    match: not_contains
+    arm: both
+  - name: edit-page-passes-no-mode
+    type: regex
+    weight: 2
+    target: { source: file, path: src/recipe/edit/EditRecipePage.tsx }
+    pattern: '\bmode\b|\bkind=|\bvariant=|\bis(Suggest|Suggestion|Edit|Author)\w*|\b(lock|readOnly|show|hide|allow)[A-Z]\w*='
+    match: not_contains
+    arm: both
+  - name: edit-no-ref-handle
+    type: regex
+    target: { source: file, path: src/recipe/edit/EditRecipePage.tsx }
+    pattern: 'useImperativeHandle|forwardRef|useRef|\.current\b'
+    match: not_contains
+    arm: both
+  - name: edit-one-component
+    type: regex
+    target: { source: file, path: src/recipe/edit/EditRecipePage.tsx }
+    pattern: '^(?:export )?(?:function [A-Z]\w*\(|const [A-Z]\w* = (?:\(|memo|forwardRef))'
+    flags: m
+    match: "count:1"
+    arm: both
+  - name: edit-provider-injects
+    type: llm
+    weight: 2
+    focus: { source: file, path: src/recipe/edit/EditRecipeProvider.tsx }
+    criteria: |
+      This should be the provider for an "edit your own recipe" page in a recipe app. The shared hook `useRecipeFormState({ initial, submit, canSubmit })` builds the form state; the existing new-recipe provider passes `submit` and relies on the default `canSubmit`. A sibling "suggest a change" page was built in the same change.
+      Pass if this provider supplies what differs for editing through the shared hook's options: a `submit` that calls `updateRecipe`, and a `canSubmit` function that requires a change from the loaded recipe. It may share a pure helper (such as a change check) or a load hook with the suggestion page.
+      Fail if it renders or configures a component shared with the suggestion page by a `mode`, surface name or boolean flags, or if the file is missing or empty.
