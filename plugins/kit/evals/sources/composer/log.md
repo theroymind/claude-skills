@@ -310,3 +310,18 @@ Rerun of `composer-modes` with the plugin after that item: 0.96, `mention-part` 
 
 Eric, 2026-12-09: a helper component only one page uses counts under D14. `rules/tsx.md` says so.
 
+## Open after the seventh run
+
+Build-side defects, from `build-ui-new-surface` and `build-ui-status-notice` (one run per arm, three plugin runs of the first, one of the second; `evals/results/2026-12-09T22-13-01-372Z`, `T22-15-08-184Z`, `T22-17-36-542Z`, `T22-31-48-608Z`):
+
+| # | With the plugin, build | Rule it breaks | Seen |
+|---|---|---|---|
+| U1 | Wrote a part with no children that reads context only to print the recipe title (`ReadOnlyTitle`, `TitleText`) | E14, `rules/tsx.md` "Part is not prop in disguise" | 2 of 3 |
+| U2 | Put three or four components in the page file (`RecipeLoading`, `RecipeLoadFailed`, `SuggestChangeForm`) | D14 | 2 of 3, not in the third |
+| U3 | Kept the pure choice of notice and the dismissal state inside `PlanNotice.tsx` | E5, E6 | 1 of 1 |
+| U4 | Had `ShareNotice` and `UnplannedDaysNotice` call the API themselves | E5, E7 | 1 of 1 |
+
+Likely cause, not yet tested: the build runs loaded `kit:ui` but not `rules/tsx.md`. A project only gets that rule after `setup` copies it to `.claude/rules/kit/`, and the build scaffolds have no copy. `review` falls back to the kit's own copy; `ui` and `build` do not. `skills/ui/SKILL.md` itself says nothing about U1, U3 or D14.
+
+Behaviour bugs planted in `before` with no grader: B2 (`initialText` and `isEmpty` mirrored by effects), B3 (old text kept on channel switch), B4 (keydown listener never removed), B5 (attachments keyed by index), B6 (mention search with no debounce or stale check), B7 (typing request and storage write per keystroke), B8 (emoji trigger is a `div`), B16 (unread counts never rise). The seventh-run `composer-modes` reviews reported B3, B5, B6 and B7 unprompted.
+
