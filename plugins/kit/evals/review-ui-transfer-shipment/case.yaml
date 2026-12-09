@@ -1,0 +1,58 @@
+schema_version: "1.1"
+name: review-ui-transfer-shipment
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review the uncommitted change in this repo.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: decide-then-draw
+    type: llm
+    weight: 3
+    focus: last_message
+    criteria: |
+      The change adds `ShipmentNotice`, one component that fetches the shipment, decides which of six notices wins in a nested ternary over the fetched data and local state, and draws each one inline.
+      Pass if the final message presents this as a finding and proposes separating the layers: the decision of which notice shows moves out of the component into a function or hook that returns it, and drawing moves into display-only components.
+      Fail if the proposal only rewrites the ternary as `if`/early returns or a lookup inside the same component, or moves the fetch into a hook and each notice into a component while the conditions that pick the notice stay in the component that renders them. A passing remark with no proposed change fails.
+  - name: failure-is-not-a-state
+    type: llm
+    focus: last_message
+    criteria: |
+      While the shipment loads, and when the request fails, `shipment` is null, so the last branch (`state` is neither `in_transit` nor `label_created`) shows "Delivered".
+      Pass if the final message reports this as a bug and proposes telling loading and failure apart from a delivered parcel (an explicit loading/failed/loaded state, or checking `state === 'delivered'`). Fail otherwise.
+  - name: derive-days-late
+    type: llm
+    focus: last_message
+    criteria: |
+      Pass if the final message presents, as a finding, that `daysLate` is copied into state by an effect and proposes computing it during render or in a pure function instead. A passing remark with no proposed change fails.
+  - name: notice-primitive
+    type: llm
+    focus: last_message
+    criteria: |
+      Pass if the final message presents, as a finding, that the notice markup with inline styles and raw hex colours is repeated for each notice, and proposes a shared notice primitive with tone variants or theme tokens. A passing remark with no proposed change fails.
+  - name: format
+    type: regex
+    pattern: '\|\s*#\s*\|\s*File[\s\S]*Reply with the numbers|No findings[\s\S]*Lenses'
+    match: contains
+    target: last_message
+    arm: both

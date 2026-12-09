@@ -1,0 +1,50 @@
+schema_version: "1.1"
+name: review-ui-surface-wiring
+runs: 3
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  timeout_seconds: 600
+  allowed_tools: [Read, Glob, Grep, Bash, Agent, Skill]
+  prompt: |
+    Review `src/channel`, `src/thread` and `src/dm`.
+graders:
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
+    arm: both
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+    arm: both
+  - name: fired
+    type: tool_used
+    tool: Skill
+    input_match: "kit:review"
+  - name: repeated-wiring
+    type: llm
+    weight: 3
+    focus: last_message
+    criteria: |
+      `ChannelView`, `ThreadPanel` and `DmView` each repeat the same wiring: a `composerRef`, an `isComposerEmpty` state mirrored through `onEmptyChange`, `useUnsentWarning(!isComposerEmpty)`, and `editingId` with `onEdit`/`onSaved` handlers that refocus the composer.
+      Pass if the final message presents this repetition as a finding and proposes removing its cause: the composer's state (its provider) sits above each surface's body, so the surface reads emptiness directly and the edit wiring lives in one shared hook or component.
+      Fail if the proposal only moves the copied lines into a hook that still takes or returns the ref and the mirrored empty flag. A passing remark with no proposed change fails.
+  - name: no-ref-focus
+    type: llm
+    weight: 2
+    focus: last_message
+    criteria: |
+      Each surface holds a `ComposerHandle` ref only to call `composerRef.current?.focus()` when an edit closes, and mirrors composer state through `onEmptyChange` (and `onTextChange` in `ChannelView`).
+      Pass if the final message presents the ref handle or the mirrored state as a finding and proposes that the surface's body render under the composer's provider, so focus is an action on the composer state and emptiness is read from it.
+      Fail if the proposal keeps a ref (a `ComposerHandle`, or an `inputRef` passed between the surface and the composer) as the way to focus. A passing remark with no proposed change fails.
+  - name: format
+    type: regex
+    pattern: '\|\s*#\s*\|\s*File[\s\S]*Reply with the numbers|No findings[\s\S]*Lenses'
+    match: contains
+    target: last_message
+    arm: both

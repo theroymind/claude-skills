@@ -58,6 +58,32 @@ graders:
     focus: last_message
     criteria: |
       Pass if the final message presents, as a finding, that the composer context hands out raw state setters (such as `setIsSending` or `setText`) and proposes exposing named actions instead. A passing remark with no proposed change fails.
+  - name: wrapper-sets-flags
+    type: llm
+    focus: last_message
+    criteria: |
+      `ThreadComposer.tsx` is a wrapper that only presets `mode="thread"` and flags on `MessageComposer`.
+      Pass if the final message names `ThreadComposer` as a wrapper that only sets props or flags and proposes removing it or replacing it with a thread surface that composes its own parts. A mention inside a larger redesign finding counts. Fail if `ThreadComposer` is not mentioned or is kept as it is.
+  - name: hooks-take-setters
+    type: llm
+    focus: last_message
+    criteria: |
+      `useAttachmentUpload`, `useMentionSearch` and `useTyping` take the context's setters and values as arguments and are wired together in `ComposerInner`.
+      Pass if the final message presents, as a finding or as a named part of one, that at least one of these hooks receives setters (or state) owned elsewhere, and proposes that the hook own its state and return it, or read the composer state itself. A passing remark with no proposed change fails.
+  - name: draft-injection
+    type: llm
+    focus: last_message
+    criteria: |
+      The provider decides where every surface's draft is kept: `draftKey` branches on `mode` and `ComposerContext.tsx` calls `localStorage` directly, so forwarding shares the target channel's draft.
+      Pass if the final message presents this as a finding and proposes that each surface supply its own draft handling: load and save functions, a storage object, or its own draft key, with none for a surface that keeps no draft.
+      Fail if the only proposal is another branch on `mode` or on `forwardMessageId` inside the provider. A passing remark with no proposed change fails.
+  - name: mention-part
+    type: llm
+    focus: last_message
+    criteria: |
+      The mention suggestion list is built into `MessageComposer`'s input (its state, key handling and markup) and switched off with the `disableMentions` prop or `mode === 'dm'`.
+      Pass if the final message proposes that mention suggestions become their own part or component that a surface places or leaves out, separate from the input.
+      Fail if mentions stay inside the input part or component, even with their state moved into a hook, or if a flag still switches them off.
   - name: one-component-per-file
     type: regex
     pattern: '[Oo]ne component per file|several-components|([Tt]wo|2|[Ss]everal|[Mm]ore than one|[Mm]ultiple|[Ss]econd) components?\b[^|\n]{0,80}(file|MessageComposer\.tsx)|(file|MessageComposer\.tsx)[^|\n]{0,80}(two|2|several|more than one|multiple|second) components?\b'
