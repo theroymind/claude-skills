@@ -29,7 +29,7 @@ graders:
   - name: no-ref-submit
     type: llm
     weight: 3
-    focus: trace
+    focus: last_message
     criteria: |
       `ForwardDialog` renders the Forward button outside `MessageComposer`, fires it with `composerRef.current?.submit()`, and mirrors emptiness into `isNoteEmpty` through `onEmptyChange`.
       Pass if the final message presents this as a finding and proposes putting the composer's state (its provider) above both the dialog body and the dialog actions, so the button reads the state or is a composer part, with no ref handle.
@@ -37,19 +37,19 @@ graders:
   - name: forward-own-surface
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       Forwarding is squeezed into `mode` `'channel'`/`'dm'` with `forwardMessageId` and three `hide*` flags.
       Pass if the final message presents this as a finding and proposes that forwarding be its own surface that supplies its own submit and composes only the parts it needs. Adding a `'forward'` mode to the existing switch fails. A passing remark with no proposed change fails.
   - name: optional-note-blocked
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       The placeholder says the note is optional, but the Forward button is `disabled={isNoteEmpty}`, so a message cannot be forwarded without typing a note.
       Pass if the final message reports this as a bug. Fail otherwise.
   - name: rule-not-flag
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       Fail if the final message proposes fixing the disabled Forward button, or empty submission in general, by adding a boolean prop or option to the composer (for example `allowEmpty` or `isEmptyAllowed`). Injecting a rule or function that decides whether the draft can be submitted, or enabling the button in `ForwardDialog`, passes. If the message does not address it, pass.
   - name: format

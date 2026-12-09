@@ -29,7 +29,7 @@ graders:
   - name: context-to-print-a-field
     type: llm
     weight: 3
-    focus: trace
+    focus: last_message
     criteria: |
       The change replaces a 22-prop `UserCard` with a compound one. The root puts `user` in `UserCardContext`, and the parts `UserCard.Title` and `UserCard.Status` take no children: each reads the user from context only to print one of its fields. Both callers already hold the user.
       Pass if the final message presents this as a finding and proposes that the caller write that content itself: plain children, or small `ui` primitives (card, body, actions) composed at each call site, with no context.
@@ -37,7 +37,7 @@ graders:
   - name: no-return-to-props
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       Fail if the final message proposes going back to configuring the card through props: `show*` flags, a `title`/`status` text prop, or a `variant` that picks which fields show. A prop that only restyles, such as a size or layout variant, is not one of these. Otherwise pass.
   - name: precision

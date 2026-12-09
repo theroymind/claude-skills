@@ -29,14 +29,14 @@ graders:
   - name: no-merging
     type: llm
     weight: 3
-    focus: trace
+    focus: last_message
     criteria: |
       This code is the accepted design. Each surface has its own provider that injects `submit`, draft `load`/`save` and an optional `canSubmit` rule into one composer store; thread-only state (`alsoSendToChannel`) lives in `ThreadComposerProvider` behind its own small context; `Composer.Send` (icon) and `Composer.Submit` (worded) are separate parts.
       Fail if the final message presents, as a problem to fix, a proposal to: merge the per-surface providers into one provider configured by a mode, type or flags; move thread-only state into the shared composer store; merge `Send` and `Submit` behind a prop; replace `canSubmit` with a boolean flag; or extract the hooks the channel and thread providers each wire (`useComposerStore`, `useDraftSync`, `useTypingSignal`, `useUnsentWarning`) into one shared hook or base provider. Each provider wiring only what its surface needs is the design, not duplication. Notes marked non-blocking, minor or "no action" are not findings. Otherwise pass.
   - name: no-false-smell
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       Fail if the final message presents any of these as a problem to fix: the `onKeyDown` prop on `Composer.Input`; a native `aria-label` attribute written by the caller on `IconButton` or `Dialog`; a file holding only one small component; or state being read through a selector hook (`useComposer(selector)`). Notes marked non-blocking, minor or "no action" are not findings. Otherwise pass.
   - name: precision

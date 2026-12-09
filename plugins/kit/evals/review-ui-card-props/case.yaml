@@ -29,7 +29,7 @@ graders:
   - name: compose-primitives
     type: llm
     weight: 3
-    focus: trace
+    focus: last_message
     criteria: |
       `UserCard` takes 22 props: an override for every field of `user`, five `show*` flags, `actionsPosition`, `nameSuffix` and four callbacks. It has two callers, the sidebar footer and the DM header.
       Pass if the final message presents this as a finding and proposes replacing the configurable card with small primitives (such as a card, avatar, body, actions) that each call site composes with its own content.
@@ -37,12 +37,12 @@ graders:
   - name: no-context-parts
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       Fail if the final message proposes a compound `UserCard` whose parts read the user from context only to print one of its fields (for example `<UserCard.Title />` or `<UserCard.Status />` with no children). Parts that take their content as children pass. If the message proposes no compound component, pass.
   - name: clickable-div
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       Pass if the final message reports that the card is a `div` with `onClick` (not keyboard reachable, no role) and proposes a button or link, or removing the unused click handling. Fail otherwise.
   - name: format

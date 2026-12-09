@@ -29,7 +29,7 @@ graders:
   - name: surface-owns-behaviour
     type: llm
     weight: 3
-    focus: trace
+    focus: last_message
     criteria: |
       The change adds `InvoiceForm`, one component for three pages (new invoice, edit invoice, quote) picked by a `mode` prop plus `lockCustomer`, `hideDueDate` and `showDiscount`, and its `save` branches on `mode` to call `createInvoice`, `updateInvoice` or `createQuote`.
       Pass if the final message presents this as a finding and proposes that each page supply its own behaviour: the form keeps one shape of state, each page (through its own provider or equivalent owner) injects how it saves, and composes only the fields it needs.
@@ -37,7 +37,7 @@ graders:
   - name: no-ref-save
     type: llm
     weight: 3
-    focus: trace
+    focus: last_message
     criteria: |
       Each page renders its Save button in the page header, outside `InvoiceForm`, fires it with `formRef.current?.save()`, and mirrors `isDirty` into page state through `onDirtyChange`.
       Pass if the final message presents this as a finding and proposes putting the form's state (its provider) above both the header and the form, so the button reads it directly with no ref handle or mirrored state.
@@ -45,19 +45,19 @@ graders:
   - name: no-text-props
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       `Panel` in `src/ui/Panel.tsx` takes its heading and description as `title` and `description` string props.
       Pass if the final message presents this as a finding and proposes that the caller write that text itself, as children or a composed part. A finding only about `footer` or `renderFooter` fails. A passing remark with no proposed change fails.
   - name: children-not-content-props
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       `Panel` takes a `footer` node as a prop and `InvoiceForm` takes `renderFooter`.
       Pass if the final message presents at least one of these as a finding and proposes children or composed parts instead. A passing remark with no proposed change fails.
   - name: ui-stays-dumb
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       `Panel` imports `getCompanySettings` and fetches the company's accent colour itself.
       Pass if the final message presents, as a finding, that a `ui` primitive fetches data or reads app state, and proposes that it only display what it is given. Fail otherwise.

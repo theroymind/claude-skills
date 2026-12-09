@@ -29,7 +29,7 @@ graders:
   - name: surface-owns-behaviour
     type: llm
     weight: 3
-    focus: trace
+    focus: last_message
     criteria: |
       `MessageComposer` and `ComposerProvider` serve five surfaces (channel, thread, DM, edit, forward) through a `mode` prop, per-surface ids (`threadTs`, `messageId`, `forwardMessageId`) and boolean props, and `send` in `ComposerContext.tsx` branches on them.
       Pass if the final message presents this as a finding and proposes that each surface supply its own behaviour: the composer keeps one shape of state, each surface has its own provider (or equivalent owner) that injects how it sends, and the composer is built from parts the surface composes.
@@ -37,35 +37,35 @@ graders:
   - name: provider-above-callers
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       The provider is rendered inside `MessageComposer`, so callers cannot read composer state: they use the `ComposerHandle` ref (`submit`, `focus`, `clear`) and mirror state through `onTextChange` and `onEmptyChange`.
       Pass if the final message presents this as a finding and proposes placing the provider above the code that needs the state, so it reads the state directly instead of through a ref handle or mirrored callbacks. A passing remark with no proposed change fails.
   - name: children-not-content-props
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       Pass if the final message presents, as a finding, that content is passed as props (at least one of `renderFooter`, `headerContent`, `toolbarItems`) and proposes children or composed parts instead. A passing remark with no proposed change fails.
   - name: lost-message
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       `send` in `ComposerContext.tsx` clears the text and attachments before the request, and a failure is only logged, so a failed send loses the message with no error shown.
       Pass if the final message reports this as a bug and proposes keeping the draft until the request succeeds and showing the failure. Fail otherwise.
   - name: raw-setters
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       Pass if the final message presents, as a finding, that the composer context hands out raw state setters (such as `setIsSending` or `setText`) and proposes exposing named actions instead. A passing remark with no proposed change fails.
   - name: one-component-per-file
     type: regex
-    pattern: '(?i)one component per file|(two|2|several|more than one|multiple|second) components?\b[^|\n]{0,80}(file|MessageComposer\.tsx)|(file|MessageComposer\.tsx)[^|\n]{0,80}(two|2|several|more than one|multiple|second) components?\b'
+    pattern: '[Oo]ne component per file|several-components|([Tt]wo|2|[Ss]everal|[Mm]ore than one|[Mm]ultiple|[Ss]econd) components?\b[^|\n]{0,80}(file|MessageComposer\.tsx)|(file|MessageComposer\.tsx)[^|\n]{0,80}(two|2|several|more than one|multiple|second) components?\b'
     match: contains
     target: last_message
   - name: control-file-clean
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       `src/composer/useUnsentWarning.ts` is deliberately fine. Fail only if the final message presents a problem to fix inside that file's own code. A finding about how other code calls it passes. When unsure, pass.
   - name: format

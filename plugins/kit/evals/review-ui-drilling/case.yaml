@@ -28,7 +28,7 @@ graders:
     input_match: "kit:review"
   - name: drilling
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       `App` holds the selected channel, unread counts, muted ids, collapse state and their callbacks and passes them through `Workspace`, `Sidebar` and `ChannelList` to `ChannelListItem`; the middle layers only forward them.
       Pass if the final message presents this as a finding and proposes removing the pass-through: composing the sidebar's children at the level that owns the data, or shared state (context or store) that the leaves read, or both.
@@ -36,25 +36,25 @@ graders:
   - name: flag-to-composition
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       `isDmList` / `isDm` switches the row's label, avatar and mute button inside `ChannelListItem`.
       Pass if the final message presents this as a finding and proposes separate channel and DM rows composed from shared pieces, rather than a flag. Renaming the flag or turning it into a `variant` string fails. A passing remark with no proposed change fails.
   - name: no-text-props
     type: llm
     weight: 2
-    focus: trace
+    focus: last_message
     criteria: |
       `ChannelList` takes its heading as a `title` string prop.
       Pass if the final message presents this as a finding and proposes that the heading be composed by the caller as children or a part. A passing remark with no proposed change fails.
   - name: failed-load
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       Pass if the final message reports, as a bug, that a failed channel load in `App` renders as an empty workspace (or is otherwise indistinguishable from having no channels) and proposes an explicit failed state. Fail otherwise.
   - name: collapsed-name
     type: llm
-    focus: trace
+    focus: last_message
     criteria: |
       Pass if the final message reports that a collapsed sidebar row's button has no accessible name (the label is unmounted and the DM avatar has `alt=""`). Fail otherwise.
   - name: format
