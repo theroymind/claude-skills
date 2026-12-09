@@ -325,3 +325,26 @@ Likely cause, not yet tested: the build runs loaded `kit:ui` but not `rules/tsx.
 
 Behaviour bugs planted in `before` with no grader: B2 (`initialText` and `isEmpty` mirrored by effects), B3 (old text kept on channel switch), B4 (keydown listener never removed), B5 (attachments keyed by index), B6 (mention search with no debounce or stale check), B7 (typing request and storage write per keystroke), B8 (emoji trigger is a `div`), B16 (unread counts never rise). The seventh-run `composer-modes` reviews reported B3, B5, B6 and B7 unprompted.
 
+## Eighth run, 2026-12-09: build side
+
+Plan agreed with Eric after U1 to U4: `ui` reads the language rule the way `review` does (project's copy, else the kit's); `ui` gains "Decide, then draw" and "Part is not prop in disguise" in framework-neutral words, and `rules/tsx.md` names the React form of the first; `ui`'s Done when runs the project's lint, or else the scan on the files it touched; `build` sends UI work to `ui`. The scan moved to `scripts/scan.sh` so both skills reach it.
+
+Three runs per arm, $5.51. Results in `evals/results/2026-12-09T23-07-50-198Z` and `T23-16-12-217Z`.
+
+| Case | With | Without | With, before |
+|---|---|---|---|
+| `build-ui-status-notice` | 0.81 | 0.22 | 0.33 (one run) |
+| `build-ui-new-surface` | 0.91 | 0.78 | 0.87 (one run) |
+
+None of U1 to U4 is in any of the six plugin runs: every run has one component per file, no part that prints context, a pure function that picks the notice, a hook that holds dismissal and in-flight state, and display components that take data and callbacks. Two of six ran the scan on their own files; the other four were not checked for how they met that gate.
+
+Four of the five with-plugin failures were read against the code, and in each the grader is wrong:
+
+- `entry-only-maps`, 2 of 3 in `status-notice`: the regex took `import type { WeekPlan } from '../../api'` for an API call. It now skips type imports.
+- `suggest-page-composes`, 2 of 3 in `new-surface`: the builder put the composed form in `SuggestChangeForm.tsx`, since the page file already holds the loading switch and takes one component, and the judge saw only the page. The scaffold's `CLAUDE.md` now names `<Name>Form.tsx` for what shows once loaded, and the grader reads that file.
+- Not read: `display-only-notices`, 1 of 3 in `status-notice` (judges split two to one). It judges the agent's summary, not the code.
+
+Regression check on the moved scan: one plugin run of `review-ui-composer-modes`, 0.95, `hooks-take-setters` the only failure (`T23-23-19-764Z`, $1.09).
+
+Owed: `build-ui-new-surface` with the corrected grader. A rerun (`T23-27-00-028Z`) hit the usage limit after one graded plugin run, which scored 1.00; the other five runs were not graded and their 0 is not a score.
+
