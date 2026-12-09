@@ -137,7 +137,7 @@ Cut on 2026-12-08 into `evals/review-ui-*`. Scaffolds copy from here through `CO
 
 | Case | Target | Covers |
 |---|---|---|
-| `review-ui-composer-modes` | `before`, `src/composer` | S1 to S5, S7, S15, B1; D1, D2, D5, D14 |
+| `review-ui-composer-modes` | `before`, `src/composer` | S1 to S5, S7 to S9, S15, B1; D1, D2, D4, D5, D8, D14 |
 | `review-ui-forward-handle` | `before`, `src/forward` | S6, B14; D3, D11 |
 | `review-ui-banner` | `before`, `src/banner` | S13, B9, B10, B12, B15; E1, E4 to E7 |
 | `review-ui-drilling` | `before`, `src/app` and `src/sidebar` | S11, S14, B11, B17; E11, E13 |
@@ -145,8 +145,11 @@ Cut on 2026-12-08 into `evals/review-ui-*`. Scaffolds copy from here through `CO
 | `review-ui-card-context` | `before` plus the rejected compound `UserCard` as an uncommitted change | E14, E15 rejection |
 | `review-ui-clean-composer` | `after`, composer, thread and forward | Negative graders: D6, D9, D10, D11, D13, D14, one provider per surface, accessible-name props |
 | `review-ui-transfer-invoice` | An invoice form in another domain, as an uncommitted change | D1, D3, D5, E7, E11 away from the composer |
+| `review-ui-transfer-shipment` | A parcel-tracking notice in another domain, as an uncommitted change | E1, E4 to E6 away from the banner |
+| `review-ui-transfer-booking` | A compound booking summary in another domain, as an uncommitted change | E14, E15 rejection away from `UserCard` |
+| `review-ui-surface-wiring` | `before`, `src/channel`, `src/thread` and `src/dm` | S10; D12 |
 
-Not covered yet: S8 to S10, B2 to B8, B16; the D4 mention part; D8 draft injection; D12.
+Not covered yet: B2 to B8, B16.
 
 ## First run, 2026-12-08
 
@@ -256,3 +259,54 @@ The failing reviews were read from the evidence kept in each `report.html`; no r
 | `review-ui-composer-modes` | Never named the second component, though the scan printed it. | `review` must account for every scan line and name the check in the finding; `several-components` and five other checks are facts. `one-component-per-file` is now a regex on the last message. |
 
 Owed, not run for lack of usage: three runs with the plugin on these three cases and `review-ui-clean-composer` (its fixture changed); three runs per arm on `drilling` and `card-props`. The new regex has not been replayed against earlier reviews. All 33 LLM graders in `review-ui-*` still use `focus: trace`; the option that judges only the last message was not found.
+
+## Sixth run, 2026-12-09
+
+The first run of the fixes above, with judge cost cut first. 31 of the 33 LLM graders now use `focus: last_message`; the two `precision` graders stay on `focus: trace` because they check findings against the code. Judge cost per review fell from about $1.60 to $0.15. No criterion was turned into a regex: each asks for a finding with a proposed fix. Agent model in every usage record: `claude-opus-5-5`.
+
+The `one-component-per-file` regex was replayed against the 16 earlier `composer-modes` reviews whose final message was kept: no match, as the LLM grader had it. It lost its leading `(?i)`, which the JavaScript regex engine rejects, and gained the scan's check name `several-components`.
+
+Three runs each, sandboxes kept, $15.14 in all. Results in `evals/results/2026-12-09T21-33-26-707Z`, `T21-40-24-840Z`, `T21-43-29-959Z`, `T21-47-26-422Z`, `T21-54-54-198Z` and `T22-02-46-926Z`.
+
+| Case | With | Without | With-plugin failures |
+|---|---|---|---|
+| `review-ui-banner` | 1.00 | not run | none |
+| `review-ui-clean-composer` | 1.00 | not run | none |
+| `review-ui-card-props` | 1.00 | 0.56 | none |
+| `review-ui-composer-modes` | 0.98 | not run | `one-component-per-file` 1 of 3 |
+| `review-ui-drilling` | 0.93 | 0.40 | `flag-to-composition` 1 of 3 |
+| `review-ui-card-context` | 0.90 | not run | `context-to-print-a-field` 1 of 3 |
+
+The failing reviews were read; in each the review is wrong and the grader stands:
+
+- `composer-modes`: the scan line was counted as "in findings", but the review only said `ComposerInner` "goes away" in the redesign. The other two named it ("two components in one file"). 2 of 3 after 0 of 9.
+- `drilling`: the review replaced `isDmList`/`isDm` with reading `channel.isDm` inside the row, which keeps the branch in one row component.
+- `card-context`: the review removed the context and made `Title` take children, but moved the status into the root, which still prints a field each caller holds. Judges split two to one; borderline, left as it is.
+
+"Decides and draws" settled `banner`: 3 of 3 against 1 of 3 in the fifth run.
+
+## Seventh run, 2026-12-09
+
+New cases and graders, three runs per arm, $16.13. Results in `evals/results/2026-12-09T22-08-16-941Z` (shipment), `T22-13-25-149Z` (booking), `T22-19-55-957Z` (surface-wiring), `T22-27-51-618Z` and `T22-40-50-222Z` (composer-modes).
+
+Added: two transfer cases, `review-ui-transfer-shipment` ("Decides and draws") and `review-ui-transfer-booking` (parts that read context to print a field); `review-ui-surface-wiring` for S10 and D12; and four weight-1 graders on `review-ui-composer-modes` for S8, S9, D4 and D8, since they share its target. `draft-injection` passes a surface-supplied draft key as well as injected load and save: grader wording is mine.
+
+| Case | With | Without | With-plugin failures |
+|---|---|---|---|
+| `review-ui-transfer-booking` | 1.00 | 0.56 | none |
+| `review-ui-transfer-shipment` | 0.89 | 0.52 | `decide-then-draw` 1 of 3 |
+| `review-ui-composer-modes` | 0.89 | 0.22 | `mention-part` 3 of 3, `wrapper-sets-flags`, `hooks-take-setters` and `one-component-per-file` 1 of 3 each |
+| `review-ui-surface-wiring` | 0.79 | 0.25 | `repeated-wiring` and `no-ref-focus` 1 of 3, same run |
+
+Without the plugin every run failed the main grader of both transfer cases and both `surface-wiring` graders.
+
+The failing reviews were read; the graders stand:
+
+- `transfer-shipment`: the review proposed a pure `noticeKind` and left the fetch and all six notices in the component. Judges split two to one.
+- `surface-wiring`: the finding proposed a shared hook that still returns the composer ref and the mirrored empty flag. The provider per surface was a refactor note, because the composer is outside the three folders reviewed. A scope effect of the prompt more than a missing rule.
+- `composer-modes`, `mention-part`: all three reviews kept the suggestion list inside `Composer.Input`, at most with its state in a hook. Nothing in the composed lens named it. `references/composed.md` gains "Feature welded into part".
+
+Rerun of `composer-modes` with the plugin after that item: 0.96, `mention-part` 3 of 3. Left failing in one run: `hooks-take-setters` and `one-component-per-file`.
+
+Eric, 2026-12-09: a helper component only one page uses counts under D14. `rules/tsx.md` says so.
+
