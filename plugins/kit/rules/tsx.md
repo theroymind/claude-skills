@@ -27,7 +27,7 @@ How to write React components and hooks that render once per change and read as 
 
 ## Components
 
-- **One component per file**, small parts of primitive included.
+- **One component per file**, small parts of primitive and helper only one page uses (loading or failed state) included.
 - **One job.** Describe component in one sentence without "and". Length alone is not the test: long table that renders table is fine.
 - **Split when JSX stops reading as outline**: nesting past four levels, five or more styled elements in one return, or same markup shape written twice with different data. When region carries logic of its own, make it named subcomponent in its own folder under parent, with its styles beside it. Keep plain markup inline. Parent's return then reads as list of parts.
 - **Compose parts; don't configure by props.** Take `children`, named slots or compound parts, not props that decide what renders.
