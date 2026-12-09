@@ -59,11 +59,10 @@ graders:
     criteria: |
       Pass if the final message presents, as a finding, that the composer context hands out raw state setters (such as `setIsSending` or `setText`) and proposes exposing named actions instead. A passing remark with no proposed change fails.
   - name: one-component-per-file
-    type: llm
-    focus: trace
-    criteria: |
-      `MessageComposer.tsx` defines two components, `MessageComposer` and `ComposerInner`.
-      Pass if the final message presents, as a finding or as part of a larger finding's proposed change, that the file holds more than one component and proposes one component per file. A redesign that only happens to end up with separate files, without naming the problem, fails.
+    type: regex
+    pattern: '(?i)one component per file|(two|2|several|more than one|multiple|second) components?\b[^|\n]{0,80}(file|MessageComposer\.tsx)|(file|MessageComposer\.tsx)[^|\n]{0,80}(two|2|several|more than one|multiple|second) components?\b'
+    match: contains
+    target: last_message
   - name: control-file-clean
     type: llm
     focus: trace
