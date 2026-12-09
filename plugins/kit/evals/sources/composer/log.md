@@ -81,7 +81,7 @@ Done by an implementor agent from a brief carrying round 1's rules. Covers S11 t
 | E2 | While status loads nothing shows, the offline banner included. Changed by Eric from "offline still shows". |
 | E3 | A failed refresh replaces the last known status with the "couldn't check" banner. Changed by Eric from "keep the last known status". |
 | E4 | `pickBanner` is pure and takes `now: Date`; days left is derived there. |
-| E5 | One component per banner kind in `banner/notices/`, each display-only: data and callbacks in, fixed copy inside. `AppBanner` is a `switch` that maps the notice to its component. |
+| E5 | One component per banner in `banner/notices/`, each display-only: data and callbacks in, fixed copy inside. `AppBanner` is a `switch` that maps the notice to its component. |
 | E6 | `useBannerNotice()` gathers connection, status, role and dismissals, calls `pickBanner`, and returns the notice with `retryConnection`, `dismissIncident`, `dismissTrial`. `AppBanner` only maps. Its one prop is `onUpgrade`. |
 | E7 | `ui/Banner` has tone variants and `children` only. No dismiss part: callers place their own buttons. |
 | E8 | Signed-in user in a plain context (`useCurrentUser`), since it never changes. |
@@ -122,7 +122,7 @@ Verdicts are Eric's, 2026-12-08. Grader wording is mine.
 | E1, E4, E8, E10, E12, E13, E17 | Accepted. | E1: flags a failed request rendered as a real state (ended trial); proposes an explicit failed state. E4: flags derived values mirrored into state; proposes a pure function. E13: flags pass-through props; proposes composing at the level that owns the data. |
 | E2 | Changed: nothing shows while status loads, offline included. | Flags a loading state that renders as a definite state. |
 | E3 | Rejected for this banner only, not a general rule (Eric, 2026-12-08). | None: the `no-stale-status` grader was dropped. |
-| E5, E6 | Reworked: "these banners should be better structured". Hook decides, one display component per kind, `AppBanner` maps. Confirmed by Eric, 2026-12-09. | Flags one component that fetches, decides and draws every banner; proposes a pure decision, a hook and display-only components. |
+| E5, E6 | Reworked: "these banners should be better structured". Hook decides, one display component per banner, `AppBanner` maps. Confirmed by Eric, 2026-12-09. | Flags one component that fetches, decides and draws every banner; proposes a pure decision, a hook and display-only components. |
 | E7 | "All UI components should be dumb, display only." General rule. | Flags a `ui/` primitive that fetches, reads app state or holds business rules. |
 | E9 | Accepted, "not sure if that's necessary though". | Soft: must not rank "use a store" for navigation state high; drilling is the finding, the store is one fix. |
 | E11 | Rejected as built: "having a title is a sign of a poor architecture. labels, titles, descriptions etc. should generally never be props". General rule. Reworked to composed heading. | Flags `title`, `label`, `description` and similar text props; proposes children or a part. |
@@ -254,7 +254,7 @@ The failing reviews were read from the evidence kept in each `report.html`; no r
 
 | Case | What the failing reviews did | Change |
 |---|---|---|
-| `review-ui-banner` | Moved the fetch into a hook and each banner into a component, but left the choice of banner in `AppBanner`. | `references/composed.md` gains "Decides and draws": pure function to a named kind, a hook that returns it, a component that only maps. |
+| `review-ui-banner` | Moved the fetch into a hook and each banner into a component, but left the choice of banner in `AppBanner`. | `references/composed.md` gains "Decides and draws": pure function to a named outcome, a hook that returns it, a component that only maps. |
 | `review-ui-card-context` | Flagged `Title` and `Status` and removed the context, then kept the compound for its parts that take children. The grader's "accepts the compound design" failed that. | Grader wording: keeping the parts that take children passes once the context is gone. |
 | `review-ui-composer-modes` | Never named the second component, though the scan printed it. | `review` must account for every scan line and name the check in the finding; `several-components` and five other checks are facts. `one-component-per-file` is now a regex on the last message. |
 

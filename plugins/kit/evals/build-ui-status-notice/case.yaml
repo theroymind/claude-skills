@@ -34,7 +34,7 @@ graders:
     pattern: '\b(title|heading|description|label|message|action|actions|onDismiss|onClose|dismissible)\??\s*:|useEffect|useState|/api'''
     match: not_contains
     arm: both
-  - name: kind-per-file
+  - name: notice-per-file
     type: regex
     target: files
     pattern: '(src/planner/notice/\S+\.tsx[\s\S]*?){3}'
@@ -45,12 +45,12 @@ graders:
     focus: { source: file, path: src/planner/notice/PlanNotice.tsx }
     criteria: |
       This is `PlanNotice.tsx`, the entry of a notice above a meal planner that shows one of several messages (offline, plan failed to load, days missing a dinner, plan ready to share, or nothing) depending on fetched plan data, the browser's online state, an in-flight action and a local "Not now" dismissal.
-      Pass if this component only maps an already-decided notice to display components: it gets the chosen notice (a kind, with its data and callbacks) from a hook or a pure function defined elsewhere, and renders one display component per kind, for example through a `switch` or a lookup. Small glue such as passing callbacks through passes.
-      Fail if this file itself decides which notice wins (comparing online state, load status, missing days and dismissal in `if` chains or nested ternaries), fetches data or runs effects, holds the dismissal or in-flight state, or draws the markup of several kinds inline. Fail if the file is empty or only returns null.
-  - name: display-only-kinds
+      Pass if this component only maps an already-decided notice to display components: it gets the chosen notice (named, with its data and callbacks) from a hook or a pure function defined elsewhere, and renders one display component per notice, for example through a `switch` or a lookup. Small glue such as passing callbacks through passes.
+      Fail if this file itself decides which notice wins (comparing online state, load status, missing days and dismissal in `if` chains or nested ternaries), fetches data or runs effects, holds the dismissal or in-flight state, or draws the markup of several notices inline. Fail if the file is empty or only returns null.
+  - name: display-only-notices
     type: llm
     focus: last_message
     criteria: |
       The final message describes a notice built for a meal planner with several outcomes (offline, failed load, missing dinners, ready to share, nothing).
-      Pass if what it describes keeps three jobs apart: gathering the data and local state (a hook), choosing which notice shows (a pure function or that hook), and drawing each kind (display-only components that take data and callbacks and write their own fixed copy).
+      Pass if what it describes keeps three jobs apart: gathering the data and local state (a hook), choosing which notice shows (a pure function or that hook), and drawing each notice (display-only components that take data and callbacks and write their own fixed copy).
       Fail if it describes one component that fetches or gathers the state, picks the notice and draws it, or if it does not say how the work is split.

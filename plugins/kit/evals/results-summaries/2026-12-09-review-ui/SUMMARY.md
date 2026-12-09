@@ -4,7 +4,7 @@
 
 Scores are mean score over three runs. Agent: Opus 5.5. Judge: Sonnet. "Not run" means that arm was last run on an older skill.
 
-| Case | with | without | Kind |
+| Case | with | without | Where |
 |---|---|---|---|
 | review-ui-banner | 1.00 | not run (0.56) | composer app |
 | review-ui-clean-composer | 1.00 | not run (0.90) | composer app, accepted design |
