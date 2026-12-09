@@ -1,0 +1,45 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+
+	// ---- Project settings: adapt these, not the rules below. ----
+	// Paths are globs relative to the directory oxlint runs in.
+	"settings": {
+		"kit": {
+			"ui": {
+				// Where the display-only UI primitives live.
+				"files": ["src/ui/**"],
+				// What they must not import: data access and app state. Relative imports are resolved
+				// to a path from the project root (without extension); packages and aliases match as written.
+				"forbiddenImports": ["src/api", "src/api/**", "src/**/state/**", "src/**/*Store", "src/**/*Context", "zustand", "@tanstack/*"]
+			},
+			// Files that may hold raw hex colours, such as the theme's token definitions.
+			"themeFiles": ["src/theme/**"],
+			// Prop names exempt from no-text-props, no-content-props and no-flag-props, such as a
+			// third-party API you must match.
+			"allowProps": []
+		}
+	},
+	// ---- End of project settings. ----
+
+	"jsPlugins": ["./kit-lint/index.mjs"],
+	"plugins": ["typescript", "react", "jsx-a11y", "unicorn", "oxc"],
+	// Only the rules listed below run.
+	"categories": { "correctness": "off" },
+	"rules": {
+		"react/no-multi-comp": "error",
+		"react/no-array-index-key": "error",
+		"jsx-a11y/no-static-element-interactions": ["error", { "handlers": ["onClick"] }],
+		"jsx-a11y/click-events-have-key-events": "error",
+		"typescript/no-explicit-any": "error",
+		"typescript/no-non-null-assertion": "error",
+
+		"kit/no-text-props": "error",
+		"kit/no-content-props": "error",
+		"kit/no-flag-props": "error",
+		"kit/no-raw-colour": "error",
+		"kit/no-inline-spacing": "error",
+		"kit/no-enum": "error",
+		"kit/ui-boundary": "error",
+		"kit/no-derived-state": "error"
+	}
+}
