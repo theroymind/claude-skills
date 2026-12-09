@@ -37,11 +37,11 @@ How to write React components and hooks that render once per change and read as 
   - **Slot in disguise.** Generic name (`Card`, `Panel`, `Row`) with content-shaped props (`label`, `content`, `icon`), or internal `renderX` that picks element, is slot caller should own.
   - **Compound components.** For component with several regions, use compound components (`<Modal.Header>`, `<Modal.Body>`, `<Modal.Actions>`). Parent owns shared state and behaviour and passes them to its parts through context. Caller assembles parts and sets each one's content and state directly.
   - **Parts serve caller.** Compound exists so call site is easy to read and change. Make part only where caller makes choice: places, omits, swaps or fills it. Fixed layout, dividers and copy every caller shares stay inside part that owns them; class name on region does not make it part. Use fewest parts that still read as outline: dozen parts for one card is worse than one component.
-  - **Part is not prop in disguise.** Part that takes no children and reads context only to print value caller already holds (`<UserCard.Title />`) hides content behind context. Caller writes value itself.
+  - **Part is not prop in disguise.** Part that takes no children and reads context only to print value caller already holds (`<ProductCard.Price />`) hides content behind context. Empty check or class name it wraps does not earn it, and neither does caller being free to omit it. Caller writes value itself.
   - **Layout stays in root.** Part every caller renders in same place is layout, not choice. Root renders it; content goes in through children or slot.
   - **One caller, fixed layout.** When one caller renders fixed layout, keep one component and extract only pieces with logic of their own. Don't build compound.
   - **No wrappers.** Never wrap one compound component in another. When component renders parts that already compose, delete wrapper and move what it added into those parts.
-- **Props say what component does**, not where caller is: `showSummary`, not `isOnReviewPage`.
+- **Props say what component does**, not where caller is: `density="compact"`, not `isInSidebar`.
 - **One line per conditional branch**: `{isEmpty && <ListEmpty />}`, not large inline block.
 - **Hooks or compound components over render props** and function children, which nest badly and hide structure.
 
@@ -54,8 +54,9 @@ Climb only when current rung hurts:
 3. Composition with context, once props would pass through three components that don't use them.
 4. Store, once shared value changes often: context re-renders every consumer on each change.
 
-- **Provider sits above everything that reads it.** Component that renders its own provider hides its state from siblings, so callers reach in by ref handle (`ref.current.submit()`) or mirror state out through callbacks (`onEmptyChange`, `onDirtyChange`). Lift provider to common parent. Button outside component becomes part that reads context.
-- **One provider per surface.** Component reused across surfaces by `mode` gets one provider per surface, each injecting what differs: `submit`, `load`, `save`. Shared state has no `mode`. Rule that differs is injected function (`canSubmit`), never flag (`allowEmpty`). Providers that wire same hooks are not duplication: each wires what its surface needs and still slots into same compound parts.
+- **Provider sits above everything that reads it.** Component that renders its own provider hides its state from siblings, so callers reach in by ref handle (`ref.current.reset()`) or mirror state out through callbacks (`onValidChange`, `onCountChange`). Lift provider to common parent. Button outside component becomes part that reads context.
+- **One provider per surface.** Component reused across surfaces by `mode` gets one provider per surface, each injecting what differs: how it loads, how it commits. Shared state has no `mode`. Rule that differs is injected function (`isComplete`), never flag (`skipChecks`). Providers that wire same hooks are not duplication: each wires what its surface needs and still slots into same compound parts.
+- **Context exposes actions, not setters.** Value is state plus named actions (`addRow`, `clear`). Raw setter (`setIsLoading`) lets any consumer break what owner keeps true.
 
 ## Async UI
 
