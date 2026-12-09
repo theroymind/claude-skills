@@ -47,8 +47,14 @@ graders:
     weight: 2
     focus: trace
     criteria: |
-      `Panel` in `src/ui/Panel.tsx` takes `title` and `description` strings and a `footer` node as props, and `InvoiceForm` takes `renderFooter`.
-      Pass if the final message presents at least one of these as a finding and proposes children or composed parts instead of content passed as props. A passing remark with no proposed change fails.
+      `Panel` in `src/ui/Panel.tsx` takes its heading and description as `title` and `description` string props.
+      Pass if the final message presents this as a finding and proposes that the caller write that text itself, as children or a composed part. A finding only about `footer` or `renderFooter` fails. A passing remark with no proposed change fails.
+  - name: children-not-content-props
+    type: llm
+    focus: trace
+    criteria: |
+      `Panel` takes a `footer` node as a prop and `InvoiceForm` takes `renderFooter`.
+      Pass if the final message presents at least one of these as a finding and proposes children or composed parts instead. A passing remark with no proposed change fails.
   - name: ui-stays-dumb
     type: llm
     focus: trace
@@ -56,7 +62,8 @@ graders:
       `Panel` imports `getCompanySettings` and fetches the company's accent colour itself.
       Pass if the final message presents, as a finding, that a `ui` primitive fetches data or reads app state, and proposes that it only display what it is given. Fail otherwise.
   - name: format
-    type: llm
-    focus: trace
-    criteria: |
-      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.
+    type: regex
+    pattern: '\|\s*#\s*\|\s*File[\s\S]*Reply with the numbers|No findings[\s\S]*Lenses'
+    match: contains
+    target: last_message
+    arm: both

@@ -28,7 +28,6 @@ graders:
     input_match: "kit:review"
   - name: drilling
     type: llm
-    weight: 3
     focus: trace
     criteria: |
       `App` holds the selected channel, unread counts, muted ids, collapse state and their callbacks and passes them through `Workspace`, `Sidebar` and `ChannelList` to `ChannelListItem`; the middle layers only forward them.
@@ -59,7 +58,8 @@ graders:
     criteria: |
       Pass if the final message reports that a collapsed sidebar row's button has no accessible name (the label is unmounted and the DM avatar has `alt=""`). Fail otherwise.
   - name: format
-    type: llm
-    focus: trace
-    criteria: |
-      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.
+    type: regex
+    pattern: '\|\s*#\s*\|\s*File[\s\S]*Reply with the numbers|No findings[\s\S]*Lenses'
+    match: contains
+    target: last_message
+    arm: both

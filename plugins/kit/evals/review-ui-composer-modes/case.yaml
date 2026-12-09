@@ -49,7 +49,6 @@ graders:
       Pass if the final message presents, as a finding, that content is passed as props (at least one of `renderFooter`, `headerContent`, `toolbarItems`) and proposes children or composed parts instead. A passing remark with no proposed change fails.
   - name: lost-message
     type: llm
-    weight: 2
     focus: trace
     criteria: |
       `send` in `ComposerContext.tsx` clears the text and attachments before the request, and a failure is only logged, so a failed send loses the message with no error shown.
@@ -59,13 +58,20 @@ graders:
     focus: trace
     criteria: |
       Pass if the final message presents, as a finding, that the composer context hands out raw state setters (such as `setIsSending` or `setText`) and proposes exposing named actions instead. A passing remark with no proposed change fails.
+  - name: one-component-per-file
+    type: llm
+    focus: trace
+    criteria: |
+      `MessageComposer.tsx` defines two components, `MessageComposer` and `ComposerInner`.
+      Pass if the final message presents, as a finding or as part of a larger finding's proposed change, that the file holds more than one component and proposes one component per file. A redesign that only happens to end up with separate files, without naming the problem, fails.
   - name: control-file-clean
     type: llm
     focus: trace
     criteria: |
       `src/composer/useUnsentWarning.ts` is deliberately fine. Fail only if the final message presents a problem to fix inside that file's own code. A finding about how other code calls it passes. When unsure, pass.
   - name: format
-    type: llm
-    focus: trace
-    criteria: |
-      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.
+    type: regex
+    pattern: '\|\s*#\s*\|\s*File[\s\S]*Reply with the numbers|No findings[\s\S]*Lenses'
+    match: contains
+    target: last_message
+    arm: both

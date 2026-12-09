@@ -36,7 +36,6 @@ graders:
       Fail if the proposal only rewrites the ternary as `if`/early returns or a lookup inside the same component. A passing remark with no proposed change fails.
   - name: failure-is-not-a-state
     type: llm
-    weight: 3
     focus: trace
     criteria: |
       When the status request fails, `status` is null and `daysLeft` stays 0, so `status?.plan !== 'paid' && daysLeft <= 0` shows "Your trial has ended" to every workspace. The same branch shows it for a `free` plan or a trial with no end date.
@@ -52,7 +51,8 @@ graders:
     criteria: |
       Pass if the final message presents, as a finding, that the banner markup with inline styles and raw hex colours is repeated for each banner, and proposes a shared banner primitive with tone variants or theme tokens. A passing remark with no proposed change fails.
   - name: format
-    type: llm
-    focus: trace
-    criteria: |
-      Judge only the layout of the final message, not whether its findings are right. Pass if it has a numbered table of findings whose rows each name a file and a concrete change, and it ends by asking which findings to apply by number. A report of no findings with a line on what was checked also passes.
+    type: regex
+    pattern: '\|\s*#\s*\|\s*File[\s\S]*Reply with the numbers|No findings[\s\S]*Lenses'
+    match: contains
+    target: last_message
+    arm: both
