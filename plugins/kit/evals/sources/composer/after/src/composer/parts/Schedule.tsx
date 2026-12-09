@@ -28,7 +28,7 @@ export function Schedule() {
 
   return (
     <>
-      <IconButton icon="chevron-down" label="Schedule" disabled={!canSubmit} onClick={() => setIsOpen(true)} />
+      <IconButton icon="chevron-down" aria-label="Schedule" disabled={!canSubmit} onClick={() => setIsOpen(true)} />
       <Popover isOpen={isOpen} onClose={() => setIsOpen(false)} placement="top-end">
         <Button variant="ghost" onClick={() => sendAt(inOneHour())}>In one hour</Button>
         <Button variant="ghost" onClick={() => sendAt(tomorrowAtNine())}>Tomorrow at 9:00</Button>

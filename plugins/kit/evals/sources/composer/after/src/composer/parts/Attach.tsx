@@ -13,7 +13,7 @@ export function Attach() {
 
   return (
     <>
-      <IconButton icon="attach" label="Attach a file" onClick={() => fileInput.current?.click()} />
+      <IconButton icon="attach" aria-label="Attach a file" onClick={() => fileInput.current?.click()} />
       <input ref={fileInput} type="file" multiple hidden onChange={attachChosen} />
     </>
   );

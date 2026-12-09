@@ -16,7 +16,7 @@ export function Emoji() {
 
   return (
     <>
-      <IconButton icon="emoji" label="Add an emoji" onClick={() => setIsOpen(true)} />
+      <IconButton icon="emoji" aria-label="Add an emoji" onClick={() => setIsOpen(true)} />
       <Popover isOpen={isOpen} onClose={() => setIsOpen(false)}>
         <div className="emoji-grid">
           {EMOJI.map((emoji) => (

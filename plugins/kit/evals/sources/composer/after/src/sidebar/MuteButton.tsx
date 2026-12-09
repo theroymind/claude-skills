@@ -11,7 +11,7 @@ export function MuteButton({ channel }: Props) {
   return (
     <IconButton
       icon="close"
-      label={isMuted ? `Unmute #${channel.name}` : `Mute #${channel.name}`}
+      aria-label={isMuted ? `Unmute #${channel.name}` : `Mute #${channel.name}`}
       isActive={isMuted}
       className="channel-mute"
       onClick={() => toggleMute(channel.id)}

@@ -15,7 +15,7 @@ export function Sidebar({ children }: Props) {
     <nav className={isCollapsed ? 'sidebar sidebar-collapsed' : 'sidebar'}>
       <IconButton
         icon="chevron-down"
-        label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         onClick={() => setIsCollapsed(!isCollapsed)}
       />
       {children}

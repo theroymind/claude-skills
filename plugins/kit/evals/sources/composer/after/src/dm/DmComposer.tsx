@@ -15,7 +15,7 @@ export function DmComposer({ recipientName, onStartCall }: Props) {
         <Composer.Format />
         <Composer.Emoji />
         <Composer.Attach />
-        <IconButton icon="link" label="Start a call" onClick={onStartCall} />
+        <IconButton icon="link" aria-label="Start a call" onClick={onStartCall} />
       </Composer.Toolbar>
       <Composer.Actions>
         <Composer.Send />

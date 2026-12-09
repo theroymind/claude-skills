@@ -14,7 +14,7 @@ export function ForwardDialog({ message, channels, onClose }: Props) {
   const target = channels.find((channel) => channel.id === targetId);
 
   return (
-    <Dialog title="Forward message" onClose={onClose}>
+    <Dialog aria-label="Forward message" onClose={onClose}>
       <ForwardComposerProvider message={message} targetId={targetId} onForwarded={onClose}>
         <DialogBody>
           <label htmlFor="forward-target">Send to</label>

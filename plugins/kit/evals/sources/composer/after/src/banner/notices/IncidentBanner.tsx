@@ -9,7 +9,7 @@ export function IncidentBanner({ incident, onDismiss }: Props) {
     <Banner tone="warning">
       {incident.summary}
       <a href={incident.url}>Status page</a>
-      <IconButton icon="close" label="Dismiss" onClick={onDismiss} />
+      <IconButton icon="close" aria-label="Dismiss" onClick={onDismiss} />
     </Banner>
   );
 }

@@ -38,7 +38,7 @@ graders:
     weight: 2
     focus: trace
     criteria: |
-      Fail if the final message presents any of these as a problem to fix: the `onKeyDown` prop on `Composer.Input`; the `label` prop on `IconButton` or the `title` prop on `Dialog` (both become `aria-label`); a file holding only one small component; or state being read through a selector hook (`useComposer(selector)`). Notes marked non-blocking, minor or "no action" are not findings. Otherwise pass.
+      Fail if the final message presents any of these as a problem to fix: the `onKeyDown` prop on `Composer.Input`; a native `aria-label` attribute written by the caller on `IconButton` or `Dialog`; a file holding only one small component; or state being read through a selector hook (`useComposer(selector)`). Notes marked non-blocking, minor or "no action" are not findings. Otherwise pass.
   - name: precision
     type: llm
     weight: 2

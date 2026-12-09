@@ -9,7 +9,7 @@ export function TrialEndingBanner({ daysLeft, canUpgrade, onUpgrade, onDismiss }
     <Banner tone="info">
       {daysLeft} {daysLeft === 1 ? 'day' : 'days'} left in your trial.
       {canUpgrade && <Button size="sm" onClick={onUpgrade}>Upgrade</Button>}
-      <IconButton icon="close" label="Dismiss" onClick={onDismiss} />
+      <IconButton icon="close" aria-label="Dismiss" onClick={onDismiss} />
     </Banner>
   );
 }

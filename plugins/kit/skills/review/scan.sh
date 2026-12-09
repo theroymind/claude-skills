@@ -41,7 +41,7 @@ printf '%s\n' "$files" | while IFS= read -r file; do
 		grep -nE '^(export )?(default )?(async )?function [A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*\(|^(export )?const [A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]* = (forwardRef|memo|React\.forwardRef|React\.memo|\()' "$file" 2>/dev/null |
 			awk -F: -v file="$file" 'NR == 1 { first = $1; next } { printf "%s:%s: several-components: file also defines a component at line %s; one component per file\n", file, $1, first }' || true
 
-		hit text-prop "copy passed as a string prop; fine only when it becomes an accessible name or a native attribute" \
+		hit text-prop "copy passed as a string prop, an accessible name included; caller writes it as children or as the native attribute" \
 			'(^|[^A-Za-z0-9_])(title|label|description|heading|subtitle|caption|hint|helperText|emptyText)\??: string' "$file"
 		hit content-prop "content or a renderer passed as a prop; judge whether it is a part the caller should compose" \
 			'(^|[^A-Za-z0-9_])(render[A-Z][A-Za-z0-9]*|[a-z][A-Za-z0-9]*(Content|Items|Slot))\??:' "$file"

@@ -24,7 +24,7 @@ function ComposerRoot({ size = 'md', children }: Props) {
       {error && (
         <p role="alert" className="composer-error">
           {error}
-          <IconButton icon="close" label="Dismiss" onClick={dismissError} />
+          <IconButton icon="close" aria-label="Dismiss" onClick={dismissError} />
         </p>
       )}
       {children}

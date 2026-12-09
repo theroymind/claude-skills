@@ -16,7 +16,7 @@ export function ThreadConversation({ channel, root, replies, currentUserId, onCl
       <header className="thread-header">
         <h3>Thread</h3>
         <span>#{channel.name}</span>
-        <IconButton icon="close" label="Close thread" onClick={onClose} />
+        <IconButton icon="close" aria-label="Close thread" onClick={onClose} />
       </header>
       <p className="thread-root">{root.text}</p>
       {state.status === 'loading' && <p>Loading…</p>}
