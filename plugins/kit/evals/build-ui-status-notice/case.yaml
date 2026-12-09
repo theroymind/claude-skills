@@ -24,7 +24,7 @@ graders:
     type: regex
     weight: 2
     target: { source: file, path: src/planner/notice/PlanNotice.tsx }
-    pattern: 'useEffect|useState|fetch\(|/api''|navigator\.|getWeekPlan\('
+    pattern: 'useEffect|useState|fetch\(|import (?!type )[^;\n]*/api''|navigator\.|getWeekPlan\('
     match: not_contains
     arm: both
   - name: ui-notice-stays-dumb

@@ -30,7 +30,7 @@ cat > CLAUDE.md <<'J'
 A shared cookbook in React and TypeScript. People publish recipes and read each other's.
 
 - `src/ui` holds shared primitives. `src/recipe/form` holds the recipe form's state and parts.
-- Each page has its own folder under `src/recipe/`, holding `<Name>Page.tsx` and, when the page has form state, `<Name>Provider.tsx`.
+- Each page has its own folder under `src/recipe/`, holding `<Name>Page.tsx` and, when the page has form state, `<Name>Provider.tsx`. A page that loads its data first keeps the loading and failed states in `<Name>Page.tsx` and puts what shows once loaded in `<Name>Form.tsx`.
 - `src/api.ts` is the only module that talks to the server.
 - No dependencies can be installed; there is no test runner.
 J
