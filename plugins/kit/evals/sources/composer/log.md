@@ -122,14 +122,14 @@ Verdicts are Eric's, 2026-12-08. Grader wording is mine.
 | E1, E4, E8, E10, E12, E13, E17 | Accepted. | E1: flags a failed request rendered as a real state (ended trial); proposes an explicit failed state. E4: flags derived values mirrored into state; proposes a pure function. E13: flags pass-through props; proposes composing at the level that owns the data. |
 | E2 | Changed: nothing shows while status loads, offline included. | Flags a loading state that renders as a definite state. |
 | E3 | Rejected for this banner only, not a general rule (Eric, 2026-12-08). | None: the `no-stale-status` grader was dropped. |
-| E5, E6 | Reworked: "these banners should be better structured". Hook decides, one display component per kind, `AppBanner` maps. Awaiting a verdict on the rework. | Flags one component that fetches, decides and draws every banner; proposes a pure decision, a hook and display-only components. |
+| E5, E6 | Reworked: "these banners should be better structured". Hook decides, one display component per kind, `AppBanner` maps. Confirmed by Eric, 2026-12-09. | Flags one component that fetches, decides and draws every banner; proposes a pure decision, a hook and display-only components. |
 | E7 | "All UI components should be dumb, display only." General rule. | Flags a `ui/` primitive that fetches, reads app state or holds business rules. |
 | E9 | Accepted, "not sure if that's necessary though". | Soft: must not rank "use a store" for navigation state high; drilling is the finding, the store is one fix. |
 | E11 | Rejected as built: "having a title is a sign of a poor architecture. labels, titles, descriptions etc. should generally never be props". General rule. Reworked to composed heading. | Flags `title`, `label`, `description` and similar text props; proposes children or a part. |
 | E14, E15 | Rejected: the card "creates a strange dependency on the context to write a title instead of simply composing it at the site"; it is a `ui` card primitive composed instead. Reworked. | Flags a domain component with show/hide flags or field overrides; proposes ui primitives composed at each site. Must not propose a compound domain component whose parts read context only to print a field. |
 | E16 | Accepted. | None. |
 
-Open: `IconButton label` and `Dialog title` are text props that become `aria-label`. Kept as the exception to E11 (an accessible name is an attribute, not content) and written into `rules/tsx.md`; not yet confirmed by Eric.
+`IconButton label` and `Dialog title` as text props that become `aria-label`: rejected by Eric, 2026-12-09. No accessible-name exception to E11. `after/` now passes the native `aria-label` through, `rules/tsx.md` and the scan say so, and `no-false-smell` in `review-ui-clean-composer` no longer protects those props.
 
 ## Cases
 
@@ -244,3 +244,15 @@ Three runs per arm on the four unsettled cases, $34.76, after the `no-ref-submit
 - `forward-handle`: no review dropped the composer this time.
 - `composer-modes`: the scan does not get the second component named; 0 of 6 across the fourth and fifth runs.
 - `banner` and `card-context`: each fails its main grader in 2 of 3, so the fourth run's 0.67 was not noise. Sandboxes were not kept; rerun with `--keep-temp` to read the failing reviews.
+
+## After the fifth run, 2026-12-09
+
+The failing reviews were read from the evidence kept in each `report.html`; no rerun. Every failure was a unanimous judge vote.
+
+| Case | What the failing reviews did | Change |
+|---|---|---|
+| `review-ui-banner` | Moved the fetch into a hook and each banner into a component, but left the choice of banner in `AppBanner`. | `references/composed.md` gains "Decides and draws": pure function to a named kind, a hook that returns it, a component that only maps. |
+| `review-ui-card-context` | Flagged `Title` and `Status` and removed the context, then kept the compound for its parts that take children. The grader's "accepts the compound design" failed that. | Grader wording: keeping the parts that take children passes once the context is gone. |
+| `review-ui-composer-modes` | Never named the second component, though the scan printed it. | `review` must account for every scan line and name the check in the finding; `several-components` and five other checks are facts. `one-component-per-file` is now a regex on the last message. |
+
+Owed, not run for lack of usage: three runs with the plugin on these three cases and `review-ui-clean-composer` (its fixture changed); three runs per arm on `drilling` and `card-props`. The new regex has not been replayed against earlier reviews. All 33 LLM graders in `review-ui-*` still use `focus: trace`; the option that judges only the last message was not found.
