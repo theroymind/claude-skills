@@ -230,4 +230,17 @@ One run per arm, $27.53, mean Δ +0.39, with `skills/review/scan.sh` wired into 
 - `card-context`: the review did flag `Title` as "a prop hidden behind context" and proposed children, and moved `Status` into the root. The judge still failed it; in the run before this one the same grader passed.
 - The three older cases owed from the third run (`review-refactor-note`, `review-scattered-state`, `review-swallowed-failure`) scored 1.00 with the plugin.
 
-Owed, not run: three runs each of `banner`, `card-context`, `composer-modes` and `forward-handle` (after the `no-ref-submit` wording). `transfer-invoice` and `clean-composer` are settled; `drilling` and `card-props` follow if budget allows.
+## Fifth run, 2026-12-09
+
+Three runs per arm on the four unsettled cases, $34.76, after the `no-ref-submit` wording. Results in `evals/results/2026-12-09T15-23-13-583Z`, `T15-28-48-886Z`, `T15-35-42-035Z` and `T15-46-35-210Z`. `transfer-invoice` and `clean-composer` are settled and were not rerun; `drilling` and `card-props` are still owed.
+
+| Case | With | Without | With-plugin failures |
+|---|---|---|---|
+| `review-ui-forward-handle` | 1.00 | 0.43 | none |
+| `review-ui-composer-modes` | 0.81 | 0.38 | `one-component-per-file` 3 of 3, `children-not-content-props` 2 of 3, `lost-message` 1 of 3 |
+| `review-ui-banner` | 0.78 | 0.56 | `decide-then-draw` 2 of 3 |
+| `review-ui-card-context` | 0.78 | 0.48 | `context-to-print-a-field` 2 of 3 |
+
+- `forward-handle`: no review dropped the composer this time.
+- `composer-modes`: the scan does not get the second component named; 0 of 6 across the fourth and fifth runs.
+- `banner` and `card-context`: each fails its main grader in 2 of 3, so the fourth run's 0.67 was not noise. Sandboxes were not kept; rerun with `--keep-temp` to read the failing reviews.
