@@ -23,7 +23,7 @@ export function ThreadComposer({ channel }: { channel: Channel }) {
       </Composer.Toolbar>
       <Composer.Actions>
         {!channel.isDm && (
-          <Checkbox label={`Also send to #${channel.name}`} isChecked={alsoSendToChannel} onChange={setAlsoSendToChannel} />
+          <Checkbox isChecked={alsoSendToChannel} onChange={setAlsoSendToChannel}>Also send to #{channel.name}</Checkbox>
         )}
         <Composer.Send />
       </Composer.Actions>

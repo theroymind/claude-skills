@@ -239,11 +239,9 @@ const ComposerInner = forwardRef<ComposerHandle, MessageComposerProps>(function 
       ) : (
         <div className="composer-footer">
           {mode === 'thread' && showAlsoSendToChannel && (
-            <Checkbox
-              label={`Also send to #${channelName}`}
-              isChecked={alsoSendToChannel}
-              onChange={setAlsoSendToChannel}
-            />
+            <Checkbox isChecked={alsoSendToChannel} onChange={setAlsoSendToChannel}>
+              Also send to #{channelName}
+            </Checkbox>
           )}
           {mode === 'edit' ? (
             <>
