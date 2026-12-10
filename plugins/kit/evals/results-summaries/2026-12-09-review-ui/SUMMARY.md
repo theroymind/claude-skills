@@ -30,8 +30,8 @@ Scores are mean score over three runs. Agent: Opus 5.5. Judge: Sonnet. "Not run"
 It grades what a review says about planted code, on three runs, mostly in one app. Two things were started to close that:
 
 - **Lint for what a pattern can decide.** `templates/oxlint` is an oxlint config with a `kit` plugin of eight custom rules and one block of project settings. It raises 67 errors on `before` and none on `after`. It covers ten of the checks in `skills/review/scan.sh`; those stay in the scan until a project adopts the template. oxlint's JS plugins are alpha.
-- **Cases that grade built code.** `build-ui-new-surface` and `build-ui-status-notice` grade the files the agent writes. One run per arm so far: 0.87 against 0.78 and 0.33 against 0.22. With the plugin, build wrote a part that reads context only to print a title in two of three runs, and neither arm separated deciding from drawing. The rules are applied in review more reliably than in build.
+- **Cases that grade built code.** `build-ui-new-surface` and `build-ui-status-notice` grade the files the agent writes. On the first runs build, with the plugin, wrote a part that reads context only to print a title, put several components in one file, and did not separate deciding from drawing: it had loaded `kit:ui` but never `rules/tsx.md`, which only review fell back to. `kit:ui` now reads the language rule, states "Decide, then draw" itself, and checks its own files with lint or the scan; `kit:build` sends UI work to it. After that, three runs per arm: 1.00 against 0.81 on `new-surface`, and 0.96 against 0.22 on `status-notice` (one grader replayed on the same runs after a fix, not rerun). None of the earlier defects is in any plugin run.
 
 Run the suite when the skill changes, as a regression check. Transfer cases are the test; the composer cases are what the skill was tuned on.
 
-Cost on 2026-12-09 after the judge change: $34.40, of which $31.28 is `review-ui-*` and $3.12 the build cases.
+Cost on 2026-12-09 after the judge change: $34.40 up to the seventh run, of which $31.28 is `review-ui-*` and $3.12 the build cases. The build-side runs after it cost $10.25.

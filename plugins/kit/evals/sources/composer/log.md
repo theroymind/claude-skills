@@ -346,5 +346,14 @@ Four of the five with-plugin failures were read against the code, and in each th
 
 Regression check on the moved scan: one plugin run of `review-ui-composer-modes`, 0.95, `hooks-take-setters` the only failure (`T23-23-19-764Z`, $1.09).
 
-Owed: `build-ui-new-surface` with the corrected grader. A rerun (`T23-27-00-028Z`) hit the usage limit after one graded plugin run, which scored 1.00; the other five runs were not graded and their 0 is not a score.
+A rerun of `build-ui-new-surface` (`T23-27-00-028Z`) hit the usage limit after one graded plugin run; its other five runs were not graded and their 0 is not a score.
+
+With the corrected graders:
+
+| Case | With | Without | How |
+|---|---|---|---|
+| `build-ui-new-surface` | 1.00 | 0.81 | Rerun, three per arm, $3.05, `evals/results/2026-12-10T01-21-22-211Z` |
+| `build-ui-status-notice` | 0.96 | 0.22 | Not rerun: the new `entry-only-maps` regex replayed on the six runs above passes all three plugin runs and fails all three baseline runs on `useEffect` |
+
+The baseline's `new-surface` failures are real: a `readOnly` flag on `TitleField` in two runs, and a `TitleDisplay` part that reads context to print the title in the third.
 
