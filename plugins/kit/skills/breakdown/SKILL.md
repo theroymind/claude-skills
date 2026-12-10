@@ -66,7 +66,9 @@ Each input below makes tasks under existing feature doc.
 
 - **Values.** `review` is `none` (no review), `pending` (review is due) or `done` (it passed). `deliver` moves `pending` to `done`.
 - **Design.** Task built to match design, such as canvas, mockup or board, is `pending` at any scope. Only reviewer compares result with design by eye.
-- **Split.** Split large task when it splits cleanly along Slicing.
+- **Budget.** Size each `medium` or `large` task so one implementor finishes it in about 150k–200k tokens. Reading code to orient, test output and fix loops spend most of that.
+- **Split.** When task would overrun budget, or large task splits cleanly, split it along Slicing.
+- **Join.** When two tasks read same code and touch same files, join them, unless feature ships as stack. Each implementor pays for its own reading.
 
 ## Done when
 
