@@ -12,7 +12,7 @@ One conversation that ends with user and you agreeing on what feature is and how
 
 1. **Research.** When ask is ticket URL or id from outside tracker, read that ticket first (Ticket path). Before asking anything, find what ask touches: project's intent and pillars; features, ideas and tasks in progress near it; architecture docs `CLAUDE.md` names for each module it would change; that code and its recent commits. Read notes through tracker `CLAUDE.md` names: list notes, then notes near each one close to ask. Without tracker, read files [artifacts](../../references/artifacts.md) locates. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Done when you can name every note and file feature overlaps or contradicts.
 2. **Align, when ask is fuzzy.** When ask leaves out who it's for, why it matters now, or what done looks like, and research doesn't answer, pin down intent as [intent](../../references/intent.md) says. Done when user has confirmed every line of it, Out of scope included.
-3. **Talk it through.** Ask one question at a time with `AskUserQuestion`, as choice ([asking](../../references/asking.md)), with your best guess as recommended option. Skip what intent from step 2 already settled. Cover:
+3. **Talk it through.** Ask in rounds ([asking](../../references/asking.md)), with your best guess as each recommended answer. Research between rounds. Skip what intent from step 2 already settled. Cover:
    - who it's for and what they get
    - approach
    - how it fits project's pillars, when it has them (failing pillar cuts or softens feature)

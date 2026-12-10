@@ -9,9 +9,9 @@ Pin down what user wants before how to build it: they ask for "a dashboard" when
    **Hypothesis:** You want a way to answer "how are we doing?" in standup.
    **Confidence:** ~30%, missing: who reads it, what "metrics" means, what success looks like
    ```
-2. **Ask one question at a time**, as choice ([asking](asking.md)), opened with your current confidence. Update hypothesis after each answer. Now and then lead with guess you expect to be rejected, so agreeing is never easy answer.
+2. **Ask in rounds** ([asking](asking.md)), each opened with your current confidence. Update hypothesis after each reply. Now and then recommend guess you expect to be rejected, so agreeing is never easy answer.
 3. **Probe "should want".** When answer sounds like best-practice talk ("scalable", "the standard way", "I should probably…"), ask what they'd want if they didn't have to justify it to anyone.
-4. **Notice stall.** When several answers pass without your confidence rising, say so and offer to step back.
+4. **Notice stall.** When round passes without your confidence rising, say so and offer to step back.
 5. **Restate** intent as review ([asking](asking.md)) once you can predict next three answers. Always fill Out of scope: most misalignment is silent disagreement about what isn't being built.
    ```markdown
    | | |

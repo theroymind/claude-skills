@@ -50,7 +50,7 @@ Build every skill on one skeleton:
 - **`## Steps`.** One numbered list, items `1. **Verb.** text`, no blank lines between. Put sub-cases in bullets under their step. When step detail runs past short paragraph, keep only action and name reference section holding rest.
 - **Reference sections.** `##` headings named for subject. Fill with bullets (`- **Term.** text`), table or template. Move reference that only some branches reach to separate file behind pointer.
 - **`## Done when`.** Last section, whenever skill has completion criterion.
-- **Questions.** Make every question to user _choice_ or _review_. Name which in asking step, linking [`references/asking.md`](../../references/asking.md).
+- **Questions.** Make every question to user _choice_, _review_ or _round_. Name which in asking step, linking [`references/asking.md`](../../references/asking.md).
 
 ## Invocation
 

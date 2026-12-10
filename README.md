@@ -13,7 +13,7 @@ align ─┬─ spec → breakdown → orchestrate → deliver
 
 | Skill | Use when | Produces |
 |---|---|---|
-| `align` | You want to plan or think through a feature, or hand over a ticket | Shared understanding, in the session only: research, intent, approach and architecture, one question at a time. It writes nothing and ends on a choice of `spec`, `pitch` or stop. Given an outside ticket that already has acceptance criteria, such as a Linear URL, it skips the intent questions |
+| `align` | You want to plan or think through a feature, or hand over a ticket | Shared understanding, in the session only: research, intent, approach and architecture, asked in rounds of questions. It writes nothing and ends on a choice of `spec`, `pitch` or stop. Given an outside ticket that already has acceptance criteria, such as a Linear URL, it skips the intent questions |
 | `spec` | `align` is done and you want the feature doc, or you want to log an idea | A short feature doc: Description, Design, Out of scope and Acceptance criteria. Design holds the types, modules, decisions and test seams, and names no file paths |
 | `pitch` | `align` is done and you want to share the idea with the team first | A one-page before and after architecture pitch, published as a tracker doc |
 | `breakdown` | A feature doc is approved, or a failed hand check or review comment needs a task | Tasks, each with a `scope` and a `review` flag. It reads only the feature doc, so it also runs in a fresh session. A ticket's sub-issues become one task each |
