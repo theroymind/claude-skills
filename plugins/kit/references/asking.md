@@ -36,7 +36,7 @@ Batch of open questions asked together in text, when skill asks for rounds. One 
    **Round 2** · ~60% confidence
 
    1. Who opens the dashboard first?
-      - a. **Team leads in standup (recommended)**: ask names standup.
+      - a. **Team leads in standup (recommended)**: your request mentions standup.
       - b. Engineers on call: they watch failures.
       - c. Product managers: they track experiments weekly.
    2. Refresh live or on load?
