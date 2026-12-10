@@ -19,7 +19,7 @@ align ─┬─ spec → breakdown → orchestrate → deliver
 | `breakdown` | A feature doc is approved, or a failed hand check or review comment needs a task | Tasks, each with a `scope` and a `review` flag. It reads only the feature doc, so it also runs in a fresh session. A ticket's sub-issues become one task each |
 | `implement` | You want to build one task yourself | One commit for that task, built in the session |
 | `orchestrate` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor. With a feature named it builds that feature's ready tasks; with nothing named, every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:orchestrate manual` stops for approval after each batch. It loads `deliver` for each feature with no task left |
-| `deliver` | A feature's tasks are all built, or its hand checks or request need finishing | One review of the whole feature when a task asks for it, the hand checks walked when you are there, the work pushed or its request opened, and the feature finished once delivered |
+| `deliver` | A feature's tasks are all built, or its hand checks or request need finishing | One review of the whole feature when a task asks for it, your answers to the hand checks when you are there, the work pushed or its request opened, and the feature finished once delivered |
 
 Run `align`, `spec` and `breakdown` in one session, so each builds on the same conversation. `orchestrate` starts from the tasks alone.
 
@@ -39,7 +39,6 @@ For a quick fix (a few lines, nothing to decide), go straight to `build`. To fin
 
 - `debug`, `ui`: while implementing
 - `review`: findings on a change's bugs, shape and cost, run by `deliver` once on a finished feature that has a task marked for review, or by hand on any diff or pull request. A project's review profile (`.claude/kit/review.md`, written by `/kit:setup`) adds its own rules as lenses on top of the kit's language rules for the changed files, and says where pull request context, tickets and posted comments come from
-- `handcheck`: walking the open hand checks, the criteria only you can judge: it shows the product in the state each one needs, records pass, fail or skip, logs a task for each fail and hands the features left with none to `deliver`
 - `commit`: saving work, one logical change per commit
 - `retro`: looking back on a session
 - `tracker-snapshot`: writing a read-only snapshot of a tracker project (Linear, GitHub Issues) to `.tix/tracker.json`, for the Herdr work-map panel

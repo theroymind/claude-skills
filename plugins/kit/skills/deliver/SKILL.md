@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: "Reviews a built feature, walks its hand checks, pushes or opens its request, and finishes it once delivered. Use when a feature's tasks are all built, or when its hand checks or request need finishing."
+description: "Reviews a built feature, collects answers to its hand checks, pushes or opens its request, and finishes it once delivered. Use when a feature's tasks are all built, or when its hand checks or request need finishing."
 argument-hint: [feature]
 ---
 
@@ -14,12 +14,14 @@ Takes feature whose tasks are all done through review, hand checks and delivery,
 2. **Merged.** Read state of each recorded request, as Merged in [delivery](delivery.md) says. Finish each feature whose every request is merged (Finish).
 3. **Review.** When any task of feature has `review` `pending`, review feature as [feature review](feature-review.md) says.
 4. **Tick proven criteria.** Tick each feature criterion that is not hand check from its proof: test, script or command you run. List in Report each one you cannot prove.
-5. **Hand checks.** When user is there, load `kit:handcheck` with Skill tool for feature. Unattended, skip this step: nobody is there to answer.
-   - **Failed check.** `handcheck` logs task for it. Stop for that feature: leave its request as draft, and name `/kit:orchestrate FEATURE` in Report.
+5. **Hand checks.** When user is there and feature has open hand check, list each one, numbered, with command that shows it. End turn asking in text: "Reply pass, fail with a note, or skip for each number." When user replies, record each answer, then go to step 6. Unattended, skip this step: nobody is there to answer.
+   - **Pass.** Tick check. Tick it only on user's pass.
+   - **Fail.** Log task under feature, written and sized as [breakdown](../breakdown/SKILL.md) says (Notes, Task sizing), with user's note in its description. Open it. Stop for that feature: leave its request as draft, and name `/kit:orchestrate FEATURE` in Report.
+   - **Skip.** Leave check open.
 6. **Deliver** feature as its Delivery row says. With Request or Stack, push, and open each request not open yet, as [delivery](delivery.md) says: draft while feature has open hand check, ready otherwise.
 7. **Mark ready** each draft request whose feature has no open hand check left, and set in review upstream, as [delivery](delivery.md) says.
 8. **Finish** feature when its Delivery row says it is finished. Fold anything that must outlast feature into project's architecture docs, when it has them. Delete feature's doc and its tasks. When that changes file git tracks, commit it as `Finish <feature>` with feature's `Ticket:` trailer. With Direct, push it when `CLAUDE.md` says to push.
-9. **Report** per feature: review findings and fixes, hand checks passed and failed, each request's URL and whether it is draft or ready, and whether feature is finished. List every open hand check, each with command that shows it, such as `/kit:handcheck FEATURE`. List every Refactor note from Review, numbered R1 on across features, and end as Refactor notes says.
+9. **Report** per feature: review findings and fixes, hand checks passed and failed, each request's URL and whether it is draft or ready, and whether feature is finished. List every open hand check, each with command that shows it, and name `/kit:deliver FEATURE` to answer them. List every Refactor note from Review, numbered R1 on across features, and end as Refactor notes says.
 
 ## Modes
 
@@ -45,4 +47,4 @@ Delivery says how work leaves machine, and when feature is finished. [Landing](.
 
 ## Done when
 
-Every picked feature is accounted for: review ran with fixes committed, its Refactor notes listed in Report, hand checks walked or listed in Report, feature delivered as its row says, each draft request with no open hand check marked ready, and each feature its row calls finished deleted with its tasks.
+Every picked feature is accounted for: review ran with fixes committed, its Refactor notes listed in Report, hand checks answered or listed in Report, feature delivered as its row says, each draft request with no open hand check marked ready, and each feature its row calls finished deleted with its tasks.
