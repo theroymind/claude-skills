@@ -357,3 +357,14 @@ With the corrected graders:
 
 The baseline's `new-surface` failures are real: a `readOnly` flag on `TitleField` in two runs, and a `TitleDisplay` part that reads context to print the title in the third.
 
+## Open tasks, 2026-12-09
+
+1. **Review regression run.** `rules/tsx.md`, `references/composed.md` and the scan's path changed after the sixth run. Rerun with the plugin, three runs each: `review-ui-banner`, `review-ui-card-context`, `review-ui-drilling`, `review-ui-clean-composer`, `review-ui-forward-handle` and the three transfer cases. Only `composer-modes` has run since (once, 0.95).
+2. **Scan gate in build.** Two of the first six plugin build runs visibly ran `scripts/scan.sh` on their own files. Read the other four and the three in `evals/results/2026-12-10T01-21-22-211Z` for how they met `ui`'s Done when; add a grader for it if the gate is skipped.
+3. **Graders for the planted bugs.** B2 to B8 and B16 have none. B3, B5, B6 and B7 were reported unprompted in the seventh run, so start there.
+4. **Adopt the oxlint template in one project.** `templates/oxlint` has run only against `before` and `after`. Once a project uses it, drop the ten checks it covers from `scripts/scan.sh` and the review graders that depend on them. Its default `ui.forbiddenImports` is a guess that neither tree exercises, and oxlint's JS plugins are alpha.
+5. **`build-ui-status-notice` on the fixed grader.** Its 0.96 comes from replaying the `entry-only-maps` regex on earlier runs. Run it three times per arm, and replace `display-only-notices`, which judges the agent's summary, with a grader on the notice files.
+6. **`surface-wiring` prompt.** Its one failure put the real fix in a refactor note because the composer is outside the three folders reviewed. Decide whether the prompt should include `src/composer`.
+7. **Leftover wording.** "kind" remains in `skills/refactor/SKILL.md` ("each kind of change") and in a code example in `skills/review/SKILL.md` (`next_open(kind)`).
+8. **More build cases.** Both are React. Nothing yet tests `ui` building in another framework, or a provider-per-surface build from a flawed starting point.
+
