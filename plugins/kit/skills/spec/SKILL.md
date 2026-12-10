@@ -13,9 +13,9 @@ Writes feature doc anyone reads in one minute, from what session already settled
 1. **Load align, when needed.** When session holds no aligned understanding of feature, load `kit:align` first. When user chose pitch or stop there, stop. Done when `align` returned here with user choosing spec.
 2. **Choose test seams.** Name seams feature is tested at: existing seams first, highest seam possible. Ask one choice ([asking](../../references/asking.md)), with your best guess as recommended option. Done when user picked seams.
 3. **Write feature doc.** Use plain, casual words, in sections Feature doc names. Start from project's feature template when it has one.
-4. **Save as draft.** Write doc once, straight to tracker, as draft, with its external ref when ask has one. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Done when tracker's lint passes on draft. Without tracker, go to step 5 and write file at step 6.
-5. **Review.** Show feature doc in full. End turn asking for approval as review ([asking](../../references/asking.md)). Apply changes to draft in place, lint, and show doc again, until user approves.
-6. **Approve.** Open draft. Without tracker, write file where [artifacts](../../references/artifacts.md) says. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). End with line that breaks it into tasks, ready to paste: `/kit:breakdown` followed by feature's id.
+4. **Save as draft.** Write doc once, straight to tracker, as draft, with its external ref when ask has one. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Done when tracker's lint passes on draft. Without tracker, write file where [artifacts](../../references/artifacts.md) says.
+5. **Review.** Show doc's title, its ref or path, and one-sentence summary. Print no doc in full. End turn asking for approval as review ([asking](../../references/asking.md)). Apply changes to written doc in place, lint with tracker, and show lines again, until user approves.
+6. **Approve.** Open draft. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). End with line that breaks it into tasks, ready to paste: `/kit:breakdown` followed by feature's id.
 
 ## Feature doc
 
