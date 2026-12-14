@@ -65,3 +65,16 @@ Run `/kit:setup` in the project. Beyond language rules, it asks two questions:
 ## Language rules
 
 `plugins/kit/rules/<extension>.md` holds the rules for one language, scoped with `paths` frontmatter. Run `/kit:setup` in a project to pick languages and copy their rules into `.claude/rules/kit/`, where Claude Code loads each one whenever a matching file is read or edited. Project-specific exceptions go in the project's `CLAUDE.md`.
+
+## Install Kit in Codex
+
+For a local checkout, run:
+
+```sh
+codex plugin marketplace add ~/Development/claude-skills
+codex plugin add kit@theroymind
+```
+
+To track the published repository instead, use `theroymind/claude-skills` as the marketplace source and run `codex plugin marketplace upgrade theroymind` after publishing changes. For a local install, rerun the plugin add command after edits and start a fresh Codex session. If switching sources, remove the existing `theroymind` marketplace registration first.
+
+Both harnesses share the Kit skill files. Session instructions supply any harness-specific worker launch commands.
