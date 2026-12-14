@@ -18,7 +18,7 @@ Builds one task `breakdown` wrote, in this session, with one commit. Send batch 
 6. **Verify.** Run task's gates (Gates in landing). Done when every ticked criterion is met and gates pass.
 7. **Commit** task as Commit in landing says.
 8. **Land** worktree when its Delivery row lands it (Worktrees in landing). Then run slow checks once (Gates in landing).
-9. **Report** in chat: what changed, decisions made, anything flagged, path of each screenshot, and open hand checks, each with command that shows it. Name commit as `git show HASH`. When feature has no task left, name `/kit:deliver FEATURE`, which runs its review and delivery.
+9. **Report** in chat: what changed, decisions made, anything flagged, path of each screenshot, and open hand checks, each with command that shows it. Name commit as `git show HASH`. When feature has no task left, name `/kit:orchestrate FEATURE`, which runs its review and delivery.
 
 ## Done when
 

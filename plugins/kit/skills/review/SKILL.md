@@ -46,13 +46,13 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
    7. Local shape.
 
    Open Issue of first three with their label. Keep findings worth acting on. Keep at most three Refactor notes, ranked by branches, duplicate paths and pass-through layers their move removes. Cut nit that changes nothing for next reader. Then read list once for two findings that contradict, and settle them. Done when list is in this order, with no contradictions.
-7. **Report** in Findings format, and end turn without editing. Under `deliver`, send back report and nothing else. For pull request, end as [pull requests](references/pull-request.md) says. Otherwise end turn asking which findings to apply, as review ([asking](../../references/asking.md)): "Reply with the numbers to apply." When report holds Refactor notes, add: "and the R numbers to log as ideas."
+7. **Report** in Findings format, and end turn without editing. Under `orchestrate`, send back report and nothing else. For pull request, end as [pull requests](references/pull-request.md) says. Otherwise end turn asking which findings to apply, as review ([asking](../../references/asking.md)): "Reply with the numbers to apply." When report holds Refactor notes, add: "and the R numbers to log as ideas."
 8. **Log** each Refactor note user picks as idea (Refactor notes). Done when every picked note is logged, or user picked none.
 
 ## Dispatch
 
 - **Inline.** Review inline by default.
-- **Agent.** Dispatch `kit:reviewer` with target only when context already holds other work that reading would crowd. `deliver` always dispatches.
+- **Agent.** Dispatch `kit:reviewer` with target only when context already holds other work that reading would crowd. `orchestrate` always dispatches.
 - **Agent's findings.** Finding or Refactor note from agent you dispatched by hand enters your report once it passes step 4 in your own reading.
 
 ## Target

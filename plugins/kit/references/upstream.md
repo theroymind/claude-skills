@@ -14,4 +14,4 @@ Commands behind upstream verbs kit's skills name, for note whose ticket lives in
 ## Config
 
 - **Fields.** `provider` and `states` in `.tix/tracker-config.json`, as [tracker-snapshot](../skills/tracker-snapshot/SKILL.md) defines them. Only `linear` has commands here.
-- **Direct.** Link request runs when request opens, draft or ready. Set in review runs when request is ready ([delivery](../skills/deliver/delivery.md)). Project that delivers Direct opens none, so its issues stay started.
+- **Direct.** Link request runs when request opens. Set in review runs when feature's last request is open ([delivery](../skills/orchestrate/delivery.md)). Project that delivers Direct opens none, so its issues stay started.

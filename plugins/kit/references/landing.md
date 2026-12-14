@@ -1,6 +1,6 @@
 # Landing
 
-Rules for building task in its worktree and landing it, for [implement](../skills/implement/SKILL.md) and [orchestrate](../skills/orchestrate/SKILL.md). [Deliver](../skills/deliver/SKILL.md) holds push, request and finish.
+Rules for building task in its worktree and landing it, for [implement](../skills/implement/SKILL.md) and [orchestrate](../skills/orchestrate/SKILL.md). [Delivery](../skills/orchestrate/delivery.md) holds push, request and finish.
 
 ## Delivery
 

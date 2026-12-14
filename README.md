@@ -4,10 +4,10 @@ Personal Claude Code plugins. The `kit` plugin holds the engineering workflow sk
 
 ## Building a feature
 
-Three stages you drive, then two that run on their own:
+Three stages you drive, then one that runs on its own:
 
 ```
-align ─┬─ spec → breakdown → orchestrate → deliver
+align ─┬─ spec → breakdown → orchestrate
        └─ pitch
 ```
 
@@ -18,8 +18,7 @@ align ─┬─ spec → breakdown → orchestrate → deliver
 | `pitch` | `align` is done and you want to share the idea with the team first | A one-page before and after architecture pitch, published as a tracker doc |
 | `breakdown` | A feature doc is written, or a failed hand check or review comment needs a task | Tasks, each with a `scope` and a `review` flag. It reads only the feature doc, so it also runs in a fresh session. A ticket's sub-issues become one task each |
 | `implement` | You want to build one task yourself | One commit for that task, built in the session |
-| `orchestrate` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor. With a feature named it builds that feature's ready tasks; with nothing named, every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:orchestrate manual` stops for approval after each batch. It loads `deliver` for each feature with no task left |
-| `deliver` | A feature's tasks are all built, or its hand checks or request need finishing | One review of the whole feature when a task asks for it, your answers to the hand checks when you are there, the work pushed or its request opened, and the feature finished once delivered |
+| `orchestrate` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor. With a feature named it builds that feature's ready tasks; with nothing named, every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:orchestrate manual` stops for approval after each batch. Once a feature has no task left, it reviews it when a task asks for review, opens its request, and finishes it once delivered. It never stops to ask: the final report lists open hand checks to answer pass or fail, and Refactor notes to log |
 
 Run `align`, `spec` and `breakdown` in one session, so each builds on the same conversation. `orchestrate` starts from the tasks alone.
 
@@ -28,17 +27,17 @@ A feature is delivered in one of three ways, chosen by a `Delivery:` line in the
 | Delivery | Tasks land on | Leaves the machine as | Finished when |
 |---|---|---|---|
 | Direct (default) | the session's branch | a push after each landing, when `CLAUDE.md` says to push | every criterion is ticked, hand checks included |
-| Request | the session's branch | one merge request for the feature, never merged by `deliver` | the request is merged |
+| Request | the session's branch | one merge request for the feature, never merged by `orchestrate` | the request is merged |
 | Stack | a branch per task, forked from the task it depends on | one request per task, each targeting the one below | every request is merged |
 
-Request and Stack trail each commit with the ticket's id. A request opens as a draft while the feature has an open hand check, and `deliver` marks it ready once none is left. The next `deliver` run reads each request's state from the forge and finishes the features that merged.
+Request and Stack trail each commit with the ticket's id. Each request opens ready. The next `orchestrate` run reads each request's state from the forge and finishes the features that merged.
 
 For a quick fix (a few lines, nothing to decide), go straight to `build`. To find a structural problem worth fixing first, start with `refactor`: give it a named problem, a component tree, a module, or "find a system to improve", and it picks one problem, weighs shapes for it and hands the chosen one to `align`.
 
 ## Along the way
 
 - `debug`, `ui`: while implementing
-- `review`: findings on a change's bugs, shape and cost, run by `deliver` once on a finished feature that has a task marked for review, or by hand on any diff or pull request. A project's review profile (`.claude/kit/review.md`, written by `/kit:setup`) adds its own rules as lenses on top of the kit's language rules for the changed files, and says where pull request context, tickets and posted comments come from
+- `review`: findings on a change's bugs, shape and cost, run by `orchestrate` once on a finished feature that has a task marked for review, or by hand on any diff or pull request. A project's review profile (`.claude/kit/review.md`, written by `/kit:setup`) adds its own rules as lenses on top of the kit's language rules for the changed files, and says where pull request context, tickets and posted comments come from
 - `commit`: saving work, one logical change per commit
 - `retro`: looking back on a session
 - `tracker-snapshot`: writing a read-only snapshot of a tracker project (Linear, GitHub Issues) to `.tix/tracker.json`, for the Herdr work-map panel
@@ -60,7 +59,7 @@ Run `plugins/kit/evals/run.sh` with any `claude plugin eval` options, such as `-
 Run `/kit:setup` in the project. Beyond language rules, it asks two questions:
 
 - **Hobby repo.** Notes committed, upstream none. Feature docs and tasks live in the repo, and kit runs no `linear` command.
-- **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `orchestrate` and `deliver` then move each Linear issue through those states and link its merge request. The link comes when a request opens and In Review when it is ready, so the repo's `CLAUDE.md` needs `Delivery: merge request`.
+- **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `orchestrate` then moves each Linear issue through those states and link its merge request. The link and In Review both come when a request opens, so the repo's `CLAUDE.md` needs `Delivery: merge request`.
 
 ## Language rules
 
