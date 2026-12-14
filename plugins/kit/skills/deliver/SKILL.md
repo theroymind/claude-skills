@@ -10,7 +10,7 @@ Takes feature whose tasks are all done through review, hand checks and delivery,
 
 ## Steps
 
-1. **Pick features.** With feature in `$ARGUMENTS`, take that feature. Otherwise take every feature with no task left, and every feature with recorded request. Send feature with task still to build to `orchestrate`, and drop it from this run. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them, and [upstream](../../references/upstream.md) maps upstream verbs.
+1. **Pick features.** With feature in the request, take that feature. Otherwise take every feature with no task left, and every feature with recorded request. Send feature with task still to build to `orchestrate`, and drop it from this run. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them, and [upstream](../../references/upstream.md) maps upstream verbs.
 2. **Merged.** Read state of each recorded request, as Merged in [delivery](delivery.md) says. Finish each feature whose every request is merged (Finish).
 3. **Review.** When any task of feature has `review` `pending`, review feature as [feature review](feature-review.md) says.
 4. **Tick proven criteria.** Tick each feature criterion that is not hand check from its proof: test, script or command you run. List in Report each one you cannot prove.

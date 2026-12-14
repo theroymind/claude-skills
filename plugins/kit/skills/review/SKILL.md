@@ -19,7 +19,7 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
 
 ## Steps
 
-1. **Scope.** Take target from `$ARGUMENTS`: diff, PR number, branch or path (Target). Read `git diff --stat`, then every hunk. Then read past diff: callers and callees of each changed public surface, far enough to see every boundary change crosses. When change belongs to feature or ticket, read it: its acceptance criteria, types and boundaries are contract change is held to. Done when every changed file and every boundary it crosses has been read.
+1. **Scope.** Take target from the request: diff, PR number, branch or path (Target). Read `git diff --stat`, then every hunk. Then read past diff: callers and callees of each changed public surface, far enough to see every boundary change crosses. When change belongs to feature or ticket, read it: its acceptance criteria, types and boundaries are contract change is held to. Done when every changed file and every boundary it crosses has been read.
 2. **Load extra lenses** (Extra lenses). Done when you have read every file profile names for changed paths, every matching language rule, and web frontend reference when it applies, and scan has run on changed files.
 3. **Look through each lens.** Walk change once per lens: Correct, Modular, Composed, Performance, each with its web frontend items when they apply, then each language rule and each lens profile adds. Write down every candidate, with line that triggered it.
    - **Correct pass.** Hunt, don't glance. For each function, pick inputs its callers can send, and inputs today's data never sends. Follow them through.

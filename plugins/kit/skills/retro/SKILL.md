@@ -10,7 +10,7 @@ Suggests improvements to coding agent's **environment** that would make future r
 
 ## Steps
 
-1. **Load style guide** by calling Skill tool with `agent-docs`.
+1. **Load style guide** from [agent-docs](../agent-docs/SKILL.md).
 2. **Read** primary sources for session user names. With none named, use current session. For past sessions, start with `sh <skill folder>/sessions.sh [count] [project directory]`. `<skill folder>` is `${CLAUDE_SKILL_DIR}`, or folder that holds this file when that shows unexpanded. Script prints each recent session's user messages, agent dispatches and tool-call counts, then newest sessions of helper agents that ran in project's worktrees. Open full `.jsonl` log only for parts summary leaves unclear.
 3. **Find candidates** in each of Categories. Done when every category has its candidates, or none.
 4. **Present** candidates numbered in chat, in order of severity. End turn asking which numbers to apply, as review ([asking](../../references/asking.md)).
