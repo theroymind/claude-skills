@@ -22,7 +22,6 @@ Commits current changes, one commit per logical change, then rebases onto latest
 
 ## Rules
 
-- **No signature.** Add no `Co-Authored-By` or other signature to commit messages. `Ticket` trailer is reference, not signature.
 - **New commits only.** Create new commit each time. Never amend existing one.
 
 ## Done when
