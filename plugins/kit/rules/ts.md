@@ -24,6 +24,10 @@ How to write TypeScript compiler can still check. Project's `CLAUDE.md` wins whe
 - **Await, return or catch every promise.** `.then()` with no `.catch()` fails as empty `catch` does: nothing happens and nobody is told.
 - **Clear in-flight flag in `finally`.** Flag cleared after `try/catch` works only while `catch` swallows. First rethrow or early return leaves it set forever.
 
+## Files
+
+- **One concept per file.** When file declares values, types and functions for several concepts, split it by concept caller imports. Keep declarations together only when they are few, small and built from each other.
+
 ## Names
 
 - **Spell names out.** Not `cfg`, `res`, `req`, `btn`, `idx`, `val`, `arr`, `obj`, `msg`, `tmp`. Single letter is fine in one-line callback, and `e` in `catch`. Abbreviations team says out loud (`id`, `url`, `api`) are words.

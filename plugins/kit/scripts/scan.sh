@@ -90,6 +90,9 @@ printf '%s\n' "$files" | while IFS= read -r file; do
 			'(^|[^A-Za-z0-9_])set[A-Z][A-Za-z0-9]*\??: |Dispatch<SetStateAction' "$file"
 	fi
 
+	grep -nE '^(export )?(default )?(declare )?(async )?(const|let|var|function|class|interface|type|enum) [A-Za-z_$]' "$file" 2>/dev/null |
+		awk -F: -v file="$file" 'NR == 1 { first = $1 } END { if (NR > 0) printf "%s:%s: declarations: file has %s top-level declarations; name the concepts they serve, one concept per file\n", file, first, NR }' || true
+
 	hit enum "enum declaration" '^[[:space:]]*(export )?(declare )?(const )?enum [A-Za-z]' "$file"
 	hit non-null "non-null assertion" '[])A-Za-z0-9_]!([].,;)[]|$)' "$file"
 	hit any "any, or a cast through unknown" '(: any([^A-Za-z0-9_]|$)|as any([^A-Za-z0-9_]|$)|<any>|as unknown as )' "$file"

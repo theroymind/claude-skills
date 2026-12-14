@@ -2,7 +2,7 @@
 
 One owner per concept, dependencies one way, contracts at boundaries.
 
-- **Several owners in one file.** Module whose functions fall into distinct groups (validate, charge, compute, orchestrate), each with its own helpers and state, is several modules in one file. Every change to one group changes file that every group's caller depends on. Name groups and propose split, keeping public names through facade.
+- **Several owners in one file.** Module whose declarations (functions, values, types) fall into distinct groups (validate, charge, compute, orchestrate), each with its own helpers and state, is several modules in one file. Every change to one group changes file that every group's caller depends on. Name groups and propose split, keeping public names through facade. Rank it as coupling that will spread, not local shape: each new member lands in same file. When sibling implementation (other language, other service) already splits same concepts, propose its split.
 - **Reaching in.** Change that reads another module's private state, file layout, ordering or error text couples to something owner may change. Propose asking owner for operation that gives needed fact.
 - **New arrow.** Every new import or call across modules is dependency arrow. Arrow that points against existing direction, or closes cycle, is finding whatever the convenience.
 - **Unchecked shape.** Data from outside process (network response, payload, parsed file) cast to type wider than what was asked for, so compiler trusts fields that were never fetched. Propose type generated for that exact request, or narrowing with guard or schema parser at boundary.
