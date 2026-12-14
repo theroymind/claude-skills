@@ -31,20 +31,20 @@ Batch of open questions asked together in text, when skill asks for rounds. One 
 
 1. **Build.** Put in round every open question that research can't answer and that no other open question decides. Hold dependent questions for next round.
 2. **Look up facts.** Ask user for decisions only. When question needs fact from code, notes or docs, dispatch one `Explore` agent per fact and use its answer.
-3. **Write** each question as numbered line, with lettered options below it. When user needs context to decide, add short paragraph under question, before options. Put recommended option first as `a`, marked **(recommended)**, with one-line reason. Give every option one-line description.
+3. **Write** each question as numbered line, with lettered options below it, one per line, with no dash or bullet. When user needs context to decide, add short paragraph under question, before options. Put recommended option first as `a`, marked **(recommended)**, with one-line reason. Give every option one-line description.
    ```markdown
    **Round 2** · ~60% confidence
 
    1. Who opens the dashboard first?
-      - a. **Team leads in standup (recommended)**: your request mentions standup.
-      - b. Engineers on call: they watch failures.
-      - c. Product managers: they track experiments weekly.
+      a. **Team leads in standup (recommended)**: your request mentions standup.
+      b. Engineers on call: they watch failures.
+      c. Product managers: they track experiments weekly.
    2. Refresh live or on load?
 
       Experiment results land once a day from nightly job. Live refresh needs websocket server, which project doesn't have.
 
-      - a. **On load (recommended)**: data changes daily.
-      - b. Live: needed only when data changes within a session.
+      a. **On load (recommended)**: data changes daily.
+      b. Live: needed only when data changes within a session.
    ```
 4. **End your turn** with: "Reply with number and letter to change, e.g. `2b`, or write your own answer. Unlisted numbers take `a`."
 5. **Research** what answers opened before next round: dispatch `Explore` agents for code, notes and docs each answer points at. Drop questions research now answers. State in next round what research changed.
