@@ -14,7 +14,7 @@ Builds one task `breakdown` wrote, in this session, with one commit. Send batch 
 2. **Show** task with its feature.
 3. **Start** task, and its feature when still to do. Set started for each one you start.
 4. **Make worktree** for task, forked from branch its Delivery row names (Worktrees in [landing](../../references/landing.md)).
-5. **Build.** Load `kit:build` with Skill tool, and build task in its worktree. Tick each criterion as soon as its code and tests pass.
+5. **Build.** Load `kit:build` with Skill tool, and build task in its worktree. Tick each automated criterion as soon as its code and tests pass. Follow [Human prerequisites](../orchestrate/SKILL.md#human-prerequisites) for required user decisions.
 6. **Verify.** Run task's gates (Gates in landing). Done when every ticked criterion is met and gates pass.
 7. **Commit** task as Commit in landing says.
 8. **Land** worktree when its Delivery row lands it (Worktrees in landing). Then run slow checks once (Gates in landing).
@@ -22,4 +22,4 @@ Builds one task `breakdown` wrote, in this session, with one commit. Send batch 
 
 ## Done when
 
-Task is committed, ticked, done and landed as its Delivery row says.
+Work is committed and landed as its Delivery row says. Mark the task done only after all required human checks pass.

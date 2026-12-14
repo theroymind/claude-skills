@@ -1,21 +1,21 @@
 ---
 name: breakdown
-description: Breaks a feature doc into tasks that build it. Use when a feature doc is approved and needs tasks, or when a failed hand check or a review comment needs a task.
-argument-hint: [feature id]
+description: Breaks one or more feature docs into tasks and links dependencies across features. Use when a feature doc is approved and needs tasks, or when a failed hand check or a review comment needs a task.
+argument-hint: "[epic or feature ids]"
 ---
 
 # Breakdown
 
-Turns feature doc into tasks that build it. Feature doc is only contract, so it runs in fresh session too. Send task that already exists to `implement`.
+Turns feature doc into tasks that build it. Each feature doc is its own contract, so it runs in fresh session too. Send task that already exists to `implement`.
 
 ## Steps
 
-1. **Read.** Show feature doc named by id. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Without tracker, read file [artifacts](../../references/artifacts.md) locates. Read code its Design names. When doc lacks decision you need to slice, ask it as choice ([asking](../../references/asking.md)), and write answer into doc's Design. For other inputs, see Inputs. Done when every decision slicing needs is in doc.
-2. **Choose delivery.** When project's `CLAUDE.md` says it delivers by merge request, ask one choice ([asking](../../references/asking.md)): one request, or stack with one request per task (Slicing). Skip it for failed hand check and review comment.
+1. **Read.** Read each named feature and its existing tasks. For an epic, resolve requested child features using the project's mappings ([tix](../../references/tix.md)). Reuse matching work. Show the docs unless the user waived planning review. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Without tracker, read file [artifacts](../../references/artifacts.md) locates. Read code its Design names. When doc lacks decision you need to slice, ask it as choice ([asking](../../references/asking.md)), and write answer into doc's Design. For other inputs, see Inputs. Done when every decision slicing needs is in doc.
+2. **Choose delivery.** Reuse agreed delivery choices. When project's `CLAUDE.md` says it delivers by merge request and delivery is undecided, ask one choice ([asking](../../references/asking.md)): one request, or stack with one request per task (Slicing). Skip it for failed hand check and review comment.
 3. **Break it into tasks.** Make each task one slice (Slicing). Start from project's task template when it has one. Write its description, files and criteria as Notes says. Set its dependencies, `scope` and `review` (Task sizing).
-4. **Save as drafts.** Write each task once, straight to tracker, as draft: draft stays out of ready tasks until approved. Set feature's `delivery` property to `stack` when it ships as stack. Draft each task with its description, criteria, files, `scope`, `review`, summary, and external ref when it has one. Then set dependencies. Done when tracker's lint passes on every draft. Without tracker, write each task file where [artifacts](../../references/artifacts.md) says.
-5. **Review.** Show one line per task: title, `scope` and summary. Print no task in full. End turn asking for approval as review ([asking](../../references/asking.md)). Apply changes to written tasks in place (set property, set criterion, depend, undepend), lint with tracker, and show lines again, until user approves.
-6. **Approve.** Open every draft. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). End with line that builds them, ready to paste: `/kit:orchestrate` followed by feature's id.
+4. **Save as drafts.** Write each task once, straight to tracker, as draft: draft stays out of ready tasks until approved. Set feature's `delivery` property to `stack` when it ships as stack. Draft each task with its description, criteria, files, `scope`, `review`, summary, and external ref when it has one. After every task has an id, link each consumer to the task that supplies its input, even across features. Check for missing references, cycles and unexpected ready tasks. Preserve independent work. Flag conflicts with stack ordering before opening affected tasks. Done when tracker's lint passes on every draft. Without tracker, write each task file where [artifacts](../../references/artifacts.md) says.
+5. **Review.** If the user explicitly waived task review for this scope, proceed to step 6 after validation. Otherwise group the requested tasks by feature for one review. Show one line per task: title, `scope` and summary. Print no task in full. End turn asking for approval as review ([asking](../../references/asking.md)). Apply changes to written tasks in place (set property, set criterion, depend, undepend), lint with tracker, and show lines again, until user approves.
+6. **Approve.** Open approved tasks and those covered by the waiver. Verify lint and the ready set again. Planning permission alone does not authorize implementation. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). Give a `/kit:orchestrate` command per feature in dependency order.
 
 ## Inputs
 
@@ -41,6 +41,7 @@ Each input below makes tasks under existing feature doc.
   - Tracker's wording rules win when it has them. Its lint checks them.
 - **Design values.** When task is built to match design, name design's file in its description. Put values measured from design in its criteria: sizes, spacing, type sizes, colours. "As on the canvas" can't be ticked.
 - **Criteria, not subtasks.** Ticked criteria are progress tracker's views show. Make subtask only for piece that needs its own dependency or its own review, or could be built in parallel.
+- **Human prerequisites.** When the user requires sign-off before later work, give the decision its own task after the evidence is available. Start its criterion with `Hand check: `, name what the user inspects and link dependent tasks to that decision. Keep ordinary end-of-feature hand checks on the feature.
 
 ## Slicing
 
@@ -66,10 +67,10 @@ Each input below makes tasks under existing feature doc.
 
 - **Values.** `review` is `none` (no review), `pending` (review is due) or `done` (it passed). `deliver` moves `pending` to `done`.
 - **Design.** Task built to match design, such as canvas, mockup or board, is `pending` at any scope. Only reviewer compares result with design by eye.
-- **Budget.** Size each `medium` or `large` task so one implementor finishes it in about 150k–200k tokens. Reading code to orient, test output and fix loops spend most of that.
-- **Split.** When task would overrun budget, or large task splits cleanly, split it along Slicing.
-- **Join.** When two tasks read same code and touch same files, join them, unless feature ships as stack. Each implementor pays for its own reading.
+- **Budget.** Prefer small, independently testable changes. Treat 150k–200k context tokens as a rough upper planning range for one implementor, including orientation, edits, test output, fixes and verification. Smaller tasks are welcome.
+- **Split.** Split at a working, testable boundary when a task looks too large or separates cleanly.
+- **Join.** Join overlapping tasks only when they deliver one outcome, fit the budget and need no separate review or dependency. Keep stack tasks separate. Each implementor pays for its own reading.
 
 ## Done when
 
-User approved tasks, no draft of them is left, lint passes, notes git tracks are committed, and reply ends with `/kit:orchestrate` line.
+Requested tasks are approved or covered by an explicit waiver, open and linted. Dependencies and readiness are verified. Tracked notes are committed.

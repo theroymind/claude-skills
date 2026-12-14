@@ -1,7 +1,7 @@
 ---
 name: orchestrate
 description: "Builds a feature's planned tasks in batches, small ones in session and larger ones in implementor agents, then runs one review. Use when picking up the next tasks to build unattended."
-argument-hint: [feature or tasks] [manual]
+argument-hint: "[epic, feature or tasks] [manual]"
 ---
 
 # Orchestrate
@@ -10,14 +10,14 @@ Builds tasks `breakdown` wrote, in parallel batches of ready tasks, with one com
 
 ## Steps
 
-1. **Pick batch.** With Request or Stack delivery, read Request and Stack in [landing](../../references/landing.md) first. With feature in `$ARGUMENTS`, batch is that feature's ready tasks. With tasks in `$ARGUMENTS`, batch is those tasks. Otherwise batch is every ready task of every feature. Show each task with its feature. Start each task, and each feature still to do. Set started for each task and feature you start. Tell user which tasks you picked, in one line. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them, and [upstream](../../references/upstream.md) maps upstream verbs.
+1. **Pick batch.** With Request or Stack delivery, read Request and Stack in [landing](../../references/landing.md) first. For an epic, list its child features and select only ready tasks under those features. With feature in `$ARGUMENTS`, batch is that feature's ready tasks. With tasks in `$ARGUMENTS`, batch is the ready subset of those tasks. Report unmet dependencies. Without arguments pick all ready tasks. Filter by task type to avoid dispatching parent tickets. Show each task with its feature. Start each task, and each feature still to do. Set started for each task and feature you start. Tell user which tasks you picked, in one line. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them, and [upstream](../../references/upstream.md) maps upstream verbs.
 2. **Build batch** at once, each task by its `scope`, each in its own worktree ([landing](../../references/landing.md)):
    - `medium` or `large`: dispatch one `kit:implementor` per task, as [dispatch](dispatch.md) says. Dispatch all before building anything yourself.
-   - `small`: load `kit:build` with Skill tool. Build task yourself while implementors run. Tick each criterion as soon as its code and tests pass.
+   - `small`: load `kit:build` with Skill tool. Build task yourself while implementors run. Tick each automated criterion as soon as its code and tests pass.
 3. **Verify** each task as soon as its report arrives, without waiting for rest of batch (Verifying). Done when every ticked criterion is met and task's gates pass.
 4. **Commit** each task in its own commit, as Commit in [landing](../../references/landing.md) says. Land each worktree its Delivery row lands, one at a time (Worktrees in landing). When whole batch has landed, run slow checks (Gates in landing).
 5. **Report** batch in chat. Per task: what changed, decisions made, anything flagged, path of each screenshot, and open hand checks, each with command that shows it. Name each commit as `git show HASH` and each task by its show command. Then go on as mode says (Modes).
-6. **Approve.** In manual mode, wait for reply. Unattended, approve at once. For changes to task: start it again, brief fresh implementor that starts from `git show HASH` (or fix small task yourself), repeat from step 3, and commit fix with same trailer. On approval, go to step 1 for next batch. When every task of feature is done, load `kit:deliver` with Skill tool for it, and say whether mode is unattended.
+6. **Approve.** In manual mode, wait for reply. Unattended, approve verified implementation work only. Apply Human prerequisites in both modes. For changes to task: start it again, brief fresh implementor that starts from `git show HASH` (or fix small task yourself), repeat from step 3, and commit fix with same trailer. On approval, go to step 1 for next batch. When every task of feature is done, load `kit:deliver` with Skill tool for it, and say whether mode is unattended.
 
 ## Modes
 
@@ -26,6 +26,12 @@ Mode is unattended unless `$ARGUMENTS` holds word `manual`. User changes mode at
 - **Unattended.** Go from each Report straight to next step, without ending turn. End run with one report: every commit, every decision made in user's place, every open hand check with command that shows it, and every Refactor note from every review, numbered R1 on, with its feature. With Refactor notes, end asking which to log, as Refactor notes in [deliver](../deliver/SKILL.md) says for Attended.
 - **Manual.** End turn after each Report, asking for approval as review ([asking](../../references/asking.md)).
 - **Both.** When criterion can't be met as written, or task contradicts code, ask choice at once. Keep building tasks that question doesn't touch.
+
+## Human prerequisites
+
+Before dispatch, check for tasks that require a user's decision. For a decision-only task, show the evidence and ask for the named check once. Leave it open until the user explicitly passes it for that revision. Record the answer against the evidence. A failure needs correction and another check. A skip leaves the dependency open.
+
+For mixed tasks, land verified code but keep the task open while its required check is pending. Skip blocked dependents and continue independent work. When only blocked work remains, report what is waiting and stop. Resume from recorded decisions without rebuilding completed work. Ordinary feature hand checks stay with `deliver`.
 
 ## Verifying
 
@@ -39,4 +45,4 @@ Mode is unattended unless `$ARGUMENTS` holds word `manual`. User changes mode at
 
 ## Done when
 
-Every picked task is committed, ticked, done, approved and landed. `deliver` ran for each feature with no task left.
+Verified work is committed and landed. Only tasks meeting all required checks are done. Report outstanding human prerequisites and their blocked tasks. `deliver` ran for each feature with no task left.

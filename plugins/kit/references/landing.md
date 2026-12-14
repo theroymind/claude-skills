@@ -42,7 +42,7 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 - **Branch.** Name stacked task's branch `<session's branch>-<task>`, unless `CLAUDE.md` names pattern. Use `-`, not `/`: git can't hold branch `x/y` beside branch `x`.
 - **Worktree.** Make it with `git worktree add -b <branch> <first worktree>/.claude/worktrees/<task> <base branch>`. Keep it until task's request is open, then remove it and keep branch. For later commit on that branch, add worktree back with same command without `-b` and base branch.
 - **Commit** task's code on its own branch, in its worktree. Never land it with `land.sh`.
-- **Notes.** Tick task's criteria and mark it done in session's tree, where tracker reads them, so its request holds only code. Give its implementor tick command run from session's tree. When git tracks notes, commit them on session's branch with `Ticket:` trailer.
+- **Notes.** Tick verified criteria. Leave required human checks unticked until the user confirms them. Keep the task open while any such check is pending, even when the tracker allows completion. Otherwise mark it done in session's tree, where tracker reads them, so its request holds only code. Give its implementor tick command run from session's tree. When git tracks notes, commit them on session's branch with `Ticket:` trailer.
 - **Fixes.** Commit each fix on branch of task whose code it changes. After any commit on stacked task's branch, rebase each branch above it, bottom first, with `git rebase <dependency's branch>` in its worktree. Run gates on each rebased branch before pushing.
 
 ## Gates
