@@ -1,14 +1,14 @@
 ---
 name: spec
 description: Writes one short doc per requested feature from what the session already settled, or logs an idea. Use after `align`, when the user wants the feature doc written, or wants to log an idea.
-argument-hint: "[feature, epic or idea]"
+argument-hint: "[feature, epic or idea] [draft]"
 ---
 
 # Spec
 
 Writes feature doc anyone reads in one minute, from what session already settled, without interview. For idea (one-off thought user isn't ready to work out), log it as idea (Notes) and stop.
 
-For an epic, capture the shared outcome and acceptance criteria once. Reuse or draft the epic first, then apply these steps to each requested child feature. Include the epic in validation and review. Reuse settled scope, constraints and test choices. Record each feature's inputs and outputs in its Design so another session can plan it independently. Follow the project's tracker hierarchy ([tix](../../references/tix.md)). Reuse existing parents and update matching drafts in place. Leave later ideas as outlines unless requested.
+For an epic, capture the shared outcome and acceptance criteria once. Reuse or draft the epic first, then apply these steps to each requested child feature. Include the epic in validation and report. Reuse settled scope, constraints and test choices. Record each feature's inputs and outputs in its Design so another session can plan it independently. Follow the project's tracker hierarchy ([tix](../../references/tix.md)). Reuse existing parents and update matching drafts in place. Leave later ideas as outlines unless requested.
 
 ## Steps
 
@@ -16,8 +16,8 @@ For an epic, capture the shared outcome and acceptance criteria once. Reuse or d
 2. **Choose test seams.** Name seams feature is tested at: existing seams first, highest seam possible. Reuse agreed seams. For unresolved choices, ask once across affected features ([asking](../../references/asking.md)). When delegated, choose the closest existing seam and record why.
 3. **Write feature doc.** Use plain, casual words, in sections Feature doc names. Start from project's feature template when it has one.
 4. **Save as draft.** Write doc once, straight to tracker, as draft, with its external ref when ask has one. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Done when tracker's lint passes on draft. Without tracker, write file where [artifacts](../../references/artifacts.md) says.
-5. **Review.** If the user explicitly waived planning review for these docs, proceed to step 6 after lint passes. Otherwise show each requested doc in full with its ref or path and request one review for the set. End turn asking for approval as review ([asking](../../references/asking.md)). Apply changes to written doc in place, lint with tracker, and show doc again, until user approves.
-6. **Approve.** Open the approved drafts and those covered by the explicit waiver. Check lint again. A waiver covers only the requested planning steps. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). If the user already requested breakdown, continue with `kit:breakdown`. Otherwise end with `/kit:breakdown` followed by the feature ids.
+5. **Open.** Open each doc, unless user asked for draft. Check lint again. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). Done when every requested doc is open and linted, or left as draft on request.
+6. **Report.** Show each requested doc in full with its ref or path. When user asked for draft, end turn asking for approval as review ([asking](../../references/asking.md)), then open approved docs. When user replies with changes, apply them to written doc in place, lint with tracker, and show doc again. If user already requested breakdown, continue with `kit:breakdown`. Otherwise end with `/kit:breakdown` followed by feature ids.
 
 ## Feature doc
 
@@ -39,4 +39,4 @@ Four sections, in this order:
 
 ## Done when
 
-Each requested doc is approved or covered by an explicit waiver, open and linted. Tracked notes are committed. Continue with the requested next step.
+Each requested doc is open and linted, or left as draft for review when user asked for draft. Tracked notes are committed. Continue with the requested next step.
