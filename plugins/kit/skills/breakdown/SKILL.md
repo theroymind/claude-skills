@@ -41,6 +41,7 @@ Each input below makes tasks under existing feature doc.
   - Tracker's wording rules win when it has them. Its lint checks them.
 - **Design values.** When task is built to match design, name design's file in its description. Put values measured from design in its criteria: sizes, spacing, type sizes, colours. "As on the canvas" can't be ticked.
 - **Criteria, not subtasks.** Ticked criteria are progress tracker's views show. Make subtask only for piece that needs its own dependency or its own review, or could be built in parallel.
+- **Drive checks.** Keep feature's `Drive check: ` criteria on feature. Give task that makes one checkable a criterion for its driver script, such as "Driver script `pause-menu` passes".
 - **Human prerequisites.** When the user requires sign-off before later work, give the decision its own task after the evidence is available. Start its criterion with `Hand check: `, name what the user inspects and link dependent tasks to that decision. Keep ordinary end-of-feature hand checks on the feature.
 
 ## Slicing

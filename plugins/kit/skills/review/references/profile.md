@@ -8,6 +8,9 @@ Project's review profile tells `review` what project adds to four lenses: its ow
 - **Exceptions win.** Where profile says project differs from kit default, project's rule holds.
 - **Tests.** Profile's test conventions and coverage bar set what Tests sized to risk asks for.
 - **Decisions.** Where choices already made for piece of work are recorded. Verify drops finding that reverses one.
+- **Drive.** Project's driver ([driver](../../../references/driver.md)). `spec` reads it to choose criterion kinds, verifier to prove Drive checks, and reviewer to reproduce Bug.
+- **Exemplars.** Code to copy shape from, and code never to copy from. Finding that change copied from never-copy path names exemplar as its Fix. `orchestrate` puts exemplars in implementor's brief.
+- **Reviewers.** Harness that runs one reviewer, such as Correct on another vendor's model. `orchestrate` uses it when session can launch that harness, else its default.
 - **Context, Ticket, Posting.** Read by [pull requests](pull-request.md).
 - **Missing targets.** When profile names file, skill or command that does not exist, give it one line in report and carry on without it.
 
@@ -40,6 +43,22 @@ Where the decisions already made for a ticket or feature are recorded, such as a
 ## Tests
 
 How specs are run, and the coverage bar a change is held to.
+
+## Drive
+
+The skill, suite or command that drives the running app, where a kept script goes or that scripts stay scratch, where evidence lands, and what it cannot reach.
+
+## Exemplars
+
+| Applies to | Copy from | Never copy from |
+|---|---|---|
+| `src/modules/**` | `src/modules/reviews/` | `src/legacy/**` |
+
+## Reviewers
+
+| Reviewer | Harness |
+|---|---|
+| Correct | `codex` |
 
 ## Exceptions
 

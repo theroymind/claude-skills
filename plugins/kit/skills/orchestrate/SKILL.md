@@ -1,12 +1,12 @@
 ---
 name: orchestrate
-description: "Builds a feature's planned tasks in batches, small ones in session and larger ones in implementor agents, then reviews and delivers each feature with no task left. Use when picking up the next tasks to build unattended, when a built feature needs review or its request opened, or when user answers a feature's hand checks."
+description: "Builds a feature's planned tasks in batches, small ones in session and larger ones in implementor agents, then reviews, verifies and delivers each feature with no task left. Use when picking up the next tasks to build unattended, when a built feature needs review or its request opened, or when user answers a feature's hand checks."
 argument-hint: "[epic, feature or tasks] [manual]"
 ---
 
 # Orchestrate
 
-Builds tasks `breakdown` wrote, in parallel batches of ready tasks, with one commit per task. Then reviews and delivers each feature with no task left. Runs unattended unless asked for `manual` (Modes). Send one task built by hand to `implement`, and change too small for task to `build`.
+Builds tasks `breakdown` wrote, in parallel batches of ready tasks, with one commit per task. Then reviews, verifies and delivers each feature with no task left. Runs unattended unless asked for `manual` (Modes). Send one task built by hand to `implement`, and change too small for task to `build`.
 
 ## Steps
 
@@ -53,9 +53,10 @@ Opens run report. Lists where run's result deserves user's eye, each item one li
 Runs once per feature with no task left. Never stops to ask.
 
 1. **Review.** When any task of feature has `review` `pending`, review feature as [feature review](feature-review.md) says.
-2. **Tick proven criteria.** Tick each feature criterion that is not hand check from its proof: test, script or command you run. List in run report each one you cannot prove.
-3. **Push and open request.** With Request or Stack, push, and open each request not open yet, as [delivery](delivery.md) says.
-4. **Finish** feature when its Delivery row says it is finished (Finish in delivery). Feature with open hand check stays unfinished under Direct.
+2. **Verify.** When feature has `Drive check: ` criterion, prove each one as [feature verify](feature-verify.md) says.
+3. **Tick proven criteria.** Tick each plain feature criterion from its proof: test, script or command you run. Keep each proof's command for run report. List in run report each one you cannot prove.
+4. **Push and open request.** With Request or Stack, push, and open each request not open yet, as [delivery](delivery.md) says.
+5. **Finish** feature when its Delivery row says it is finished (Finish in delivery). Feature with open hand check or unticked Drive check stays unfinished under Direct.
 
 ## Replies to run report
 

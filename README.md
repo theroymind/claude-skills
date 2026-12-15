@@ -14,11 +14,11 @@ align ─┬─ spec → breakdown → orchestrate
 | Skill | Use when | Produces |
 |---|---|---|
 | `align` | You want to plan or think through a feature, or hand over a ticket | Shared understanding, in the session only: research, intent, approach and architecture, asked in rounds of questions. It writes nothing and ends on a choice of `spec`, `pitch` or stop. Given an outside ticket that already has acceptance criteria, such as a Linear URL, it skips the intent questions |
-| `spec` | `align` is done and you want the feature doc, or you want to log an idea | A short feature doc: Description, Design, Out of scope and Acceptance criteria. Design holds the types, modules, decisions and test seams, and names no file paths |
+| `spec` | `align` is done and you want the feature doc, or you want to log an idea | A short feature doc: Description, Design, Out of scope and Acceptance criteria. Design holds the types, modules, decisions and test seams, and names no file paths. Each criterion is plain (a test proves it), a `Drive check:` (the running app proves it, through the project's driver) or a `Hand check:` (only your eye can judge it) |
 | `pitch` | `align` is done and you want to share the idea with the team first | A one-page before and after architecture pitch, published as a tracker doc |
 | `breakdown` | A feature doc is written, or a failed hand check or review comment needs a task | Tasks, each with a `scope` and a `review` flag. It reads only the feature doc, so it also runs in a fresh session. A ticket's sub-issues become one task each |
 | `implement` | You want to build one task yourself | One commit for that task, built in the session |
-| `orchestrate` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor. With a feature named it builds that feature's ready tasks; with nothing named, every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:orchestrate manual` stops for approval after each batch. Once a feature has no task left, it reviews it when a task asks for review, opens its request, and finishes it once delivered. It never stops to ask: the final report lists open hand checks to answer pass or fail, and Refactor notes to log |
+| `orchestrate` | There are tasks to build | One commit per task: small tasks built in the session, medium and large ones by an implementor. With a feature named it builds that feature's ready tasks; with nothing named, every ready task. It runs unattended, stopping only for a question a task can't be built without; `/kit:orchestrate manual` stops for approval after each batch. Once a feature has no task left, it reviews it when a task asks for review, has a verifier that built none of it prove its Drive checks, opens its request, and finishes it once delivered. It never stops to ask: the final report opens with an Attention list (unproven ticks, inconclusive checks, loosened gates, findings left, decisions made for you), then gives the proof for each ticked criterion, open hand checks to answer pass or fail, and Refactor notes to log |
 
 Run `align`, `spec` and `breakdown` in one session, so each builds on the same conversation. `orchestrate` starts from the tasks alone.
 
@@ -37,7 +37,7 @@ For a quick fix (a few lines, nothing to decide), go straight to `build`. To fin
 ## Along the way
 
 - `debug`, `ui`: while implementing
-- `review`: findings on a change's bugs, shape and cost, run by `orchestrate` once on a finished feature that has a task marked for review, or by hand on any diff or pull request. A project's review profile (`.claude/kit/review.md`, written by `/kit:setup`) adds its own rules as lenses on top of the kit's language rules for the changed files, and says where pull request context, tickets and posted comments come from
+- `review`: findings on a change's bugs, shape and cost, run by `orchestrate` once on a finished feature that has a task marked for review, or by hand on any diff or pull request. A project's review profile (`.claude/kit/review.md`, written by `/kit:setup`) adds its own rules as lenses on top of the kit's language rules for the changed files, and says where pull request context, tickets and posted comments come from. It also names the project's driver, the code to copy from and never to copy from, and another harness to run a reviewer on when one is installed. A Bug finding carries a repro that was run
 - `commit`: saving work, one logical change per commit
 - `retro`: looking back on a session
 - `tracker-snapshot`: writing a read-only snapshot of a tracker project (Linear, GitHub Issues) to `.tix/tracker.json`, for the Herdr work-map panel
@@ -56,7 +56,7 @@ Run `plugins/kit/evals/run.sh` with any `claude plugin eval` options, such as `-
 
 ## Setting up a project
 
-Run `/kit:setup` in the project. Beyond language rules, it asks two questions:
+Run `/kit:setup` in the project. It proposes the review profile, and offers to build a driver when the project has an app to run and nothing drives it. Beyond language rules, it asks two questions:
 
 - **Hobby repo.** Notes committed, upstream none. Feature docs and tasks live in the repo, and kit runs no `linear` command.
 - **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `orchestrate` then moves each Linear issue through those states and link its merge request. The link and In Review both come when a request opens, so the repo's `CLAUDE.md` needs `Delivery: merge request`.

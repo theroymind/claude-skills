@@ -15,6 +15,7 @@ Rules for Review in Deliver of [orchestrate](SKILL.md): one review of whole feat
 
 - **Correct.** Alone.
 - **Shape.** Modular and Composed, plus language rules and lenses project's review profile adds, when change has any.
+- **Other harness.** When review profile's Reviewers section names harness for reviewer, and session's instructions say how to launch that harness, launch that reviewer there. Give it path of [review](../review/SKILL.md) as its role file. Otherwise launch `kit:reviewer`, and say in Report that reviewer ran on same model.
 - **Performance.** Alone only when change adds or changes loop, allocation, or file or network work in code that runs per frame, per request or per row. Otherwise Shape reviewer walks it too. Drawing one more widget each frame is not enough.
 
 ## Stack
