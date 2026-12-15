@@ -6,7 +6,7 @@ Rules for step 2 of [orchestrate](SKILL.md): how to launch implementors and what
 
 - **One brief file per agent.** Write it outside repo, such as `<scratchpad>/<task>.md`. Give agent only that path.
 - **Launch as session says.** When session's instructions say how to launch agents, such as in terminals of their own, launch that way and name report file in brief. Otherwise use the current harness's authorized worker launcher and take the worker's final message as its report. If delegation is unavailable, follow the worker role instructions in the current session. Give each worker the appropriate role instructions and brief.
-- **Wait per report.** Wait on each report file with its own background command `sh <skill folder>/await.sh REPORT`. `<skill folder>` is folder that holds this file. Verify task when its command returns.
+- **Wait per report.** Wait on each report file with its own background command `until [ -s REPORT ]; do sleep 10; done`. Verify task when its command returns.
 - **Message only with work.** Message agent only with work, such as findings to fix. Agent woken after its prompt cache's lifetime, a few minutes, pays to rebuild its whole context.
 - **Independent parts.** Give large task with independent parts one implementor per part. Run part that builds on another after it, and say in its brief what earlier part built.
 - **Session-only tool.** When task needs tool only session can launch, such as image generator run as sub-session, build it in session at any `scope`. Implementor without that tool ships placeholder.
