@@ -12,6 +12,16 @@
 				// to a path from the project root (without extension); packages and aliases match as written.
 				"forbiddenImports": ["src/api", "src/api/**", "src/**/state/**", "src/**/*Store", "src/**/*Context", "zustand", "@tanstack/*"]
 			},
+			// Source layers, top first. A file imports from its own layer or one below it. In a layer
+			// marked `isolated`, the folders directly under its root don't import each other.
+			"layers": [
+				{ "name": "app", "files": "src/app/**" },
+				{ "name": "pages", "files": "src/pages/**", "isolated": true },
+				{ "name": "modules", "files": "src/modules/**" },
+				{ "name": "components", "files": "src/components/**" }
+			],
+			// Import aliases the layers rule expands to paths, as tsconfig `paths` maps them.
+			"aliases": { "@/": "src/" },
 			// Files that may hold raw hex colours, such as the theme's token definitions.
 			"themeFiles": ["src/theme/**"],
 			// Prop names exempt from no-text-props, no-content-props and no-flag-props, such as a
@@ -40,6 +50,8 @@
 		"kit/no-inline-spacing": "error",
 		"kit/no-enum": "error",
 		"kit/ui-boundary": "error",
+		"kit/layers": "error",
+		"kit/no-imperative-handle": "error",
 		"kit/no-derived-state": "error"
 	}
 }

@@ -91,3 +91,40 @@ run("no-derived-state", {
 		{ code: "React.useEffect(() => setCount(items.length), [items]);", errors: 1 },
 	],
 });
+
+const layered = {
+	kit: {
+		aliases: { "@/": "src/" },
+		layers: [
+			{ name: "app", files: "src/app/**" },
+			{ name: "pages", files: "src/pages/**", isolated: true },
+			{ name: "modules", files: "src/modules/**" },
+			{ name: "components", files: "src/components/**" },
+		],
+	},
+};
+const page = path.join(cwd, "src/pages/results/Results.tsx");
+const module_ = path.join(cwd, "src/modules/review/queue.ts");
+
+run("layers", {
+	valid: [
+		{ filename: page, settings: layered, code: "import { Row } from './Row'; import { queue } from '../../modules/review/queue'; import { Button } from '@/components/ui/button'; import { useId } from 'react';" },
+		{ filename: module_, settings: layered, code: "import { clip } from '../sprite/clip'; import('@/components/Shell');" },
+		{ filename: path.join(cwd, "src/app/router.tsx"), settings: layered, code: "import { Results } from '../pages/results/Results';" },
+		{ filename: path.join(cwd, "src/main.tsx"), settings: layered, code: "import { App } from './app/App';" },
+		{ filename: page, code: "import { title } from '../experiments/title';" },
+	],
+	invalid: [
+		{ filename: page, settings: layered, code: "import { title } from '../experiments/title'; import { router } from '@/app/router';", errors: 2 },
+		{ filename: module_, settings: layered, code: "import { Results } from '../../pages/results/Results'; export * from '@/app/session';", errors: 2 },
+		{ filename: path.join(cwd, "src/components/Shell.tsx"), settings: layered, code: "import { queue } from '../modules/review/queue';", errors: 1 },
+	],
+});
+
+run("no-imperative-handle", {
+	valid: [{ filename: component, code: "const value = useContext(SessionContext);" }],
+	invalid: [
+		{ filename: component, code: "useImperativeHandle(ref, () => ({ finish }));", errors: 1 },
+		{ filename: component, code: "React.useImperativeHandle(ref, () => ({ reset }), []);", errors: 1 },
+	],
+});

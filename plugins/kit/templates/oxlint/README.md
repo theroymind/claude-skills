@@ -20,6 +20,8 @@ Everything a project changes is in `settings.kit`. The rules read it; don't edit
 |---|---|
 | `ui.files` | Globs for the display-only UI primitives. |
 | `ui.forbiddenImports` | Globs for data access and app state those primitives must not import. A relative import is resolved to a path from the project root, without extension (`src/api`); a package or alias matches as written (`zustand`, `@/api`). |
+| `layers` | Source layers, top first, each with `name` and `files` glob. A file imports from its own layer or one below. Folders directly under an `isolated` layer don't import each other. Delete the setting when the project has no layers. |
+| `aliases` | Import alias prefixes and the paths they stand for, as tsconfig `paths` maps them, so `layers` can place an aliased import. |
 | `themeFiles` | Files allowed to hold raw hex colours, such as token definitions. |
 | `allowProps` | Prop names exempt from the three prop rules, such as a third-party API you must match. |
 
@@ -42,6 +44,8 @@ oxlint's default `correctness` category is off, so only the rules listed in `rul
 | `typescript/no-non-null-assertion`, `no-explicit-any` | built-in | `!` and `any`. |
 | `kit/no-enum` | custom | `enum` and `const enum`. |
 | `kit/ui-boundary` | custom | A UI primitive importing data access or app state. |
+| `kit/layers` | custom | An import from a layer above, such as a module importing a page, or from a sibling folder of an isolated layer, such as one page importing another. |
+| `kit/no-imperative-handle` | custom | `useImperativeHandle`: a caller driving a component's state through a ref. |
 | `kit/no-derived-state` | custom | An effect with dependencies whose body only calls `setX(...)`, optionally behind `if`. Effects that also fetch, read storage or subscribe are left to review. |
 
 The prop rules read every type member in a `.tsx` file, not only props types, so a data type kept in a component file can hit them. Move it to a `.ts` file.
