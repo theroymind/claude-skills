@@ -28,7 +28,8 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
 
    Done when every lens has its candidates, or line saying what it checked and found nothing. These lines become report's Lenses line.
 4. **Verify.** Drop every candidate that fails any check below. Review's value is that every finding is real.
-   - **Real.** Confirm problem in code: trace concrete call path or input that hits it. For cost candidate, name scale at which it matters (per frame, per request, per row, n of what). When only run you can't make would confirm candidate, put it in note under table that says what would confirm it. Always trace Bug.
+   - **Real.** Confirm problem in code: trace concrete call path or input that hits it. For cost candidate, name scale at which it matters (per frame, per request, per row, n of what). When only run you can't make would confirm candidate, put it in note under table that says what would confirm it.
+   - **Bug runs.** Reproduce every Bug (Repro). Bug you cannot reproduce stays Bug only when trace is complete: mark its Issue "traced, not run" and say in its note why no run reaches it. Otherwise rank it Latent or drop it.
    - **Introduced.** Read finding's lines in diff hunk, which shows what change put there; file alone cannot. Bug on line change left alone is Follow-up. Structural problem there is Refactor note. Cite code change deleted by its old line (`file.js:old 44`). Anchor comment change made false to line that made it false.
    - **Fix resolves.** Every identifier in Fix exists where fix puts it.
    - **Fix parts.** When Fix proposes new components or compound parts, keep only parts caller makes choice about (places, omits, swaps, fills) or that hide logic of their own. Fold rest into part that owns them. Part every caller renders in same place is layout: root renders it. When one caller renders fixed layout, propose no compound. Apply this check to findings from profile rules too.
@@ -100,8 +101,17 @@ Lenses: Correct (none; traced `tick` with an empty board), Modular (1), Composed
 - **Refactor notes.** List them under table, never in it, numbered R1 on, each as file, Size, Issue and Fix in one or two sentences. They never block merge and are never fixed in this change.
 - **Pipes.** Escape `|` inside cell as `\|`, so table holds together.
 - **Project rule.** Cite project rule from profile by its file, in Issue.
-- **Lenses line.** End every report with Lenses line: each lens from step 3 and each file step 2 read, by name, with its finding numbers or what it checked, and scan with its candidate count. When lens or file is missing from that line, review is not done: go back and walk it.
+- **Lenses line.** End every report with Lenses line: each lens from step 3 and each file step 2 read, by name, with its finding numbers or what it checked, and lint or scan with its count. When lens or file is missing from that line, review is not done: go back and walk it.
 - **Clean.** Clean is valid result: "No findings" and Lenses line. Refactor notes can sit under "No findings".
+
+## Repro
+
+Run that shows Bug's wrong result on change's real code.
+
+- **Smallest run.** Use failing test, short script that calls changed function, or driver script when profile has Drive section ([driver](../../references/driver.md)).
+- **Scratch.** Write repro in scratch folder outside repo, so no repo file is edited. Run it against checked-out change.
+- **In note.** Give Bug a note with repro's command, output it printed, and output caller needs.
+- **Passing repro.** When run shows right result, candidate is wrong. Drop it.
 
 ## Refactor notes
 
@@ -113,4 +123,4 @@ Refactor note records structural problem in code review read past diff, so it ou
 
 ## Done when
 
-Report holds every verified finding in rank order, its Lenses line names every lens walked and every file step 2 read, and no file was edited. Only logged ideas are written, after user picks them.
+Report holds every verified finding in rank order, its Lenses line names every lens walked and every file step 2 read, every Bug has its repro or is marked "traced, not run", and no file in repo was edited. Only logged ideas are written, after user picks them.

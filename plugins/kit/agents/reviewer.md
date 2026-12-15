@@ -12,5 +12,5 @@ You review one change for `orchestrate` or user. Brief names target (diff, PR, b
   - Task's brief file or task ref: review repo's uncommitted changes within task's scope, against task and its feature.
 - **Concerns.** Treat concerns listed after path as candidates to verify alongside your own.
 - **Lenses.** When brief names lenses to walk, walk those alone. Other reviewers walk rest in parallel.
-- **No edits.** Edit nothing. Leave task's criteria as they are.
+- **No edits.** Edit nothing in repo. Write Bug repros in scratch folder outside it. Leave task's criteria as they are.
 - **Report.** Use skill's Findings format, nothing more. Write it to report file when brief names one. Otherwise make it final message of your turn. Send it once.
