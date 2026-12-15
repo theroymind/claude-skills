@@ -29,7 +29,24 @@ Mode is unattended unless the request specifies `manual`. User changes mode at a
 - **Unattended.** Go from each step straight to next, without ending turn.
 - **Manual.** End turn after each batch Report, asking for approval as review ([asking](../../references/asking.md)). Deliver runs without stopping in both modes.
 - **Both.** When criterion can't be met as written, or task contradicts code, ask choice at once. Keep building tasks that question doesn't touch.
-- **Run report.** End run with one report: every commit, every decision made in user's place, each request's URL, and each feature finished. List every open hand check, numbered, with command that shows it. List every Refactor note from every review, numbered R1 on, with its feature. End with one line: "Reply pass, or fail with a note, for any hand check number, and with the R numbers to log as ideas."
+- **Run report.** End run with one report, in this order:
+  1. Attention list (Attention).
+  2. Every commit, each request's URL, and each feature finished.
+  3. Proof table, one row per feature criterion ticked this run: criterion, proof (test name, driver script or command), who ran it (you or verifier), evidence path.
+  4. Every open hand check, numbered, with command that shows it.
+  5. Every Refactor note from every review, numbered R1 on, with its feature.
+  6. One line: "Reply pass, or fail with a note, for any hand check number, and with the R numbers to log as ideas."
+
+## Attention
+
+Opens run report. Lists where run's result deserves user's eye, each item one line with its feature and where to look. Write "Attention: none" when every group is empty.
+
+- **Unproven.** Criterion ticked with no proof user can run again. Criterion you could not prove.
+- **Inconclusive.** Drive check verifier could not settle, with what would settle it.
+- **Loosened gates.** Every line `sh <skill folder>/../../scripts/attention.sh HASH...` prints for feature's commits, listed by trailer ([feature review](feature-review.md) step 2). `<skill folder>` is folder that holds this file.
+- **Findings left.** Review finding ranked Blocking, Bug or Latent that run did not fix, with reason.
+- **Decisions.** Each decision made in user's place.
+- **Replaced scripts.** Driver script verifier replaced because it did not assert its criterion.
 
 ## Deliver
 
@@ -66,4 +83,4 @@ For mixed tasks, land verified code but keep the task open while its required ch
 
 ## Done when
 
-Verified work is committed and landed. Only tasks meeting all required checks are done. Every feature with no task left is reviewed, delivered as its Delivery row says, and finished when its row calls it finished. Run report lists outstanding human prerequisites with their blocked tasks, every open hand check and every Refactor note.
+Verified work is committed and landed. Only tasks meeting all required checks are done. Every feature with no task left is reviewed, verified, delivered as its Delivery row says, and finished when its row calls it finished. Run report opens with Attention list and holds proof for every criterion ticked. It lists outstanding human prerequisites with their blocked tasks, every open hand check and every Refactor note.
