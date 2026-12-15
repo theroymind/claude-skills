@@ -12,7 +12,8 @@ Extra items `review` walks when change touches browser UI code: React, Vue, Angu
 ## Modular
 
 - **Scattered state.** One feature's state and behaviour spread across many small hooks, composables, services or stores that each component wires together. Signs: component calling several of feature's hooks, hooks taking each other's return values as arguments, same set of calls repeated in sibling components. Component has become owner by accident, and every consumer repeats wiring. Name concept they share. Propose one hook or composable with small interface, or store scoped to feature and provided by its root component: zustand store in context, Pinia store, or Angular service provided at that component.
-- **Handle into sibling's state.** `useImperativeHandle` method (`reset`, `validate`) called from sibling, or callback that copies child's state into parent. Propose provider above both. Don't propose passing sibling's button into child as prop or render prop.
+- **Import against layers.** Shared module or UI primitive that imports screen or app shell, or one screen that imports another. Propose moving what both use down to module, or passing it in from layer above.
+- **Handle into sibling's state.** Method component exposes so caller can drive its state (`reset`, `validate`), through `useImperativeHandle`, `defineExpose`, `@ViewChild` or `bind:this`, or callback that copies child's state into parent. Propose provider above both. Don't propose passing sibling's button into child as prop or render prop.
 
 ## Performance
 

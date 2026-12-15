@@ -45,6 +45,18 @@ Any one means split now. They are smells, not metrics:
 - Markup you scroll to read, or nesting deep enough to lose track of which element a close belongs to.
 - Three or more boolean props: variant when they only restyle, subcomponents when they change structure.
 
+## Layers
+
+Sort source by what file is. Each layer imports only from itself and layers below it. Project's names for layers win; direction stays.
+
+1. **App.** Entry, router or scene switch, shell, and providers every screen needs.
+2. **Screens.** One folder per route or screen. Screen composes modules and primitives. Screen never imports another screen.
+3. **Modules.** Domain code several screens share: state holders, rules and domain compositions.
+4. **Primitives.** Shared UI with no domain knowledge.
+
+- **Shared by two screens.** When second screen needs file from first, move file down to module both import.
+- **Needs something from above.** When lower layer needs value or behaviour from higher one, higher one passes it in: as children, as input, or through context lower layer defines.
+
 ## Defaults and tokens
 
 - **Tokens.** Use theme's spacing, sizing, colour and type tokens, and design scale's steps. Add missing step as new token in theme, used everywhere.
@@ -54,6 +66,7 @@ Any one means split now. They are smells, not metrics:
 
 ## State
 
+- **Owner above readers.** State several elements read lives in holder above all of them, which they reach through context. When caller needs to drive child's state, lift that state to holder above both. Child exposes no handle for it: no exposed method, no ref to its instance, no callback that mirrors its state out.
 - **View reads state and emits intents.** Component never writes model or prop it was given. It emits event or command, or binds two-way through framework's model mechanism.
 - **Derive, don't sync.** Value computable from other state is derived value (`computed`, getter). Watcher or effect that writes state to keep it in step is derived value in disguise.
 - **Effects.** Give effects explicit sources. Clean up what they start: timers, listeners, subscriptions, animation loops.
@@ -79,6 +92,7 @@ Any one means split now. They are smells, not metrics:
 
 - Every new part is composed sibling, every new case is variant, and no extraction trigger remains.
 - Element files carry no raw spacing, colour or type values; any new value is theme token.
+- No import points at layer above, and no screen imports another screen.
 - No component writes state it doesn't own, and no effect keeps state in sync.
 - Every list keys on domain id, and markup holds no logic past single call.
 - Language rule for every touched file was read, and no part prints shared state caller holds.

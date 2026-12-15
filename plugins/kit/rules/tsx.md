@@ -55,7 +55,7 @@ Climb only when current rung hurts:
 3. Composition with context, once props would pass through three components that don't use them.
 4. Store, once shared value changes often: context re-renders every consumer on each change.
 
-- **Provider sits above everything that reads it.** Component that renders its own provider hides its state from siblings, so callers reach in by ref handle (`ref.current.reset()`) or mirror state out through callbacks (`onValidChange`, `onCountChange`). Lift provider to common parent. Button outside component becomes part that reads context.
+- **Provider sits above everything that reads it.** Component that renders its own provider hides its state from siblings, so callers reach in by ref handle (`useImperativeHandle`, `ref.current.reset()`) or mirror state out through callbacks (`onValidChange`, `onCountChange`). Lift provider to common parent. Button outside component becomes part that reads context.
 - **One provider per surface.** Component reused across surfaces by `mode` gets one provider per surface, each injecting what differs: how it loads, how it commits. Shared state has no `mode`. Rule that differs is injected function (`isComplete`), never flag (`skipChecks`). Providers that wire same hooks are not duplication: each wires what its surface needs and still slots into same compound parts.
 - **Context exposes actions, not setters.** Value is state plus named actions (`addRow`, `clear`). Raw setter (`setIsLoading`) lets any consumer break what owner keeps true.
 
