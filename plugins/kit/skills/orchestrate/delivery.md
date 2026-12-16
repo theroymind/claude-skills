@@ -10,7 +10,8 @@ Rules for Finish merged and Deliver in [orchestrate](SKILL.md): how built featur
 
 ## Request and Stack
 
-- **Open each request** row's Request column names. Title it with feature's title, followed by task's title for stack. Link feature's external URL. Use command `CLAUDE.md` names, else forge's CLI, such as `glab mr create` for GitLab or `gh pr create` for GitHub. Open it ready. Never merge it.
+- **Open each request** row's Request column names. Link feature's external URL. Use command or skill `CLAUDE.md` names, else forge's CLI, such as `glab mr create` for GitLab or `gh pr create` for GitHub. Never merge it.
+- **Request rules.** When `CLAUDE.md` or its named command sets title format or draft state, follow it. Otherwise title request with feature's title, followed by task's title for stack, and open it ready.
 - **Record its URL** on note that row's URL on column names: set property `request=URL`.
 - **Upstream.** Link request on feature's ticket and on ticket of each task it holds. When feature's last request is open, set feature and its tasks in review.
 - **Merged.** Read state of each recorded request with forge's CLI, such as `gh pr view URL --json state` for GitHub or `glab mr view` for GitLab. Finish each feature whose every request is merged. Leave open feature with request still open, or closed unmerged, so review comment can still become one of its tasks.

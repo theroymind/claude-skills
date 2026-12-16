@@ -30,7 +30,7 @@ A feature is delivered in one of three ways, chosen by a `Delivery:` line in the
 | Request | the session's branch | one merge request for the feature, never merged by `orchestrate` | the request is merged |
 | Stack | a branch per task, forked from the task it depends on | one request per task, each targeting the one below | every request is merged |
 
-Request and Stack trail each commit with the ticket's id. Each request opens ready. The next `orchestrate` run reads each request's state from the forge and finishes the features that merged.
+Request and Stack trail each commit with the ticket's id. Each request opens ready with the feature's title, unless the project's `CLAUDE.md` names its own title format or draft state. The next `orchestrate` run reads each request's state from the forge and finishes the features that merged.
 
 For a quick fix (a few lines, nothing to decide), go straight to `build`. To find a structural problem worth fixing first, start with `refactor`: give it a named problem, a component tree, a module, or "find a system to improve", and it picks one problem, weighs shapes for it and hands the chosen one to `align`.
 
