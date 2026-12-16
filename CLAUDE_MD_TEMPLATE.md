@@ -53,6 +53,8 @@ Feature docs and tasks are deleted when done. Put rules that must outlast them i
 ## Git
 
 - Delivery: merge request. <Keep when work merges through requests on forge, and name command that opens one when forge's CLI does not. Delete when commits go straight to default branch.>
+- <Name request title format and draft state when they differ from kit default: feature's title, opened ready. Delete otherwise.>
+- <Name worktree setup, such as links to untracked files each worktree needs. Delete when a fresh worktree builds as is.>
 
 ## Skills
 

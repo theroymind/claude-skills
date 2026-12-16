@@ -24,6 +24,7 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 
 - **One per task.** Build every task in its own git worktree, including task built alone and task you build yourself. Main tree stays free for user and other sessions, whose uncommitted edits would fail gates or ride along in commit.
 - **Make.** Run `git worktree add -b <task> <first worktree>/.claude/worktrees/<task>`. `<first worktree>` is repo's first worktree. Add that folder to repo's `.gitignore` when it isn't there. Fork task from branch its Delivery row names.
+- **Setup.** When `CLAUDE.md` names worktree setup, such as links to untracked files, run it in each new worktree before building.
 - **Land.** Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/land.sh <task> <gate command>` on committed task, one task at a time, from session's tree. When `${CLAUDE_PLUGIN_ROOT}` shows unexpanded, use folder one level above folder that holds this file.
 - **Session's branch.** Tasks land on branch checked out in session's tree. That is ticket's branch when session runs in linked worktree.
 - **What `land.sh` does.** Rebases task onto session's branch, runs gates when that branch moved since task forked, fast-forwards it, removes task's worktree and branch.
@@ -33,7 +34,7 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 ## Request and Stack
 
 - **One feature per run.** With Request, build one feature per run: feature session's branch is for. Every task lands on that branch, and branch holds one request. When several features have ready tasks, ask which as choice ([asking](asking.md)).
-- **Default branch.** With Request, when session's branch is project's default branch, ask choice before building: stop so user moves to ticket's branch (recommended), or deliver this run Direct.
+- **Wrong branch.** With Request or Stack, when session's branch is project's default branch or names another ticket, ask choice before building: stop so user moves to ticket's branch (recommended), make ticket's branch from default branch, or deliver this run Direct.
 - **No external id.** When task and feature have no external id, use Direct's trailers.
 - **After delivery.** Once feature's request is open, push each new commit on delivered branch once its gates pass. Push rebased branch with `--force-with-lease`.
 
