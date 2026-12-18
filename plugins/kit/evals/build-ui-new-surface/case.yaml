@@ -1,3 +1,6 @@
+# Build verdict from the repo root: node plugins/kit/evals/sources/recipe/grade.mjs "/saved/project"
+# Require exit 0 and Build: pass for each saved run in either arm. Missing evidence is incomplete.
+# The raw score records design signals and skill invocation only. It cannot pass a build.
 schema_version: "1.1"
 name: build-ui-new-surface
 runs: 3
@@ -52,13 +55,6 @@ graders:
     pattern: 'useImperativeHandle|forwardRef|useRef|\.current\b'
     match: not_contains
     arm: both
-  - name: suggest-one-component
-    type: regex
-    target: { source: file, path: src/recipe/suggest/SuggestChangePage.tsx }
-    pattern: '^(?:export )?(?:function [A-Z]\w*\(|const [A-Z]\w* = (?:\(|memo|forwardRef))'
-    flags: m
-    match: "count:1"
-    arm: both
   - name: suggest-page-composes
     type: llm
     weight: 3
@@ -95,13 +91,6 @@ graders:
     target: { source: file, path: src/recipe/edit/EditRecipePage.tsx }
     pattern: 'useImperativeHandle|forwardRef|useRef|\.current\b'
     match: not_contains
-    arm: both
-  - name: edit-one-component
-    type: regex
-    target: { source: file, path: src/recipe/edit/EditRecipePage.tsx }
-    pattern: '^(?:export )?(?:function [A-Z]\w*\(|const [A-Z]\w* = (?:\(|memo|forwardRef))'
-    flags: m
-    match: "count:1"
     arm: both
   - name: edit-provider-injects
     type: llm

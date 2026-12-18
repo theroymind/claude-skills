@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 
-function control(cwd, name) {
+export function control(cwd, name) {
 	assert.ok(["starter", "working", "disconnected"].includes(name), "unknown control");
 	const script = readFileSync(join(import.meta.dirname, "../../build-ui-new-surface/scaffold.sh"), "utf8");
 	// Only materialize source files. Skip the scaffold's Git initialization.
