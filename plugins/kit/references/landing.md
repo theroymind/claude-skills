@@ -50,6 +50,7 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 
 Gates are the repository's test and check commands. Run them on changes that still need verification.
 
+- **Project command.** Where adopted, use the [project verification command](../templates/oxlint/README.md#project-verification) before commit, for required CI and on each rebased branch. Supply it on first landing and every retry, for example `sh ${CLAUDE_PLUGIN_ROOT}/scripts/land.sh <task> npm run verify`. Keep any other required gates and the slow-check schedule below. Preserve diagnostics and failure status.
 - **Implementor.** The implementor runs gates before reporting. Trust that run while the target is unchanged and no landing check is pending.
 - **`land.sh`.** When the target moved and the caller supplied gates, the script writes `kit-gates-pending` in the task's private Git directory before rebasing. Every retry in that worktree requires a gate command until one passes, even across conflicts, new commits or another rebase. A passing command clears the marker before the fast-forward. An unchanged target with no pending check skips the extra run.
 - **Command choice.** The caller chooses the checks. The marker stores no command. A first landing without a command still runs no gates. Keep the task worktree until verification passes. Removing it also discards its private metadata.

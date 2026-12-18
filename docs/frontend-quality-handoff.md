@@ -32,9 +32,11 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 **[Typed trial](features/frontend-diagnostics/typed-lint.md).** Keep both rules opt-in. In adopting projects, use errors for floating promises and warnings for unsafe assertions. The first rule added five reports before and none after. Three sends already catch request failures. Explicit `void` still lets a rejection escape. The second added two and three reports respectively. Check the JSON boundaries and DOM invariant. Combined median overhead was 18 and 15 ms. Project typecheck passed independently. Both typed controls passed, including the missing helper case.
 
+**[Project verification](features/frontend-diagnostics/tasks/verify-frontend-delivery.md).** The [adoption examples](../plugins/kit/templates/oxlint/README.md#project-verification) drive ten tests. Compiler, lint, build and test failures block independently. Missing configuration and a missing required helper fail setup. A passing gate retained the callback advisory. JavaScript projects can use their own checks. Adopt the same command before commit, on rebase retries and in required CI. No hook or CI job was installed. Git behaviour is unchanged.
+
 ### Next steps
 
-Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, exercise project-owned verification and prototype the standalone TSX tracer. Eric decides on integration after reviewing both trees.
+Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, prototype and measure the standalone TSX tracer. Eric decides on integration after reviewing both trees.
 
 ### Roadmap
 

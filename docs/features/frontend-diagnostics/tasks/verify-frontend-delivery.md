@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: completed
 feature: frontend-diagnostics
 scope: medium
 review: pending
 depends_on: [evaluate-typed-lint]
 summary: "Give adopting projects one required command for local checks, retries and CI."
 created_at: 2026-12-18T05:00:13Z
-updated_at: 2026-12-18T05:00:13Z
+updated_at: 2026-12-18T05:14:42Z
 ---
 
 # Make frontend verification reproducible
@@ -25,8 +25,27 @@ Document and exercise one project-owned verification command. Require the projec
 
 ## Acceptance criteria
 
-- [ ] One documented command runs the required checks before commit, on rebase retries and in required CI.
-- [ ] Fixtures distinguish a real violation, missing prerequisites, skipped checks and clean input.
-- [ ] Each required check can block independently. Advisory evidence stays visible without blocking.
-- [ ] Projects without kit-lint or TypeScript can run their applicable checks.
-- [ ] No workflow installs dependencies or hooks automatically.
+- [x] One documented command runs the required checks before commit, on rebase retries and in required CI.
+- [x] Fixtures distinguish a real violation, missing prerequisites, skipped checks and clean input.
+- [x] Each required check can block independently. Advisory evidence stays visible without blocking.
+- [x] Projects without kit-lint or TypeScript can run their applicable checks.
+- [x] No workflow installs dependencies or hooks automatically.
+
+## Verification
+
+The [adoption examples](../../../../plugins/kit/templates/oxlint/README.md#project-verification) supply the actual package scripts for disposable projects. From the checkout root with Node 22+, npm and the [pinned tools](../comparison.md#reproduce-the-composer-measurements) on PATH, use a temporary directory outside any installed dependency tree so parent packages cannot supply the missing helper.
+
+```sh
+node --test plugins/kit/scripts/verify-frontend.mjs
+node --test plugins/kit/scripts/check-frontend.test.mjs plugins/kit/scripts/frontend-comparison.test.mjs
+node --test plugins/kit/scripts/typed-lint.mjs
+git diff --check
+```
+
+Passed 10 verification fixtures, 13 scan and comparison tests and 2 typed controls with zero skips. Diff check passed.
+
+- `npm run verify` passed on one TSX file with typed lint off. A separate JSON lint report confirmed one file. The test imported the built output. A second passing run retained the scan's `mirror-callback` at line 2.
+- Independent failures included TS2322 (exit 2), `kit(no-enum)` (1), unwritable build output TS5033 (2) and ERR_ASSERTION (1). Missing config and missing typed helper both failed setup (1). With typed lint selected, a floating promise blocked and an unsafe assertion warned without blocking.
+- JavaScript lint, build and tests passed without kit-lint or a project compiler. The scan had no eligible files. This gives no TSX coverage.
+
+Reviewed command forwarding and pending retries in `land.sh` by inspection. No worktree, hook or hosted CI run. Required CI and command selection remain project responsibilities. A successful chain alone cannot establish coverage of excluded files or checks after an earlier failure.

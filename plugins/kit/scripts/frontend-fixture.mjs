@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, realpathSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 
 const scripts = import.meta.dirname;
 const template = join(scripts, "../templates/oxlint");
@@ -39,4 +39,13 @@ export function compare(t, sources, ...flags) {
 	assert.equal(number_of_files, files.length);
 	assert.equal(status, diagnostics.length ? 1 : 0, lint);
 	return { cwd, scan, diagnostics };
+}
+
+// Oxlint can resolve a sibling helper even when PATH is empty.
+export function copyOxlintWithoutHelper(cwd) {
+	const bin = process.env.PATH.split(delimiter).map(dir => join(dir, "oxlint")).find(existsSync);
+	const modules = join(dirname(realpathSync(bin)), "..", "..");
+	for (const pkg of ["oxlint", "@oxlint"]) {
+		cpSync(join(modules, pkg), join(cwd, "node_modules", pkg), { recursive: true });
+	}
 }

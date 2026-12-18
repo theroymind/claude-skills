@@ -8,24 +8,59 @@ Needs oxlint 1.97 or later (JS plugins are alpha upstream and not covered by sem
 
 1. Copy `.oxlintrc.json` and `kit-lint/` to the project root.
 2. `npm install -D oxlint`.
-3. Add a script: `"lint": "oxlint"`. oxlint finds `.oxlintrc.json` in the directory it runs in.
+3. Add `"lint": "oxlint -c .oxlintrc.json src"` under `scripts`. Adjust the paths to cover your project. Naming the config makes its absence fail.
 4. Edit the settings block at the top of `.oxlintrc.json` (below).
 5. Run it. Fix what it finds, or turn a rule off with a comment saying why.
 
 Run the project's type checker separately. With Oxlint 1.98.0, none of the six enabled built-ins requires type information. The ten kit rules inspect syntax, paths and settings. For example, `kit/no-flag-props` reads a literal `boolean` annotation. It cannot tell that a field typed as `Visible` is boolean. Plain `oxlint` can pass a string assigned to a number.
 
-## Optional typed lint
+## Project verification
 
-Run the [isolated controls](../../scripts/typed-lint.mjs) from the kit checkout with Node 22+ and npm. This experiment sits outside the ordinary script test glob. It needs the helper even when you only want to test setup failure.
-
-```sh
-npm exec --yes --package=oxlint@1.98.0 --package=oxlint-tsgolint@7.0.2008 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/typed-lint.mjs
-```
-
-To adopt the [trial severities](../../../../docs/features/frontend-diagnostics/typed-lint.md) in a TypeScript project with this template, run `npm install -D --save-exact oxlint@1.98.0 oxlint-tsgolint@7.0.2008`. Add this entry under `scripts` and run `npm run lint:typed` alongside the project's own typecheck.
+When adopting this pattern, define one required command in the project. Merge the relevant example into `package.json`. Keep existing required checks, including the project's own build and tests. Use its package manager and locked local dependencies. No global kit, hook or automatic installation is needed.
 
 ```json
-"lint:typed": "oxlint --type-aware -D typescript/no-floating-promises -W typescript/no-unsafe-type-assertion src"
+{
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint -c .oxlintrc.json src",
+    "verify": "npm run typecheck && npm run lint && npm run build && npm test"
+  }
+}
+```
+
+For a JavaScript project with its own lint, build and tests, omit the inapplicable compiler step. Neither example requires kit-lint if you keep your own lint command.
+
+```json
+{
+  "scripts": {
+    "verify": "npm run lint && npm run build && npm test"
+  }
+}
+```
+
+Run **`npm run verify`** before commit and in a required CI job on the candidate revision. Pass the same arguments to `sh "${CLAUDE_PLUGIN_ROOT}/scripts/land.sh" <task> npm run verify` on first landing and every retry. Follow [landing gates](../../references/landing.md#gates) for existing hooks and slow checks. Leave separate batch checks on their usual schedule.
+
+Keep raw output and exit status. A failure stops the chain. Report later steps as skipped. A missing tool or config fails setup. Check file coverage and plant a known violation when adopting a rule. Report excluded files, partial runs and optional checks left off separately from clean results.
+
+For advisory evidence, set `kit` to the checkout’s `plugins/kit` directory and run `bash "$kit/scripts/check-frontend.sh" src -- npm run verify` locally. The scan prints first. Review its candidates even when verification succeeds. Keep the scan outside the required script.
+
+## Optional typed lint
+
+Run the [verification fixtures](../../scripts/verify-frontend.mjs) and [isolated controls](../../scripts/typed-lint.mjs) from the kit checkout with Node 22+ and npm. This experiment sits outside the ordinary script test glob. It needs the helper even when you only want to test setup failure.
+
+```sh
+npm exec --yes --package=oxlint@1.98.0 --package=oxlint-tsgolint@7.0.2008 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/verify-frontend.mjs plugins/kit/scripts/typed-lint.mjs
+```
+
+To adopt the [trial severities](../../../../docs/features/frontend-diagnostics/typed-lint.md) in a TypeScript project with this template, run `npm install -D --save-exact oxlint@1.98.0 oxlint-tsgolint@7.0.2008`. Merge these scripts into the TypeScript example above. Keep using `npm run verify`. Floating promises now block and unsafe assertions warn.
+
+```json
+{
+  "scripts": {
+    "lint:typed": "oxlint -c .oxlintrc.json --type-aware -D typescript/no-floating-promises -W typescript/no-unsafe-type-assertion src",
+    "verify": "npm run typecheck && npm run lint && npm run lint:typed && npm run build && npm test"
+  }
+}
 ```
 
 Adjust `src` to match the project. Keep both the mode and rule flags. Either alone can exit successfully with the planted failures present. Check file coverage and verify a known failure before relying on this command. A missing helper is a setup failure. Review deliberate `void` calls for rejection handling and check runtime invariants before exempting assertions.

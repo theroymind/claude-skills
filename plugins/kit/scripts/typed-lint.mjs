@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, realpathSync, writeFileSync } from "node:fs";
-import { delimiter, dirname, join } from "node:path";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
-import { project } from "./frontend-fixture.mjs";
+import { copyOxlintWithoutHelper, project } from "./frontend-fixture.mjs";
 
 const floating = "typescript/no-floating-promises";
 const unsafe = "typescript/no-unsafe-type-assertion";
@@ -61,12 +61,7 @@ test("typed mode, rule selection and compiler diagnostics are independent", (t) 
 
 test("typed lint without its helper fails setup", (t) => {
 	const { cwd, files } = controls(t);
-	// Oxlint can resolve a sibling helper even when PATH is empty.
-	const bin = process.env.PATH.split(delimiter).map(dir => join(dir, "oxlint")).find(existsSync);
-	const modules = join(dirname(realpathSync(bin)), "..", "..");
-	for (const pkg of ["oxlint", "@oxlint"]) {
-		cpSync(join(modules, pkg), join(cwd, "node_modules", pkg), { recursive: true });
-	}
+	copyOxlintWithoutHelper(cwd);
 	const result = spawnSync(process.execPath, [
 		"node_modules/oxlint/bin/oxlint", "--type-aware", "-D", floating, ...files,
 	], { cwd, encoding: "utf8", env: { ...process.env, PATH: "" } });
