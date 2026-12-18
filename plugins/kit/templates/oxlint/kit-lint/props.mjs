@@ -1,16 +1,30 @@
-import { definition, isReactCall } from "./bindings.mjs";
+import { isReactCall, typeDefinitions } from "./bindings.mjs";
 
 function rendersJSX(node) {
 	switch (node?.type) {
 		case "JSXElement":
 		case "JSXFragment":
 			return true;
+		case "IfStatement":
 		case "ConditionalExpression":
 			return rendersJSX(node.consequent) || rendersJSX(node.alternate);
 		case "LogicalExpression":
 			return rendersJSX(node.left) || rendersJSX(node.right);
 		case "BlockStatement":
-			return node.body.some((statement) => statement.type === "ReturnStatement" && rendersJSX(statement.argument));
+			return node.body.some(rendersJSX);
+		case "ReturnStatement":
+			return rendersJSX(node.argument);
+		case "SwitchStatement":
+			return node.cases.some((branch) => branch.consequent.some(rendersJSX));
+		case "TryStatement":
+			return rendersJSX(node.block) || rendersJSX(node.handler?.body) || rendersJSX(node.finalizer);
+		case "ForStatement":
+		case "ForInStatement":
+		case "ForOfStatement":
+		case "WhileStatement":
+		case "DoWhileStatement":
+		case "LabeledStatement":
+			return rendersJSX(node.body);
 		default:
 			return false;
 	}
@@ -27,7 +41,7 @@ export function componentProps(context, check) {
 		seen.add(type);
 		switch (type.type) {
 			case "TSTypeReference":
-				return visit(definition(context, type.typeName));
+				return typeDefinitions(context, type.typeName).forEach(visit);
 			case "TSTypeAliasDeclaration":
 				return visit(type.typeAnnotation);
 			case "TSIntersectionType":
@@ -45,10 +59,16 @@ export function componentProps(context, check) {
 		}
 	}
 
+	function visitParameter(fn) {
+		const param = fn?.params?.[0];
+		const input = param?.type === "AssignmentPattern" ? param.left : param;
+		visit(input?.typeAnnotation?.typeAnnotation);
+	}
+
 	function component(fn) {
 		const name = fn.parent.type === "VariableDeclarator" ? fn.parent.id.name : fn.id?.name;
 		if (!/^[A-Z]/.test(name ?? "") || !rendersJSX(fn.body)) return;
-		visit(fn.params[0]?.typeAnnotation?.typeAnnotation);
+		visitParameter(fn);
 	}
 
 	return {
@@ -58,7 +78,7 @@ export function componentProps(context, check) {
 		CallExpression(call) {
 			if (!isReactCall(context, call, "forwardRef")) return;
 			visit(call.typeArguments?.params[1]);
-			visit(call.arguments[0]?.params?.[0]?.typeAnnotation?.typeAnnotation);
+			visitParameter(call.arguments[0]);
 		},
 	};
 }

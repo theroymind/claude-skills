@@ -7,7 +7,7 @@ review: pending
 depends_on: [assign-frontend-checks]
 summary: "Keep real violations visible without rejecting business data or local UI behaviour."
 created_at: 2026-12-18T05:00:13Z
-updated_at: 2026-12-18T05:07:36Z
+updated_at: 2026-12-18T05:28:27Z
 ---
 
 # Calibrate local Oxlint rules
@@ -90,3 +90,11 @@ done
 ```
 
 The enforcement fixture now uses a component. Running the wrapper on its source in isolation returned 1 with one line-one `shape-flag` candidate and one `kit/no-flag-props` error. Worktree enforcement, typed lint and separate typechecks were outside this run.
+
+### Review fixes, 18 December 2026
+
+Direct JSX returns inside control flow count only for the enclosing function. Defaulted inputs work on components and inline `forwardRef` callbacks. Lookup respects type and value shadowing, merged interfaces and React’s `default as` import. The effect rule skips local React `useRef` reads through `.current` in guards and values. A shadowing parameter’s ordinary `current` property still triggers the copy check. Ref aliases through assignments and indirect JSX returns remain outside this syntax check.
+
+Repeat the commands above with the new tests. For the red run, copy only the updated `rules.test.mjs` over the pre-repair template in scratch. That run failed 30 of 114 tests. The repaired copy passed all 114, both script suites passed all 13, and `git diff --check` passed. The modified AppBanner regained three errors, the branch/switch/default and merged/shadow/same-name groups regained nine each, and each React probe regained three. The DOM measurement example passed typecheck and lint.
+
+Both composer copies passed `tsc --noEmit -p .`. Oxlint 1.98.0 matched every pre-repair file, rule, line and column (66 errors before, exit 1, zero after, exit 0). Compared with `f9ab8fb`, only the two historical removals above remain. Toolbar lines 14–18 still fail and the item label at line 7 stays clear.

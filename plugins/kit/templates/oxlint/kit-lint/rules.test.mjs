@@ -21,10 +21,23 @@ for (const rule of ["no-text-props", "no-content-props", "no-flag-props"]) {
 			{ filename: component, code: `function format(data: ${fields}) { return data.title; }` },
 			{ filename: component, code: `type Input = ${fields}; function Panel<Input>(p: Input) { return <div/>; }` },
 			{ filename: component, code: `import { forwardRef } from 'other'; const Panel = forwardRef<Ref, ${fields}>(render);` },
+			{ filename: component, code: `function Panel(p: ${fields}) { function render() { return <div/>; } return null; }` },
+			{ filename: component, code: `type Input = ${fields}; function outer() {
+				interface Input { id: number } function Panel(p: Input) { return <div/>; }
+			}` },
 			{ filename: component, code: inline, settings: { kit: { allowProps: ["title", "lineItems", "showPrices"] } } },
 		],
 		invalid: [
 			{ filename: component, code: inline, errors: 1 },
+			{ filename: component, code: `function Panel(p: ${fields}) { if (p.showPrices) { return <div/>; } return null; }`, errors: 1 },
+			{ filename: component, code: `function Panel(p: ${fields}) { switch (p.title) { case 'a': return <></>; default: return null; } }`, errors: 1 },
+			{ filename: component, code: `const Panel = (p: ${fields} = defaults) => <div/>;`, errors: 1 },
+			{ filename: component, code: `import { forwardRef } from 'react';
+				const Panel = forwardRef(({ title }: ${fields} = defaults, ref) => <div/>);`, errors: 1 },
+			{ filename: component, code: `interface Input { id: number } interface Input ${fields}
+				function Panel(p: Input) { return <div/>; }`, errors: 1 },
+			{ filename: component, code: `type Input = ${fields}; function Panel(Input: Input) { return <div/>; }`, errors: 1 },
+			{ filename: component, code: `function Panel(p: Panel) { return <div/>; } type Panel = ${fields};`, errors: 1 },
 			{ filename: component, code: `import { forwardRef as wrap } from 'react'; type Input = Other & ${fields};
 				const Panel = wrap<Ref, Input>((props, ref) => <div/>);`, errors: 1 },
 		],
@@ -100,10 +113,27 @@ run("ui-boundary", {
 	],
 });
 
+for (const imports of ["type React = string; import React from 'react';", "import { default as React } from 'react';"]) {
+	const code = `${imports}
+		const Panel = React.forwardRef<Ref, { showSave: boolean }>((p, ref) => {
+			const [, change] = React.useState(false);
+			React.useEffect(() => change(p.showSave), [p.showSave]);
+			React.useImperativeHandle(ref, init);
+			return <div/>;
+		});`;
+	for (const rule of ["no-flag-props", "no-derived-state", "no-imperative-handle"]) {
+		run(rule, { valid: [], invalid: [{ filename: component, code, errors: 1 }] });
+	}
+}
+
 const hooks = "import React, { useEffect, useState } from 'react'; ";
 const state = hooks + "const [, setText] = useState(''); ";
+const measure = "import { useRef as ref, useState, useEffect } from 'react'; const box = ref(null); const [, recordHeight] = useState(0); ";
 run("no-derived-state", {
 	valid: [
+		measure + "useEffect(() => { if (box.current) recordHeight(box.current.offsetHeight); }, [text]);",
+		measure + "useEffect(() => { if (box.current) recordHeight(height); }, [height]);",
+		measure + "useEffect(() => recordHeight(box.current.offsetHeight), [text]);",
 		state + "useEffect(() => { const saved = localStorage.getItem(key); if (saved) setText(saved); }, [key]);",
 		state + "useEffect(() => setText(localStorage.getItem(key)), [key]);",
 		state + "useEffect(() => { setText('loading'); fetch(id).then(setText); }, [id]);",
@@ -119,6 +149,7 @@ run("no-derived-state", {
 		state + "useEffect(() => setFocus(field), [field]);",
 	],
 	invalid: [
+		{ code: measure + "function copy(box) { useEffect(() => recordHeight(box.current.offsetHeight), [box]); }", errors: 1 },
 		{ code: state + "useEffect(() => { if (initialText !== undefined) setText(initialText); }, [initialText]);", errors: 1 },
 		{ code: hooks + "const [, change] = React.useState(); React.useEffect(() => change(items.length), [items]);", errors: 1 },
 		{ code: `import { useEffect as effect, useState as state } from 'react';
@@ -161,6 +192,8 @@ run("no-imperative-handle", {
 		"import { useImperativeHandle } from 'other'; useImperativeHandle(ref, init);",
 		"import React from 'react'; function f(React) { React.useImperativeHandle(ref, init); }",
 		"import { useImperativeHandle as expose } from 'react'; function f(expose) { expose(ref, init); }",
+		"import type { default as React } from 'react'; React.useImperativeHandle(ref, init);",
+		"import { type default as React } from 'react'; React.useImperativeHandle(ref, init);",
 		"other.useImperativeHandle(ref, init);",
 	],
 	invalid: [
