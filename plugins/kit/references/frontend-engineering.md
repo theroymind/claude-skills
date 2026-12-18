@@ -6,7 +6,15 @@ The consumer is the code that assembles a screen, dialog or other interaction. R
 
 Every abstraction should earn the extra click. Ask what the reader gains by opening another file.
 
-These are kit’s design preferences across frameworks. The TSX and Vue examples illustrate the decisions. The [composer decision log](../evals/sources/composer/log.md#decisions) records earlier verdicts. Both composer trees are works in progress.
+Project requirements, file conventions and documented exceptions take precedence over these cross-framework defaults. The [composer decision log](../evals/sources/composer/log.md#decisions) records earlier verdicts. Both composer trees are works in progress.
+
+## Verify the interaction
+
+- Distinguish loading and failure from a successful load with no results. Show an empty state for collections that can be empty. Keep unknown values unknown so a failed load cannot become a zero total or a blank record the user can save.
+- When several inputs determine what appears, isolate the decision in a pure function returning a named outcome. The state owner gathers inputs and actions. The view maps the outcome to content. Keep simple conditions inline.
+- Guard every write in the action. Reject invalid or duplicate submissions, disable the controls while invalid or pending and allow retry after failure. Try a second entry point while the first request is pending.
+- Change inputs before a request finishes. Cancel obsolete work or ignore late results and errors so they cannot replace current state. On teardown release listeners, timers, subscriptions and animation loops. Remount and check that each event fires once.
+- Use native controls with accessible names and visible focus. Reach and operate them by keyboard. Label fields, name icon buttons by action and expose current state to assistive technology.
 
 ## Start with explicit behaviour
 
@@ -25,7 +33,9 @@ return (
 )
 ```
 
-Moving Save to a toolbar is a layout change. Move the button. A keyboard shortcut handled by the same editor can call `draft.save` directly too. The action checks eligibility and pending state so the shortcut respects the same rules as the button.
+Moving Save to a toolbar is a layout change. Move the button. A keyboard shortcut in the same editor calls the same guarded action. Neither needs a provider.
+
+Passing `canSave`, `onSave` and `showSave` through even one layout component gives the layout an API for saving. Bundling them into `config` keeps the dependency.
 
 ### Share a draft across independently placed parts
 
@@ -45,9 +55,7 @@ Keeping Save in both the toolbar and footer gives us a reason to share the wirin
 
 The caller still chooses placement and copy. Open two editors side by side. Saving from either control in the first editor must leave the second editor’s values and pending state untouched.
 
-Use direct wiring while one component can clearly connect its own controls to the draft. Introduce a scoped provider when independently placed parts need to coordinate. Structural parts such as a card header and footer can compose without shared state.
-
-Passing `canSave`, `onSave` and `showSave` through even one layout component gives the layout an API for saving. Bundling those props into `config` keeps the dependency. The caller can place the button directly, as above.
+Keep direct wiring while one component can connect its controls clearly. When independently placed parts coordinate, [scope the provider](#scope-state-to-the-interaction) to expose read-only state and named actions. Avoid reaching into children by ref or copying their state out through callbacks. Structural parts alone need no provider.
 
 ### Judge forwarding by responsibility
 
@@ -85,15 +93,15 @@ Every contract editor gets the rule without remembering to pass it. A new contra
 <ForwardMessageProvider message={message}>
   <ForwardMessageComposer />
   <MessagePreview message={message} />
-  <DialogActions>
+  <DialogFooter>
     <CopyMessageLink />
     <SaveDraftButton />
     <ForwardButton />
-  </DialogActions>
+  </DialogFooter>
 </ForwardMessageProvider>
 ```
 
-The dialog chooses which actions exist. `DialogActions` handles layout and leaves those choices visible. Replacing the whole group with `<ForwardMessageDialogActions />` costs a click just to discover what the dialog offers.
+The dialog chooses which actions exist. [DialogFooter](#compose-dialog-regions-explicitly) handles layout. Replacing the group with `<ForwardMessageDialogActions />` costs a click just to discover what the dialog offers.
 
 Keep a small composition inline while it reads clearly. Extract `ForwardMessageComposer` when recipient picking, formatting and input controls obscure the dialog. Readability alone can justify this component, even with one caller and no new state or behaviour. Adding a formatting option belongs in the composer. Removing Save Draft belongs in the dialog.
 
@@ -169,22 +177,7 @@ This counterexample makes the primitive responsible for each new arrangement.
 
 Prefer compound parts over named slots even when every dialog follows the same layout. The parts can own the styling and spacing. The caller shows which regions exist and what goes in them.
 
-```vue
-<DialogContent>
-  <DialogHeader>
-    <DialogTitle>Forward message</DialogTitle>
-  </DialogHeader>
-  <ForwardMessageComposer />
-  <MessagePreview :message="message" />
-  <DialogFooter>
-    <CopyMessageLink />
-    <SaveDraftButton />
-    <ForwardButton />
-  </DialogFooter>
-</DialogContent>
-```
-
-With `<template #footer>`, the caller supplies the actions and the frame decides where to render them. An explicit `<DialogFooter>` keeps placement visible too. A reader can see which actions follow the preview without opening the frame.
+In the [forwarding dialog](#let-each-file-explain-its-own-decisions), the reader can see which actions follow the preview. With Vue’s `<template #footer>` or a React `footer: ReactNode` prop, the caller supplies the actions but must open the frame to see their placement.
 
 ### Does the author need a component?
 
@@ -200,14 +193,8 @@ Reading context just to print a field the caller already has adds a lookup. A pr
 
 ## Judge the design by the next change
 
-Predict where a change belongs. Make it, verify the behaviour, then inspect which other interfaces had to change.
+Before choosing an API, sketch its caller and predict where the next edit belongs. Try the same change against a proposed repair. Which other interfaces would have to change?
 
-| Follow-up | What to check |
-|---|---|
-| Add an icon, then a shortcut hint, then replace the icon while saving. | The caller can change the content without extending the button API. |
-| Add a second Save control and open two editors. | Both controls in each editor target the same draft. Saving one draft leaves the other untouched. Invalid submissions stay blocked. |
-| Change approval requirements for contracts. | The contract owner changes. Ordinary documents and shared draft parts keep working. |
-| Remove Save Draft from the forwarding dialog. | The action list changes in the dialog. Formatting controls stay untouched. |
-| Add a formatting option. | The change stays inside the composer or its toolbar. The dialog still reads the same. |
+For example, add a shortcut hint to the [button](#separate-behaviour-from-presentation), then replace its icon while saving. Can the caller do both without extending the primitive?
 
-Tests can verify which draft was saved. A diff can show whether a layout component gained a save prop. Use judgment to decide whether the extra file made a responsibility easier to find. Fewer files, props or lines alone prove little.
+Tests can verify [draft isolation](#share-a-draft-across-independently-placed-parts). A diff can show whether a layout gained a save prop. Use judgment to decide whether another file made a responsibility easier to find. Fewer files, props or lines alone prove little.
