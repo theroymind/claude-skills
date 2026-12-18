@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T16:53:32Z
+updated_at: 2026-12-18T17:16:10Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -36,8 +36,9 @@ Diagnostics remain the first priority ahead of editor maintainability. The [comp
 12. [Align review and generation](tasks/align-scan-review.md) on the six previously restricted signals and remove the one-component-per-file grader.
 13. [Test composer writes](tasks/test-composer-writes.md) through Send, Forward and Enter. At `8198f81` all eight cases passed on the rewrite and caught [six isolated regressions](tasks/test-composer-writes.md#reproduce-the-failures) that passed typecheck and plain template lint.
 14. [Test asynchronous behaviour and shortcut cleanup](tasks/test-composer-async.md) in `dbe945a`. Sixteen tests caught eight isolated regressions and exposed three bugs in the rewrite. The [dependency comparison](tasks/test-composer-async.md#what-exhaustive-deps-adds) supports keeping lint separate from the behaviour tests.
+15. [Test accessible names and keyboard operation](tasks/test-composer-accessibility.md) in `6758efe`. Thirteen Chrome tests caught 14 isolated regressions. The rewrite now names both pickers and returns focus on Escape. The [Oxlint comparison](tasks/test-composer-accessibility.md#what-oxlint-found) identified a missed Tab stop and warnings on working controls.
 
-Next, test [accessible names and keyboard operation](tasks/audit-frontend-diagnostics.md#browser-observations) in each visible state. The [ranked gaps](portability-audit.md#highest-value-gaps) then cover hook order and list identity, followed by malformed boundary data. Compare existing tools before changing scan rules or template severities.
+Next, test [hook ordering and list identity](portability-audit.md#highest-value-gaps). Exercise conditional renders and check which record keeps an edit after rows move. Then test malformed boundary data. Compare existing tools against failures and valid alternatives before changing scan rules or template severities.
 
 Keep the advisory command separate. The [original sample](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) includes a useful delegation and an unrelated edit rule crossing the same panel. Neither path length nor a prop count decides ownership.
 
@@ -61,4 +62,5 @@ Rewriting all scripts, imposing a Node dependency on Git workflows, mandatory pr
 - [x] Review the proposed dispositions and their effect on UI, review and project adoption with Eric.
 - [x] Repeatable DOM tests check eligibility, duplicate sends, retry, pending edits and optional Forward notes through both buttons and Enter.
 - [x] Repeatable DOM tests check response order, visible failures, owner changes, independent inputs and shortcut cleanup. Compare the results with `react/exhaustive-deps`.
+- [x] Repeatable browser tests check accessible names, Tab order, activation, dismissal and form submissions. Compare the same controls with Oxlint.
 - [ ] Hand check: Eric judges whether the revised prop traces justify routine build or review use.

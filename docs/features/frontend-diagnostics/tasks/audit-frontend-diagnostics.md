@@ -7,7 +7,7 @@ review: none
 depends_on: [audit-promise-handling]
 summary: "Audit portable frontend diagnostics against alternative designs and observable failures."
 created_at: 2026-12-18T15:09:00Z
-updated_at: 2026-12-18T16:12:37Z
+updated_at: 2026-12-18T17:17:15Z
 ---
 
 # Audit frontend diagnostics across projects
@@ -76,7 +76,7 @@ A separate `--type-aware -W typescript/no-unsafe-return` trial added zero report
 
 ### Browser observations
 
-Chrome 159 through agent-browser 0.45.0, isolated local pages. These checks complement the DOM tests.
+Chrome 159 through agent-browser 0.45.0, isolated local pages. The [repeatable browser suite](test-composer-accessibility.md#run) now exercises these cases in the workspace and [compares the rendered controls with Oxlint](test-composer-accessibility.md#what-oxlint-found). The original observations follow.
 
 - In order, place a clickable div, a div with `role="button"`, click and empty key handlers, and a native button. Tab from the page start skipped both divs. Enter then Space on the native button incremented the click count to one then two.
 - In a form, prevent navigation and count submit events. Click Cancel with no type, Close with `type="button"`, then Save with `type="submit"`. Counts were 1, 1 and 2. An intentionally submitting button is valid.
@@ -104,7 +104,7 @@ oxlint -f json -W react/rules-of-hooks -W react/exhaustive-deps -W react/jsx-key
 
 ### Run the behaviour checks
 
-For ongoing work, [run both composer suites](test-composer-async.md#run). The [write tests](test-composer-writes.md) and [async tests](test-composer-async.md) exercise all four regressions through rendered controls. The scratch probes below record the original audit.
+For ongoing work, [run the composer suites](test-composer-accessibility.md#run). The [write tests](test-composer-writes.md) and [async tests](test-composer-async.md) exercise all four regressions through rendered controls. The scratch probes below record the original audit.
 
 In each disposable reworked copy, save the following as `writes.test.cjs`. The tests mount real Input and Send controls. They change the store to seed text, inject the submit operation, and mock fetch and timers for mention search. These are local checks for this audit. No application script, fixture or gate was installed.
 

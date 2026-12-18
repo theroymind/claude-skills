@@ -7,7 +7,7 @@ review: none
 depends_on: [test-composer-writes]
 summary: "Test overlapping requests, load failures and keyboard ownership through the composer."
 created_at: 2026-12-18T16:43:00Z
-updated_at: 2026-12-18T16:51:10Z
+updated_at: 2026-12-18T17:16:10Z
 ---
 
 # Test stale responses and shortcut cleanup
@@ -92,4 +92,4 @@ The fixture declares typecheck only. The unmodified template does not enable `re
 
 The [selected suites](../../../frontend-quality-handoff.md#verify-enforcement) passed 86 script tests and 114 plugin tests without skips. The six [write regressions](test-composer-writes.md#reproduce-the-failures) still failed the expected cases. The tracer fixture passed typecheck. The rewrite retained one advisory about the thread checkbox setter. The checkbox passes a boolean directly and none of these failures involves that update.
 
-The tests check DOM focus, canceled events, requests and rendered results. The stylesheet import is stubbed in the compiled copy. Native browser defaults, visual accessibility, real networking and downstream behaviour remain outside this evidence. No new delivery gate or paid evaluation. [Accessibility and keyboard operation](../portability-audit.md#highest-value-gaps) are next.
+The tests check DOM focus, canceled events, requests and rendered results. The stylesheet import is stubbed in the compiled copy. Native browser defaults, visual accessibility, real networking and downstream behaviour remain outside this evidence. No new delivery gate or paid evaluation. The [browser follow-up](test-composer-accessibility.md#run) loads the actual CSS and checks names, Tab order and activation.
