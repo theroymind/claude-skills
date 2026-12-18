@@ -31,6 +31,7 @@ When `HC_TERMINAL_ID` is set, launch authorized implementors, reviewers, and oth
 
    Omit `--strict-mcp-config` when the brief requires an MCP tool.
 
+   Start Codex interactively so Herdr can track its status and the user can steer it.
    Codex takes the role from the brief. When a workflow supplies a role file, give its absolute path in the brief.
 
    For Codex implementors, set `reasoning_effort=medium` by default. A task
@@ -39,7 +40,7 @@ When `HC_TERMINAL_ID` is set, launch authorized implementors, reviewers, and oth
 
    ```sh
    hc run --bg --json --parent "$parent" --name "$name" --cwd "$workdir" --label "task=$task" \
-     codex exec --config "model_reasoning_effort=\"$reasoning_effort\"" \
+     codex --config "model_reasoning_effort=\"$reasoning_effort\"" \
        --sandbox workspace-write --add-dir "$(dirname "$report")" \
      "Read the brief at $brief and write your report to $report."
    ```
