@@ -16,15 +16,35 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 Use the skills and scripts in this checkout. Installed skills and downstream projects were untouched and may differ from the source here. No paid model calls were made.
 
-### Next steps
+### Roadmap
 
-1. **Turn the retry reproduction into a regression test.** Run [the suite below](#verify-enforcement) first. In [frontend-enforcement.test.mjs](../plugins/kit/scripts/frontend-enforcement.test.mjs), change the current retry expectation and confirm it fails against the shipped script. After a gate failure, an unchanged retry with the same failing gate should keep the target at its original commit and preserve the task worktree. Cover a retry that omits the command too.
-2. **Fix the retry in [land.sh](../plugins/kit/scripts/land.sh) and document it in [landing.md](../plugins/kit/references/landing.md#gates).** The rebase succeeds before the gate fails, so the merge base alone cannot prove verification. Show that a correction followed by a passing gate can land and clean up. Keep the ordinary case of previously verified work on an unchanged target efficient. Treat the general policy for projects without a gate command as a separate decision.
-3. **Then return to frontend quality.** Start with [generation and review alignment](#after-enforcement). The original compiler report can stay open until there is new evidence. Whether agents follow the instructions still needs a separate evaluation.
+The goal is readable code that stays easy to change. The landing fix protects the workflow. The editor follow-ups test the original design goal. Work in the order below by default. Only a task’s `depends_on` entries are prerequisites.
+
+| Priority | Feature | Tasks in suggested order | Evidence to keep |
+|---|---|---|---|
+| 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) | A failing test against the shipped script, then a successful correction and a preserved fast path. |
+| 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Decide examples with Eric](features/frontend-guidance/tasks/settle-composition-examples.md) · [Align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md) | The same design survives generation and review for the same reasons. |
+| 3 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
+| 4 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Compare tools](features/frontend-diagnostics/tasks/assign-frontend-checks.md) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | Useful findings, false positives, misses and cost on both composer trees. |
+| 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
+| 6 | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) | [Agree on inputs and cost](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare results](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Change one factor at a time and report held-out results separately. |
+
+These notes record the plan. Implementation and paid evaluations need separate instructions. When a feature finishes, replace its row’s temporary note links with the result and commit. Carry the evidence into any open task that depended on it before removing completed notes.
+
+To work through one feature at a time with a review after each batch, use its command in a new session. Run only the selected line.
+
+```text
+/kit:orchestrate landing-retries manual
+/kit:orchestrate frontend-guidance manual
+/kit:orchestrate editor-maintainability manual
+/kit:orchestrate frontend-diagnostics manual
+/kit:orchestrate kit-installation-audit manual
+/kit:orchestrate frontend-model-comparison manual
+```
 
 ### Prompt for a fresh session
 
-> In `~/Development/claude-skills`, read `docs/frontend-quality-handoff.md` and `plugins/kit/references/landing.md`. Start with “Next steps”. Reproduce and fix the `land.sh` retry gap from `2d37c13`. Turn the current reproduction into a failing regression test first. Prove that a failed gate still blocks an unchanged retry, that omitting the command cannot bypass that failure, and that a corrected task can land after a passing gate. Preserve the normal path for already verified work. Keep changes in kit and the handoff, use disposable Git repositories, leave downstream projects untouched and make no paid model calls. Run the full local suite, report results and remaining gaps, and update the handoff.
+> Read the roadmap in `docs/frontend-quality-handoff.md` and the requested feature and task. Use the skills in this checkout. Start by explaining the current evidence, scope and intended changes. For the first task, read `plugins/kit/references/landing.md` and run the baseline suites below. Make the retry regression fail before changing the script. Use disposable Git repositories, keep downstream projects untouched and make no paid model calls. Run the full local suite after the fix. Report the changes, proof and remaining gaps here.
 
 ### Verify enforcement
 
@@ -91,14 +111,35 @@ The [scan regression tests](../plugins/kit/templates/oxlint/README.md#test-scan-
 
 For both trees, lint diagnostics matched standalone Oxlint and scan-only output matched `scan.sh`. The counts measure evidence for review. No paid model run tested whether agents follow the new reporting instructions or group duplicates correctly.
 
-### After enforcement
+### Which tool should do the work?
 
-These are proposals. The standard records the agreed design decisions.
+**Recommendation for discussion.** Keep Git operations and command execution simple. Let the question determine how much of the source a check needs to understand.
 
-1. **Align generation and review.** Link the standard from UI and composition review. Revisit the blanket wrapper ban, three-component context threshold and conflicting slot guidance. Check the dialog and Save examples in both directions.
-2. **Improve deterministic checks.** Use the `after` results to reduce declaration noise without losing useful evidence. Then consider the [advisory prop tracer](#proposed-experiment--trace-forwarded-props). Test mixed reads and forwarding before choosing where a trace ends.
-3. **Evaluate maintainability.** Give a fresh agent an unseen [follow-up change](../plugins/kit/references/frontend-engineering.md#judge-the-design-by-the-next-change). Verify behaviour and ask Eric to judge readability.
-4. **Compare models last.** First compare source, installed skills, copied rules and enabled checks. Preserve deliberate overrides. A `kit doctor` command is one possible implementation.
+| Question | Starting point | Boundary |
+|---|---|---|
+| Did the supplied checks pass on this worktree? | Git and a small shell driver such as [land.sh](../plugins/kit/scripts/land.sh) | Track outstanding verification explicitly. Keep this path usable in projects without Node. |
+| Did the compiler, tests or lint fail? | The project’s own commands | Preserve diagnostics and exit status. Report a broken or missing tool separately from a clean run. |
+| Is this syntax present in code? | Existing lint rules, then a small syntax rule when needed | Parse a file once per tool. Account for project exceptions. |
+| Does this value reach a control through unrelated components? | A read-only Node command using TypeScript project information | Resolve bindings, imports and aliases. Include local reads, source locations and unknowns. |
+| Did Save affect only the intended draft? | An executable interaction test | Observe the saved identity and values through the real controls. |
+| Does the abstraction earn its cost? | A reviewer and a reader using examples and a follow-up diff | Keep the architectural verdict with the reader. |
+
+**Small local experiment at `d14ad84`.** A disposable Git project held six TSX files. Each file went through the scanner’s `shape-flag` check, the template’s [no-flag-props](../plugins/kit/templates/oxlint/kit-lint/no-flag-props.mjs) rule with Oxlint 1.98.0 and a temporary TypeScript 5.9.3 probe. The probe inspected property signatures and resolved the member type. It did not infer whether a member was a component prop.
+
+| TSX input | Shell scan | Kit lint | TypeScript found a boolean member |
+|---|---|---|---|
+| `showToolbar: boolean` in component props | Flag | Flag | Yes |
+| `showToolbar:boolean` | Miss | Flag | Yes |
+| Line break after the colon | Miss | Flag | Yes |
+| Comment containing the same declaration | Flag | Clear | No |
+| `showToolbar: Visible` with `type Visible = boolean` | Miss | Miss | Yes |
+| Unrelated `ServerResponse` field in the TSX file | Flag | Flag | Yes |
+
+Text matching depends on formatting. Syntax distinguishes comments from declarations. Resolving a type handles the alias. Deciding whether the field controls UI still requires checking where it is used.
+
+The repository’s [standards check](../standards-check.mjs) already loads TypeScript from a project and walks one file. The proposed tracer needs the surrounding project too. It must resolve the consumer of a prop even when the diff only touches an intermediate component.
+
+Keep [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh) as the entry point for now. Preserve the existing scanner’s coverage in projects without kit-lint while comparing replacements on fixtures. Retire duplicate checks only after measuring the gaps. Keep the [prop tracer](#proposed-experiment--trace-forwarded-props) separate until it earns its setup and runtime cost. A switch from shell to JavaScript with the same regular expressions would retain the same blind spots.
 
 ## Research background
 
