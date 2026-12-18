@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '../../ui/Button';
 import { IconButton } from '../../ui/IconButton';
 import { Popover } from '../../ui/Popover';
@@ -19,6 +19,7 @@ function tomorrowAtNine() {
 export function Schedule() {
   const canSubmit = useComposer(selectCanSubmit);
   const submit = useComposer((state) => state.submit);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   function sendAt(date: Date) {
@@ -28,8 +29,15 @@ export function Schedule() {
 
   return (
     <>
-      <IconButton icon="chevron-down" aria-label="Schedule" disabled={!canSubmit} onClick={() => setIsOpen(true)} />
-      <Popover isOpen={isOpen} onClose={() => setIsOpen(false)} placement="top-end">
+      <IconButton
+        ref={trigger}
+        icon="chevron-down"
+        aria-label="Schedule"
+        aria-expanded={isOpen}
+        disabled={!canSubmit}
+        onClick={() => setIsOpen(true)}
+      />
+      <Popover triggerRef={trigger} aria-label="Schedule message" isOpen={isOpen} onClose={() => setIsOpen(false)} placement="top-end">
         <Button variant="ghost" onClick={() => sendAt(inOneHour())}>In one hour</Button>
         <Button variant="ghost" onClick={() => sendAt(tomorrowAtNine())}>Tomorrow at 9:00</Button>
       </Popover>

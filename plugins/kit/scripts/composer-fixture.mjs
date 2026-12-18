@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { delimiter, dirname, join } from "node:path";
+import { join } from "node:path";
 import { before } from "node:test";
-import { project } from "./frontend-fixture.mjs";
+import { compiler, composerProject } from "./composer-project.mjs";
 
-// As in the tracer tests, use the scratch install behind npm's tsc on PATH.
-const tsc = process.env.PATH.split(delimiter).map(dir => join(dir, "tsc")).find(existsSync);
-assert.ok(tsc, "missing fixture tsc on PATH");
-const compiler = realpathSync(tsc);
 const require = createRequire(compiler);
 const { JSDOM } = require("jsdom");
 const { act, createElement: h } = require("react");
@@ -18,11 +14,7 @@ export { act };
 let ChannelView, App;
 
 before(t => {
-	const source = process.env.COMPOSER_FIXTURE || join(import.meta.dirname, "../evals/sources/composer/after");
-	const cwd = project(t, false);
-	symlinkSync(join(dirname(compiler), "../.."), join(cwd, "node_modules"));
-	cpSync(join(source, "src"), join(cwd, "src"), { recursive: true });
-	cpSync(join(source, "tsconfig.json"), join(cwd, "tsconfig.json"));
+	const cwd = composerProject(t);
 	execFileSync(compiler, [
 		"-p", "tsconfig.json", "--noEmit", "false", "--outDir", "out", "--module", "commonjs", "--moduleResolution", "node",
 	], { cwd, stdio: "inherit" });

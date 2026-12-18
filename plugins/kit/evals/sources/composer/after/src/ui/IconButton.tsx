@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 import { Icon, type IconName } from './Icon';
 
-type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
+type Props = Omit<ComponentPropsWithRef<'button'>, 'children'> & {
   icon: IconName;
   isActive?: boolean;
 };
