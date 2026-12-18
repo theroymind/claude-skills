@@ -9,11 +9,15 @@ Build UI **composed**: small primitives that know nothing about domain, assemble
 
 Before choosing an API, read project instructions, the project UI skill and relevant examples and exceptions in the [review profile](../review/references/profile.md#applying-it) at the [project location](../../references/artifacts.md). Check Exemplars for patterns to follow or avoid. Inspect two or three nearby primitives and their callers. Project rules and exceptions take precedence over kit defaults.
 
-**Language rule.** Before writing, for each file you will touch whose path matches kit [language rule](../../rules/) by its `paths` frontmatter, read project's copy in `.claude/rules/kit/` when it has one, else kit's. It holds framework's form of what follows, and its rules bind as these do.
+## Language rules
+
+Apply the [frontend engineering standard](../../references/frontend-engineering.md) to UI first. For each file, follow every [kit rule](../../rules/) matching its `paths`, with one exception. Select [React](../../rules/tsx.md) for React components and hooks only, regardless of path. Check imports and calls (including custom hooks in `.ts` or `.js`) or the file's JSX runtime, which can supply React implicitly. A `use` prefix, JSX alone or React elsewhere in the project is insufficient.
+
+Read each selected rule from `.claude/rules/kit/` when present, otherwise from kit. Respect documented project overrides, including changes to scope. An old copy's broader globs alone don't establish intent. Flag stale conflicts and leave copies untouched.
 
 ## Composition
 
-Read the [frontend engineering standard](../../references/frontend-engineering.md). Sketch the caller before choosing the API. Show what the caller can change and who owns each rule. Name the next likely edit and where you expect to make it.
+Sketch the caller before choosing the API. Show what the caller can change and who owns each rule. Name the next likely edit and where you expect to make it.
 
 - Put styling cases in variants. Let callers place [regions](../../references/frontend-engineering.md#compose-dialog-regions-explicitly) and loop over parts directly.
 
@@ -77,10 +81,16 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 - No import points at layer above, and no screen imports another screen.
 - No component writes state it doesn't own, and no effect keeps state in sync.
 - Lists of domain records use stable IDs as keys, and markup holds no logic past single call.
-- Language rule for every touched file was read, and no part reads shared state just to print a value the caller holds.
+- Every applicable [language rule](#language-rules) was read before writing, and no part reads shared state just to print a value the caller holds.
 - [Verify the interaction](../../references/frontend-engineering.md#verify-the-interaction) and compare the actual API with the [predicted edit](../../references/frontend-engineering.md#judge-the-design-by-the-next-change).
-- For touched `.ts`, `.tsx` or `.jsx` files, run `bash "<skill folder>/../../scripts/check-frontend.sh" PATH...`. Use `${CLAUDE_SKILL_DIR}` for `<skill folder>`, or folder holding this file when unexpanded. Append `--` and project's read-only lint command whenever available.
+- Run [scan and project lint](#scan-and-project-lint) for touched files.
 - Check [advisory scan coverage](../../templates/oxlint/README.md#scan-coverage) separately from project lint. When Node or Oxlint is missing, report scan unavailable and inspect affected files. For incomplete scans, name gaps and retain candidates.
 - Inspect each candidate against project conventions, exceptions and actual use. Fix violations of project requirements. Change code for an advisory match only when you can name the behaviour at risk or a specific edit the fix makes easier. Otherwise keep the code and briefly say why. Group duplicates by cause and dismissals by reason.
 - Use the adopted [project verification command](../../templates/oxlint/README.md#project-verification) before commit. All required gates pass. Distinguish skipped optional checks and incomplete coverage from clean results. Check suggested fixes against ownership and caller choices. Report any unresolved conflict or gate that couldn't run and why.
 - User verifies visuals, and you tell them so.
+
+## Scan and project lint
+
+Run available read-only project lint across all relevant files, including Vue and JavaScript, even without `kit-lint`. Include typed lint only when selected by the project.
+
+For `.ts`, `.tsx` or `.jsx`, run `bash "<skill folder>/../../scripts/check-frontend.sh" PATH...`. Use `${CLAUDE_SKILL_DIR}` for `<skill folder>`, or the skill's directory when unexpanded. Append `--` and the lint command with its full scope, even for mixed changes. Run lint directly when there's no scan or it fails to launch lint. Report coverage gaps separately.

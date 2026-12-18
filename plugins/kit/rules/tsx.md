@@ -2,13 +2,11 @@
 paths:
   - "**/*.tsx"
   - "**/*.jsx"
-  - "**/use*.ts"
-  - "**/use*.js"
 ---
 
 # React
 
-How to write React components and hooks that render once per change and read as outline. Project's `CLAUDE.md` wins where it differs: its design system, data library and store decide concrete components, and its rules on those come first.
+Apply only to React components and hooks, including hooks without JSX. Other JSX runtimes have their own conventions. Project's `CLAUDE.md` wins where it differs: its design system, data library and store decide concrete components, and its rules on those come first.
 
 ## Effects are for what React can't see
 
