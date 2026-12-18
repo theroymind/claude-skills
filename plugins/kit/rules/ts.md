@@ -6,7 +6,7 @@ paths:
 
 # TypeScript
 
-How to write TypeScript compiler can still check. Project's `CLAUDE.md` wins where it differs: project that chose schema library, naming scheme or `enum` on purpose keeps that choice.
+Follow the project's `CLAUDE.md`, lint rules and formatter. Use this guidance where the project leaves a choice.
 
 ## Keep checker on
 
@@ -21,7 +21,7 @@ How to write TypeScript compiler can still check. Project's `CLAUDE.md` wins whe
 
 ## Promises
 
-- **Await, return or catch every promise.** `.then()` with no `.catch()` fails as empty `catch` does: nothing happens and nobody is told.
+- **Handle rejected promises.** Handle failure where the app can respond, or propagate it to a caller that will. If a callback's result is ignored, handle rejection in the callback unless the operation already does. `void` only discards the result.
 - **Clear in-flight flag in `finally`.** Flag cleared after `try/catch` works only while `catch` swallows. First rethrow or early return leaves it set forever.
 
 ## Files
