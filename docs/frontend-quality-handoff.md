@@ -1,6 +1,6 @@
 # Handoff — Teaching kit to produce readable, composable frontends
 
-17 December 2026 · `claude-skills` · Scan regression reproduced at `24395fe`
+17 December 2026 · `claude-skills` · Enforcement suite pushed to `master` in [`2d37c13`](https://github.com/theroymind/claude-skills/commit/2d37c1353f68667e9242ea6305692aaccadb57ef)
 
 ## Start here
 
@@ -8,31 +8,72 @@ Work in `~/Development/claude-skills`. The product is **kit**, used across Eric�
 
 ### Where we left off
 
-**Scan coverage is restored. Verify enforcement next.** We know the checks can surface problems. We still need to establish which failures stop work before a commit or landing.
+**Next priority — close the landing retry gap.** The scan fix shipped in `6f139d4`. The enforcement suite in `2d37c13` reproduces all five cases against the workflow at `4952662`. All 13 script tests and 40 plugin tests passed. The suite currently **expects the bypass**. After the first `land.sh` invocation stopped, retrying without a fix landed the exact rejected commit in all four failing cases. No gate policy changed.
+
+Both composer trees passed typecheck. The original report still needs a checkout, command and first diagnostic. The shipped Oxlint template uses no type-aware rules. Running the project compiler separately still depends on the project or agent. Scan candidates remain advisory.
 
 The [frontend engineering standard](../plugins/kit/references/frontend-engineering.md) records the agreed Save, contract, forwarding and message decisions. Both composer trees are works in progress. Use the explicit decisions when a fixture differs. The README links to the standard. Generation and review guidance still need alignment.
 
-Use the skills and scripts in this checkout. Installed skills and downstream projects were untouched and may differ from the source here.
+Use the skills and scripts in this checkout. Installed skills and downstream projects were untouched and may differ from the source here. No paid model calls were made.
+
+### Next steps
+
+1. **Turn the retry reproduction into a regression test.** Run [the suite below](#verify-enforcement) first. In [frontend-enforcement.test.mjs](../plugins/kit/scripts/frontend-enforcement.test.mjs), change the current retry expectation and confirm it fails against the shipped script. After a gate failure, an unchanged retry with the same failing gate should keep the target at its original commit and preserve the task worktree. Cover a retry that omits the command too.
+2. **Fix the retry in [land.sh](../plugins/kit/scripts/land.sh) and document it in [landing.md](../plugins/kit/references/landing.md#gates).** The rebase succeeds before the gate fails, so the merge base alone cannot prove verification. Show that a correction followed by a passing gate can land and clean up. Keep the ordinary case of previously verified work on an unchanged target efficient. Treat the general policy for projects without a gate command as a separate decision.
+3. **Then return to frontend quality.** Start with [generation and review alignment](#after-enforcement). The original compiler report can stay open until there is new evidence. Whether agents follow the instructions still needs a separate evaluation.
 
 ### Prompt for a fresh session
 
-> Read `docs/frontend-quality-handoff.md` and `plugins/kit/references/frontend-engineering.md` in this checkout. Start with “Verify enforcement” below. Investigate the reported typecheck failure, audit type-aware linting and build a repeatable local test for the five cases. Trace which failures actually block work. Keep changes in kit and leave downstream projects alone. Use temporary fixtures and no paid model calls. Report commands, results, ownership of failures and anything still unproven.
+> In `~/Development/claude-skills`, read `docs/frontend-quality-handoff.md` and `plugins/kit/references/landing.md`. Start with “Next steps”. Reproduce and fix the `land.sh` retry gap from `2d37c13`. Turn the current reproduction into a failing regression test first. Prove that a failed gate still blocks an unchanged retry, that omitting the command cannot bypass that failure, and that a corrected task can land after a passing gate. Preserve the normal path for already verified work. Keep changes in kit and the handoff, use disposable Git repositories, leave downstream projects untouched and make no paid model calls. Run the full local suite, report results and remaining gaps, and update the handoff.
 
 ### Verify enforcement
 
-1. **Locate the typecheck failure.** Its original command, diagnostic and owning checkout remain unconfirmed. Start with temporary copies of [before](../plugins/kit/evals/sources/composer/before/package.json) and [after](../plugins/kit/evals/sources/composer/after/package.json). Both define `npm run typecheck` as `tsc --noEmit`. Install each fixture’s dependencies separately. Record the versions, command, exit status and first diagnostic. If neither reproduces the report, leave its origin open and continue with the controlled cases.
-2. **Trace the gates.** Read [build](../plugins/kit/skills/build/SKILL.md), [UI](../plugins/kit/skills/ui/SKILL.md), [landing gates](../plugins/kit/references/landing.md#gates) and [land.sh](../plugins/kit/scripts/land.sh). Compare the [Oxlint config](../plugins/kit/templates/oxlint/.oxlintrc.json) with the command actually run. Identify which rules use type information and whether the workflow runs the TypeScript compiler separately.
-3. **Test one failure at a time.** Reuse the temporary project setup in [check-frontend.test.mjs](../plugins/kit/scripts/check-frontend.test.mjs). Exercise the relevant command and its caller. Use a disposable Git repository for any landing test.
+Run from the repository root with Bash, Git, Node 22+ and npm. The first run needs npm registry access or cached tools. With both pinned tools on `PATH`, the `node --test` portion works offline.
 
-| Case | Evidence to collect |
-|---|---|
-| TypeScript error | Assign a string to a number. Identify which command rejects it and whether work can continue. |
-| Built-in lint violation | Use an explicit `any`. Confirm `typescript/no-explicit-any` runs. |
-| Custom lint violation | Use `showToolbar: boolean` in a TSX props type. Confirm `kit/no-flag-props` runs. |
-| Broken lint setup | Supply a missing config. Preserve the failure reason and distinguish it from rule violations. |
-| Clean implementation | Confirm each required command actually checked the fixture and passed. |
+```sh
+npm exec --yes --package=oxlint@1.98.0 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/*.test.mjs
+```
 
-**Done when** one documented local command reproduces the five outcomes. For each, report the diagnostic, exit status and whether the workflow blocked, continued or left the decision to an agent. Separate executable behaviour from instructions that still need an agent evaluation. Keep advisory scan candidates separate from gate failures.
+All 13 tests passed on Node 26.15.1, npm 11.21.3 and Git 2.54.0. They cover [five scan regressions](../plugins/kit/scripts/check-frontend.test.mjs), [five enforcement cases and three landing controls](../plugins/kit/scripts/frontend-enforcement.test.mjs). Both suites share the [temporary project setup](../plugins/kit/scripts/frontend-fixture.mjs). The 40 [plugin tests](../plugins/kit/templates/oxlint/kit-lint/rules.test.mjs) also passed with `node --test kit-lint/rules.test.mjs` in a temporary template copy with Oxlint installed.
+
+#### Reported typecheck failure
+
+**Still unattributed.** `npm run typecheck` (`tsc --noEmit`) exited **0** with no diagnostic in separate temporary copies of [before](../plugins/kit/evals/sources/composer/before/package.json) and [after](../plugins/kit/evals/sources/composer/after/package.json). Each copy had its own install using `npm install --ignore-scripts --no-fund --no-audit`. A second run with `npm run --silent typecheck -- --listFiles` listed 30 project source files before and 90 after.
+
+`npm ls --depth=0` and `./node_modules/.bin/tsc --version` confirmed TypeScript 5.9.3, React and React DOM 19.3.1, `@types/react` 19.3.4 and `@types/react-dom` 19.3.0 in both. Only `after` uses Zustand, resolved to 5.1.0. The fixtures have ranges and no lockfiles.
+
+An earlier local eval reported missing dependencies and registry access problems. The [review scaffold](../plugins/kit/evals/review-ui-clean-composer/scaffold.sh) deliberately omits installation and removes the typecheck instruction. Neither identifies the original checkout, command or first diagnostic. Those are still needed to assign ownership.
+
+#### Five isolated cases
+
+Each disposable repository contains one `Draft.tsx` in the TypeScript project. The test runs `npm run --silent typecheck -- --listFiles`, `npm run --silent lint -- -f json Draft.tsx` and [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh) with that lint command after `--`. It compares the scan with standalone [scan.sh](../plugins/kit/scripts/scan.sh). The scan exited **0** every time.
+
+| Case | Typecheck | Lint / wrapper | Advisory scan | Fixture hook / first landing after rebase |
+|---|---|---|---|---|
+| String assigned to number | 2 · `Draft.tsx(1,14)` TS2322, type 'string' is not assignable to type 'number' | 0 / 0 | `declarations` | 1 / 1 blocked |
+| Explicit `any` | 0 | 1 / 1 · `typescript/no-explicit-any` | `any`, `declarations` | 1 / 1 blocked |
+| `showToolbar: boolean` in TSX props | 0 | 1 / 1 · `kit/no-flag-props` | `shape-flag`, `declarations` | 1 / 1 blocked |
+| Clean source with `-c missing.json` | 0 | 1 / 1 · `Failed to parse config …/missing.json`, `NotFound`, no rule diagnostics | None | 1 / 1 blocked |
+| Clean TSX | 0 | 0 / 0 · no diagnostics | None | 0 / 0 committed and landed |
+
+The compiler listed the actual file. Scan reported one input and Oxlint reported `number_of_files: 1` on clean code. The wrapper preserved the missing-config error verbatim. Exit 1 alone cannot distinguish setup failure from a lint violation.
+
+#### What blocks the workflow
+
+- **Commit.** The test supplies its own pre-commit hook for one Git invocation. It runs typecheck first, then scan and lint if typecheck passes. A failed command blocked that commit. Without the hook, Git accepted all four failures. Kit supplies no automatic frontend hook.
+- **Landing.** [land.sh](../plugins/kit/scripts/land.sh#L41-L58) ran that same supplied command only when the target moved after the fork. On failure it exited 1, kept the rebased task worktree and left the target unchanged. Retrying with the same command skipped the gate because the target was now the task's parent. The test compares commit IDs to prove the rejected commit landed. A fresh unchanged target also skipped a supplied gate. A moved target with no command landed unchecked. With lint alone, the gate ran and the type error landed.
+- **Agent compliance.** [Build](../plugins/kit/skills/build/SKILL.md) requires project tests, build, typecheck where available and lint before committing. [Implement](../plugins/kit/skills/implement/SKILL.md) and [orchestrate](../plugins/kit/skills/orchestrate/SKILL.md#verifying) rely on agents to choose and verify the gates, fix failures and recheck. [Landing guidance](../plugins/kit/references/landing.md#gates) trusts earlier runs, defers slow checks until after landing and excludes Stack tasks from `land.sh`. The script has no record of earlier success.
+- **Advisory review.** [UI](../plugins/kit/skills/ui/SKILL.md#done-when) asks for the project lint command when available and requires each scan candidate to be fixed or explained. [Review](../plugins/kit/skills/review/SKILL.md#extra-lenses) appends read-only lint for kit-lint projects, retains errors or reports unavailable lint, and verifies scan candidates separately. The wrapper runs only the command supplied after `--`. No agent evaluation tested compliance, and downstream hooks and CI were outside scope.
+
+#### Type-aware lint audit
+
+The [adoption instructions](../plugins/kit/templates/oxlint/README.md#adopt) recommend `"lint": "oxlint"`. With Oxlint 1.98.0, `oxlint --print-config` showed 16 enabled rules and the default correctness category disabled in the [config](../plugins/kit/templates/oxlint/.oxlintrc.json). Matching the six built-ins against `oxlint --rules -f json` showed `type_aware: false` for both React rules, both JSX accessibility rules and TypeScript's `no-explicit-any` and `no-non-null-assertion`. The ten [kit rules](../plugins/kit/templates/oxlint/kit-lint/index.mjs) use syntax, paths and settings. Neither the template nor the wrapper enables compiler diagnostics. The separate compiler run comes from the project or agent.
+
+Separate controls used `oxlint-tsgolint@7.0.2008` alongside Oxlint in a temporary copy. The five-case command needs no type-aware helper.
+
+- On the bad assignment, `oxlint --type-aware -f json Draft.tsx` exited 0. Adding `--type-check` exited 1 with `typescript(TS2322)`. Without the helper, type-aware mode failed to start. `--type-check` alone required type-aware mode.
+- On `Promise.resolve(1)`, the template passed. Adding just `--type-aware` or just `-D typescript/no-floating-promises` also passed. Using both exited 1 with `typescript(no-floating-promises)`, confirming that a typed rule could run.
+- Changing the direct boolean to `type Visible = boolean` and `showToolbar: Visible` passed plain and type-aware lint. [no-flag-props](../plugins/kit/templates/oxlint/kit-lint/no-flag-props.mjs) checks for a literal `TSBooleanKeyword`.
 
 ### What the scan fix verified
 
@@ -40,13 +81,7 @@ At `24395fe`, review skipped the scan when kit-lint ran. The [coverage inventory
 
 [Review](../plugins/kit/skills/review/SKILL.md) and [UI](../plugins/kit/skills/ui/SKILL.md) now use [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh). It runs the full [scan](../plugins/kit/scripts/scan.sh) first, then the optional project command after `--`. It preserves lint output and exit status. Distinct scan checks on one line survive. Review counts each pass separately, groups findings by cause and groups dismissals by reason.
 
-Run the regression suite from the repository root with Bash, Node 22+ and npm.
-
-```sh
-npm exec --yes --package=oxlint@1.98.0 -- node --test plugins/kit/scripts/check-frontend.test.mjs
-```
-
-All five regression tests passed with Node 26.15.0 and Oxlint 1.98.0. They cover lint violations, scan without kit-lint, passing lint with scan candidates, clean input and a broken config. Oxlint exited 1 for both violations and a missing config. The diagnostics distinguish them. All 40 [plugin tests](../plugins/kit/templates/oxlint/kit-lint/rules.test.mjs) also passed with `node --test kit-lint/rules.test.mjs` in a temporary copy of the template with Oxlint installed.
+The [scan regression tests](../plugins/kit/templates/oxlint/README.md#test-scan-and-lint-together) originally passed with Node 26.15.0 and Oxlint 1.98.0. They cover lint violations, scan without kit-lint, passing lint with scan candidates, clean input and a broken config. The [enforcement command](#verify-enforcement) includes those tests.
 
 | Composer target | Lint errors | Scan candidates | Observation |
 |---|---:|---:|---|
