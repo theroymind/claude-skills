@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:54:08Z
+updated_at: 2026-12-18T06:04:55Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -25,9 +25,8 @@ Diagnostics remain the first priority ahead of editor maintainability. The [comp
 3. [Trial typed rules](tasks/evaluate-typed-lint.md) independently before changing defaults.
 4. [Verify delivery](tasks/verify-frontend-delivery.md) using an explicit adoption pattern.
 5. [Trace props](tasks/trace-forwarded-props.md) and [judge the paths](tasks/validate-prop-traces.md) against the diff and lint alone.
-
 6. [Resolve spreads](tasks/resolve-prop-spreads.md) and [group routes](tasks/group-prop-routes.md) around the decision a reviewer needs to see.
-7. [Reassess the evidence](tasks/reassess-prop-traces.md) using the same trees, file filters and additional controls. Leave integration open.
+7. [Reassessment](tasks/reassess-prop-traces.md) and [measured comparison](../../../plugins/kit/evals/results-summaries/revised-prop-traces.md) at `af1953e`. Keep routine integration open.
 8. [Assessment](tasks/assess-enforcement-gaps.md) and [ranked follow-ups](enforcement-gaps.md). Fix false clean shell reports first. Keep both overlapping checks and leave typed lint opt-in.
 
 Keep the advisory command separate. The [original sample](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) includes a useful delegation and an unrelated edit rule crossing the same panel. Neither path length nor a prop count decides ownership.
@@ -44,6 +43,6 @@ Rewriting all scripts, imposing a Node dependency on Git workflows, mandatory pr
 - [x] Each typed rule has measured benefits, costs, exceptions and a proposed severity.
 - [x] An adopting project can enforce the same required checks locally and in CI.
 - [x] One command reproduces a real forwarded path and a clean example.
-- [ ] The revision preserves distinct sites, shows guards and qualifies spread evidence on real and synthetic cases.
+- [x] The revision preserves distinct sites, shows guards and qualifies spread evidence on real and synthetic cases.
 - [x] Remaining deterministic checks have a ranked assessment with repeatable evidence.
 - [ ] Hand check: Eric judges whether the revised prop traces justify routine build or review use.

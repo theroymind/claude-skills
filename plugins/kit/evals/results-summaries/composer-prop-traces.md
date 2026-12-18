@@ -1,5 +1,7 @@
 # Composer prop traces
 
+**Historical verdict.** Eric chose revision. See the [new evidence and pending decision](revised-prop-traces.md). The original evaluation follows.
+
 **Revise before routine review.** Keep the standalone command available for a changed intermediary. Filtering to ThreadPanel reduced 92 and 87 paths to five and four, retaining the caller and an unchanged edit decision missing from the diff. Full output buries that gain. Group repeated routes while preserving render sites, show guards beside reads and distinguish a possible spread destination from a confirmed read. Keep ownership a human decision.
 
 ## What the reviewer gains
@@ -37,7 +39,7 @@ Three sequential launches per command and tree on macOS arm64, Node 26.15.1, Typ
 
 ## Reproduce c49cdbb
 
-From the checkout root use the [comparison setup](../../../../docs/features/frontend-diagnostics/comparison.md#reproduce-the-composer-measurements) for kit, scratch, pinned dependencies and copied templates. Use a shell without errexit. The diff exits 1 for differences and before lint exits 1 on every run. After lint and all traces exit 0.
+Use a temporary archive of `c49cdbb` for the original tracer and tests. From its root use the [comparison setup](../../../../docs/features/frontend-diagnostics/comparison.md#reproduce-the-composer-measurements) for kit, scratch, pinned dependencies and copied templates. Use a shell without errexit. The diff exits 1 for differences and before lint exits 1 on every run. After lint and all traces exit 0.
 
 ```sh
 export PATH="$scratch/node_modules/.bin:$PATH"
