@@ -1,9 +1,9 @@
 ---
 type: feature
-status: todo
+status: in_progress
 summary: "Use one set of decisions about ownership, composition and readability across frontend skills."
 created_at: 2026-12-18T03:25:01Z
-updated_at: 2026-12-18T03:25:01Z
+updated_at: 2026-12-18T03:53:48Z
 ---
 
 # Align UI generation and review

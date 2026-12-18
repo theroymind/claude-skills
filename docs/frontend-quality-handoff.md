@@ -10,7 +10,7 @@ Work in `~/Development/claude-skills`. The product is **kit**, used across Eric�
 
 **Next priority — discuss the [composition examples](features/frontend-guidance/tasks/settle-composition-examples.md) with Eric.** Start with wrappers and encapsulation in the forwarding dialog. Take one decision at a time. Record each verdict with a counterexample before editing generation or review guidance. Leave analysis tooling for its own feature.
 
-**Landing retries fixed locally.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature review is pending.
+**Landing retries fixed on the local branch `guard-landing-retries` in `f71c1c4`.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature review and integration into `master` are pending.
 
 Both composer trees passed typecheck. The original report still needs a checkout, command and first diagnostic. The shipped Oxlint template uses no type-aware rules. Running the project compiler separately still depends on the project or agent. Scan candidates remain advisory.
 
@@ -24,8 +24,8 @@ The goal is readable code that stays easy to change. The landing fix protects th
 
 | Priority | Feature | Tasks in suggested order | Evidence to keep |
 |---|---|---|---|
-| 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · implemented | [14 script and 40 plugin tests passed](#landing-retry-results). |
-| 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Decide examples with Eric](features/frontend-guidance/tasks/settle-composition-examples.md) · [Align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md) | The same design survives generation and review for the same reasons. |
+| 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · `f71c1c4` | [14 script and 40 plugin tests passed](#landing-retry-results). |
+| 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Decide examples with Eric](features/frontend-guidance/tasks/settle-composition-examples.md) · discussion in progress · [Align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md) | The same design survives generation and review for the same reasons. |
 | 3 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
 | 4 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Compare tools](features/frontend-diagnostics/tasks/assign-frontend-checks.md) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | Useful findings, false positives, misses and cost on both composer trees. |
 | 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
