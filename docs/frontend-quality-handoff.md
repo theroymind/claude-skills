@@ -12,14 +12,16 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 | Stage | Done | Tasks | Evidence to record |
 |---|---|---|---|
-| 1 · Verify inputs and scoring | 0/3 | [Audit active kit](features/kit-installation-audit/tasks/audit-active-kit.md) · [Test recipe pages](features/frontend-generation/tasks/test-recipe-pages.md) · [Require working behaviour](features/frontend-generation/tasks/grade-frontend-builds.md) | Which rules ran and which broken samples failed. |
+| 1 · Verify inputs and scoring | 1/3 | [Audit results](features/kit-installation-audit/audit.md) · [Test recipe pages](features/frontend-generation/tasks/test-recipe-pages.md) · [Require working behaviour](features/frontend-generation/tasks/grade-frontend-builds.md) | Which rules ran and which broken samples failed. |
 | 2 · Rehearse with the editor | 0/3 | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test changes](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, diffs and Eric’s judgment on familiar changes. |
 | 3 · Establish a baseline | 0/4 | [Vue case](features/frontend-generation/tasks/build-vue-transfer-case.md) · [React counterpart](features/frontend-generation/tasks/pair-react-transfer-case.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) · [Record baseline](features/frontend-generation/tasks/measure-generation-baseline.md) | Current kit versus no kit in each framework, including failures. |
 | 4 · Simplify and compare | 0/4 | [Shorten guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) · [Repeat](features/frontend-generation/tasks/repeat-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs. Keep initial output separate from review fixes. |
 | 5 · Adjust diagnostics | 0/4 | [Assess defaults](features/frontend-lint-defaults/tasks/assess-template-rules.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Revise template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
 | Later · Compare models | Deferred | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) · [Plan](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Hold guidance fixed. Confirm cases and cost separately. |
 
-**Where to start.** The [installation audit](features/kit-installation-audit/kit-installation-audit.md), [recipe tests](features/frontend-generation/tasks/test-recipe-pages.md) and [editor fixture](features/editor-maintainability/editor-maintainability.md) can start independently. Follow each task’s dependencies. The guidance revision waits for the baseline. Both diagnostic changes wait for the comparison.
+**Installation audit complete.** The [audit](features/kit-installation-audit/audit.md) in `94d1ea2` and `48fbeae` found older UI and review skills in both installations. Codex’s exact build and Claude’s active selection remain unknown. Record available instructions separately from confirmed reads. Both skills prefer a project rule even when stale. A documented override survived unchanged. Only TypeScript caught the planted assignment error (`TS2322`).
+
+**Where to start.** The [recipe tests](features/frontend-generation/tasks/test-recipe-pages.md) and [editor fixture](features/editor-maintainability/editor-maintainability.md) can start independently. Follow each task’s dependencies. The guidance revision waits for the baseline. Both diagnostic changes wait for the comparison.
 
 **How to update progress.** Tick each task criterion as evidence arrives. When a task finishes, update the stage count here and link its result and commit. Record missing evidence and outstanding hand checks. Keep private traces and unseen requests out of the handoff.
 
@@ -50,7 +52,7 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 ```text
 Continue kit’s frontend maintainability work in ~/Development/claude-skills on local master. Check Git status, worktrees and recent commits first.
 
-Read “Start here”, “Roadmap” and “Next steps” in docs/frontend-quality-handoff.md. Check the linked feature and task notes for status, dependencies and open decisions. Reuse the installation audit and editor tasks. Resume the current planning or implementation step only within the user’s request.
+Read “Start here”, “Roadmap” and “Next steps” in docs/frontend-quality-handoff.md. Check the linked feature and task notes for status, dependencies and open decisions. Reuse the installation audit results and editor tasks. Resume the current planning or implementation step only within the user’s request.
 
 Measure the cost of an unfamiliar edit. Keep the editor rehearsal separate from the Vue and React comparison. Preserve the baseline before changing generation guidance. Keep project verification independent, typed lint optional and prop tracing standalone.
 

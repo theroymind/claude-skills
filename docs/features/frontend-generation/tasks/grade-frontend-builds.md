@@ -4,7 +4,7 @@ status: todo
 feature: frontend-generation
 scope: medium
 review: pending
-depends_on: [test-recipe-pages, audit-active-kit]
+depends_on: [test-recipe-pages]
 summary: "Separate correctness, design, changeability and workflow compliance in each result."
 created_at: 2026-12-18T17:45:29Z
 updated_at: 2026-12-18T17:48:30Z
@@ -14,7 +14,7 @@ updated_at: 2026-12-18T17:48:30Z
 
 ## Description
 
-Make the recipe behaviour checks part of the build verdict using saved output and the installation audit. Keep source checks as design evidence and record confirmed reads separately from available instructions. Review the verdict because a high structural score can conceal missing functionality.
+Make the recipe behaviour checks part of the build verdict using saved output and the [installation audit](../../kit-installation-audit/audit.md). Keep source checks as design evidence and record confirmed reads separately from available instructions. Review the verdict because a high structural score can conceal missing functionality.
 
 ## Files
 
