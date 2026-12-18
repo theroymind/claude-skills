@@ -20,23 +20,25 @@ The product is **kit**, used across Eric’s personal and professional projects.
 
 **Current priority.** [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) comes first among open features. The editor fixture, installation audit and model comparison remain deferred.
 
-Both composer trees passed typecheck. The original report still needs a checkout, command and first diagnostic. The shipped Oxlint template uses no type-aware rules. Running the project compiler separately still depends on the project or agent. Scan candidates remain advisory.
+Both composer trees pass project typecheck. The [original failure report](#reported-typecheck-failure) still needs a checkout, command and first diagnostic. Scan candidates remain advisory. The template's default lint remains syntax-based. Adopting projects choose which typed checks and verification jobs to require.
 
 The [frontend engineering standard](../plugins/kit/references/frontend-engineering.md) takes precedence when either unfinished composer fixture differs. No paid model calls were made.
 
 ### Implementation results
 
-**[Declaration noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md#verification).** The default scan went from 99 to 69 candidates across 30 files before the rewrite and from 91 to 1 across 90 files after. All 30 and 90 routine totals disappeared. Every other candidate matched byte for byte, including the broadcast setter at line 9. `KIT_SCAN_DECLARATIONS=1` adds names and local text mentions on request. The 13 wrapper and comparison tests passed. The five command and hook bodies also passed in plain temporary directories. The worktree-dependent landing tests were excluded throughout this run to honour the no-worktree constraint.
+**`7f8f4c5` · [Declaration noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md#verification).** The default scan went from 99 to 69 candidates across 30 files before the rewrite and from 91 to 1 across 90 files after. All 30 and 90 routine totals disappeared. Every other candidate matched byte for byte, including the broadcast setter at line 9. `KIT_SCAN_DECLARATIONS=1` adds names and local text mentions on request. The 13 wrapper and comparison tests passed. The five command and hook bodies also passed in plain temporary directories. The worktree-dependent landing tests were excluded throughout this run to honour the no-worktree constraint.
 
-**[Local lint calibration](features/frontend-diagnostics/tasks/calibrate-frontend-lint.md).** Oxlint went from 68 to 66 errors before and stayed at zero after. Two reports fell away, the label on an item record and a clock-dependent effect. Review that effect for stale values. Actual toolbar flags and the derived emptiness copy still fail. Local dialog contexts now pass, so projects must identify app context paths outside the explicit restrictions. All 75 plugin tests, 13 script tests and five standalone command checks passed. No severity changed.
+**`1ea1783` · [Local lint calibration](features/frontend-diagnostics/tasks/calibrate-frontend-lint.md).** Oxlint went from 68 to 66 errors before and stayed at zero after. Two reports fell away, the label on an item record and a clock-dependent effect. Review that effect for stale values. Actual toolbar flags and the derived emptiness copy still fail. Local dialog contexts now pass, so projects must identify app context paths outside the explicit restrictions. All 75 plugin tests, 13 script tests and five standalone command checks passed. No severity changed.
 
-**[Typed trial](features/frontend-diagnostics/typed-lint.md).** Keep both rules opt-in. In adopting projects, use errors for floating promises and warnings for unsafe assertions. The first rule added five reports before and none after. Three sends already catch request failures. Explicit `void` still lets a rejection escape. The second added two and three reports respectively. Check the JSON boundaries and DOM invariant. Combined median overhead was 18 and 15 ms. Project typecheck passed independently. Both typed controls passed, including the missing helper case.
+**`0aa8631` · [Typed trial](features/frontend-diagnostics/typed-lint.md).** Keep both rules opt-in. In adopting projects, use errors for floating promises and warnings for unsafe assertions. The first rule added five reports before and none after. Three sends already catch request failures. Explicit `void` still lets a rejection escape. The second added two and three reports respectively. Check the JSON boundaries and DOM invariant. Combined median overhead was 18 and 15 ms. Project typecheck passed independently. Both typed controls passed, including the missing helper case.
 
-**[Project verification](features/frontend-diagnostics/tasks/verify-frontend-delivery.md).** The [adoption examples](../plugins/kit/templates/oxlint/README.md#project-verification) drive ten tests. Compiler, lint, build and test failures block independently. Missing configuration and a missing required helper fail setup. A passing gate retained the callback advisory. JavaScript projects can use their own checks. Adopt the same command before commit, on rebase retries and in required CI. No hook or CI job was installed. Git behaviour is unchanged.
+**`93b1398` · [Project verification](features/frontend-diagnostics/tasks/verify-frontend-delivery.md).** The [adoption examples](../plugins/kit/templates/oxlint/README.md#project-verification) drive ten tests. Compiler, lint, build and test failures block independently. Missing configuration and a missing required helper fail setup. A passing gate retained the callback advisory. JavaScript projects can use their own checks. Adopt the same command before commit, on rebase retries and in required CI. No hook or CI job was installed. Git behaviour is unchanged.
+
+**[Standalone TSX tracer](features/frontend-diagnostics/tasks/trace-forwarded-props.md#prototype-evidence).** [Run the fixtures](../plugins/kit/evals/sources/prop-tracing/README.md) to see a renamed path and clean direct wiring. Four tests and fixture typecheck passed. One project compiler program loads the surrounding sources. File arguments filter the displayed paths. Review `incomplete` even when `paths` is empty. No workflow invokes the prototype.
 
 ### Next steps
 
-Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, prototype and measure the standalone TSX tracer. Eric decides on integration after reviewing both trees.
+Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, compare these paths with reading the same changes using lint alone. Eric decides on integration after reviewing both trees.
 
 ### Roadmap
 
@@ -76,6 +78,8 @@ This was a manual pass through the [UI skill](../plugins/kit/skills/ui/SKILL.md#
 
 ### Composition lint audit
 
+**Historical baseline.** The following audit records the conflicts before [local calibration](features/frontend-diagnostics/tasks/calibrate-frontend-lint.md). Use the [implementation results](#implementation-results) for current advice and counts.
+
 The checkout’s [temporary project helper](../plugins/kit/scripts/frontend-fixture.mjs) copied the [unchanged template](../plugins/kit/templates/oxlint/.oxlintrc.json). Oxlint 1.98.0 reported 16 rules with `--print-config`. For each temporary group, [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh) ran the scan followed by `oxlint -f json GROUP`. These were syntax checks on snippets. All 14 script tests and 40 plugin tests in the [existing suites](#verify-enforcement) also passed.
 
 - **Accepted.** Nine TSX snippets passed lint. They covered local and shared Save, contract approval, the forwarding dialog, its composer, footer and fixed action, a generic button and delegated Close. All six scan candidates were declaration counts for files serving one concept each.
@@ -93,13 +97,26 @@ Keep lint failures visible and verify suggested fixes against ownership. No scan
 
 ### Verify enforcement
 
-Run from the repository root with Bash, Git, Node 22+ and npm. The first run needs npm registry access or cached tools. With both pinned tools on `PATH`, the `node --test` portion works offline.
+**Current checks.** Use the [pinned dependencies](features/frontend-diagnostics/comparison.md#reproduce-the-composer-measurements) in a temporary directory, including the typed helper. The typed controls and project verification examples have separate entry points. Both require the helper for their positive controls. Run the tests from the repository root with a system temp directory outside the installation tree.
+
+```sh
+export PATH="$scratch/node_modules/.bin:$PATH"
+node --test plugins/kit/scripts/{check-frontend.test,frontend-comparison.test,typed-lint,verify-frontend,trace-props.test}.mjs
+tsc --noEmit -p plugins/kit/evals/sources/prop-tracing
+copy=$(mktemp -d "$scratch/plugin.XXXXXX")
+cp -R plugins/kit/templates/oxlint/. "$copy"
+(cd "$copy" && node --test kit-lint/rules.test.mjs)
+```
+
+**Baseline at `f9ab8fb`.** The original suite below includes disposable Git worktrees. Its counts, fixture diagnostics and audit descriptions through [the scan fix](#what-the-scan-fix-verified) refer to the earlier versions. See [current project verification](features/frontend-diagnostics/tasks/verify-frontend-delivery.md) for the new command and workflow guidance.
+
+The baseline required Bash, Git, Node 22+ and npm. The first run needs npm registry access or cached tools. With both pinned tools on `PATH`, the `node --test` portion works offline.
 
 ```sh
 npm exec --yes --package=oxlint@1.98.0 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/*.test.mjs
 ```
 
-The script suite covers [six wrapper regressions](../plugins/kit/scripts/check-frontend.test.mjs), [six comparisons](../plugins/kit/scripts/frontend-comparison.test.mjs) and [five enforcement cases and four landing controls](../plugins/kit/scripts/frontend-enforcement.test.mjs). All three use [temporary projects](../plugins/kit/scripts/frontend-fixture.mjs). The comparisons need access to the TypeScript package behind `tsc`. Run the [plugin tests](../plugins/kit/templates/oxlint/kit-lint/rules.test.mjs) with `node --test kit-lint/rules.test.mjs` in a temporary template copy with Oxlint installed.
+The original script suite covered [six wrapper regressions](../plugins/kit/scripts/check-frontend.test.mjs), [six comparisons](../plugins/kit/scripts/frontend-comparison.test.mjs) and [five enforcement cases and four landing controls](../plugins/kit/scripts/frontend-enforcement.test.mjs). All three use [temporary projects](../plugins/kit/scripts/frontend-fixture.mjs). The comparisons need access to the TypeScript package behind `tsc`. Run the [plugin tests](../plugins/kit/templates/oxlint/kit-lint/rules.test.mjs) with `node --test kit-lint/rules.test.mjs` in a temporary template copy with Oxlint installed.
 
 #### Landing retry results
 
@@ -154,7 +171,7 @@ At `24395fe`, review skipped the scan when kit-lint ran. The [coverage inventory
 
 [Review](../plugins/kit/skills/review/SKILL.md) and [UI](../plugins/kit/skills/ui/SKILL.md) now use [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh). It runs the full [scan](../plugins/kit/scripts/scan.sh) first, then the optional project command after `--`. It preserves lint output and exit status. Distinct scan checks on one line survive. Review counts each pass separately, groups findings by cause and groups dismissals by reason.
 
-The [scan regression tests](../plugins/kit/templates/oxlint/README.md#test-scan-and-lint-together) originally passed with Node 26.15.0 and Oxlint 1.98.0. They cover lint violations, scan without kit-lint, passing lint with scan candidates, clean input and a broken config. The [enforcement command](#verify-enforcement) includes those tests.
+The original [scan regression tests](../plugins/kit/templates/oxlint/README.md#test-scan-and-lint-together) originally passed with Node 26.15.0 and Oxlint 1.98.0. They cover lint violations, scan without kit-lint, passing lint with scan candidates, clean input and a broken config. The [enforcement command](#verify-enforcement) includes those tests.
 
 | Composer target | Lint errors | Scan candidates | Observation |
 |---|---:|---:|---|
@@ -182,14 +199,13 @@ Eric approved these choices on 18 December. Use built-ins for proven local check
 | Where typed analysis belongs | Plain lint plus `tsc` misses aliased prop roles. Typed Oxlint already checks unsafe assertions and floating promises. **Trial those rules separately and reserve a dedicated project command for custom questions** such as who receives `currentUserId`. A single custom TypeScript tool for all checks would reimplement working lint and exclude some JS projects. | Drop the extra command if symbol paths do not improve decisions enough to justify setup and runtime. Compare against reading the diff with lint alone. |
 | What can stop delivery | Instructions and an optional gate leave gaps. **Have adopting projects define one required verification command** covering typecheck where applicable, selected blocking lint and tests. Run that same command before commit and on gate retries. Use project CI or hooks for enforcement independent of the agent. Keep speculative ownership evidence advisory. | Projects select their required checks and exceptions. The existing landing marker remembers pending verification but cannot attest that the correct command ran. No new hook or landing policy has been approved. |
 
-#### Proposed migration
+#### Migration and remaining limits
 
-1. **Baseline complete.** [Fixtures and measurements](features/frontend-diagnostics/comparison.md) distinguish design verdicts, hits, gaps, tool failures and cost. Keep the [existing enforcement tests](#verify-enforcement) for the actual workflow.
-2. **Reduce noise and calibrate lint.** Start with [declarations](features/frontend-diagnostics/tasks/reduce-declaration-noise.md). Show related names and references when useful. Keep the setter and unrelated findings visible. Independently test narrower component inputs, real setter bindings, explicit app dependencies, colour contexts and direct versus shared handle repairs against the [conflicts](#composition-lint-audit). Prefer built-ins where they fit. Use small plugin rules for local gaps. Run candidate rules side by side before changing severity.
-3. **Measure typed checks separately.** Try the two typed Oxlint rules as opt-in evidence with pinned compatible binaries. Test real positives, exceptions and missing helpers. Keep the project's compiler authoritative. [Prototype the prop experiment](#proposed-experiment--trace-forwarded-props) outside the normal workflow. Resolve TypeScript from the owning project and build one program per relevant config. Scope displayed evidence to changed paths while loading surrounding files. A syntax-only `createSourceFile` walk like [standards-check.mjs](../standards-check.mjs) cannot follow imports.
-4. **Integrate only proven coverage.** Verify rule enablement, files actually analyzed, versions and project exceptions before dropping overlap. A config file or exit 0 alone cannot establish this. Preserve raw project diagnostics and status. Report completed passes with counts, skipped optional checks, partial results with reasons and unavailable checks separately. Fail required commands on missing prerequisites. Group matching reports by cause. Validate the [traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) with Eric before routine use.
+[Baseline](features/frontend-diagnostics/comparison.md), [current results](#implementation-results) and [task history](features/frontend-diagnostics/frontend-diagnostics.md#sequence) show what changed. The shell wrapper continues to run all 16 default signals. An arbitrary lint command cannot yet establish equivalent coverage for removing individual checks.
 
-**Portability and upkeep.** Keep Bash, `sh` and ordinary Unix tools sufficient for the current fallback. The text pass filters extensions, can split paths containing whitespace in `xargs` and masks some read errors. Report incomplete coverage where inputs cannot be established. Preserve independent project lint when kit-lint is absent. Without TypeScript, Oxlint syntax checks still work. Without either, use targeted text hints and inspection. Do not auto-install tools or treat a missing optional pass as a clean result. Test copied templates across Oxlint updates because the JS plugin interface can change. Budget for config selection, project references, library loading and memory before considering caching or a persistent service.
+**Integrate only proven coverage.** Verify rule enablement, files actually analyzed, versions and project exceptions before dropping overlap. A config file or exit 0 alone cannot establish this. Preserve raw project diagnostics and status. Report completed passes with counts, skipped optional checks, partial results with reasons and unavailable checks separately. Fail required commands on missing prerequisites. Group matching reports by cause. Validate the [traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) with Eric before routine use.
+
+**Portability and upkeep.** Bash, `sh` and ordinary Unix tools suffice for the current fallback. The text pass filters extensions, can split paths containing whitespace in `xargs` and masks some read errors. Report incomplete coverage where inputs cannot be established. Preserve independent project lint when kit-lint is absent. Without TypeScript, Oxlint syntax checks still work. Without either, use targeted text hints and inspection. Do not auto-install tools or treat a missing optional pass as a clean result. Test copied templates across Oxlint updates because the JS plugin interface can change. Budget for config selection, project references, library loading and memory before considering caching or a persistent service.
 
 **Vue later.** Reuse the questions, evidence format and review criteria. Evaluate project Vue lint and typecheck first. Add paired single-file component fixtures and a Vue-aware parser for `<script setup>`, `defineProps`, template bindings, `v-bind`, slots and provide/inject. Map generated positions back to source. Mark dynamic flows unknown. Neither the current extension filter nor these TSX probes establish Vue template coverage.
 

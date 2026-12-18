@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "jsx": "preserve", "types": [], "target": "ES2022" },
+  "include": ["*.tsx"],
+  "exclude": ["Ignored.tsx"]
+}

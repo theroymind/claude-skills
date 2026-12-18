@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: completed
 feature: frontend-diagnostics
 scope: medium
 review: pending
 depends_on: [assign-frontend-checks]
 summary: "Follow imported components and renamed props across files using TypeScript bindings."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:00:28Z
+updated_at: 2026-12-18T05:19:05Z
 ---
 
 # Prototype a read-only TSX prop tracer
@@ -24,11 +24,35 @@ Eric approved the standalone experiment. Write fixtures first, then build a stan
 
 ## Acceptance criteria
 
-- [ ] Document compiler resolution, selected tsconfig and analyzed files. Report excluded inputs or unsupported projects explicitly.
-- [ ] A renamed prop produces one stable path with a file and line per hop.
-- [ ] A changed intermediate file exposes the full path to the consumer.
-- [ ] Direct button wiring and unrelated same-named components produce no false chain.
-- [ ] A local key or class read remains visible alongside forwarding.
-- [ ] An unresolved spread or import reports incomplete coverage. Known hops remain visible.
-- [ ] A path includes local uses and its consumer without assigning ownership by depth or prop count.
-- [ ] A missing dependency produces a distinct failure from a clean scan.
+- [x] Document compiler resolution, selected tsconfig and analyzed files. Report excluded inputs or unsupported projects explicitly.
+- [x] A renamed prop produces one stable path with a file and line per hop.
+- [x] A changed intermediate file exposes the full path to the consumer.
+- [x] Direct button wiring and unrelated same-named components produce no false chain.
+- [x] A local key or class read remains visible alongside forwarding.
+- [x] An unresolved spread or import reports incomplete coverage. Known hops remain visible.
+- [x] A path includes local uses and its consumer without assigning ownership by depth or prop count.
+- [x] A missing dependency produces a distinct failure from a clean scan.
+
+## Prototype evidence
+
+[Fixture and CLI guide](../../../../plugins/kit/evals/sources/prop-tracing/README.md). From the checkout root with the [comparison scratch setup](../comparison.md#reproduce-the-composer-measurements) and its two unchanged composer copies, run
+
+```sh
+kit="$PWD/plugins/kit"
+export PATH="$scratch/node_modules/.bin:$PATH"
+node --test plugins/kit/scripts/trace-props.test.mjs
+tsc --noEmit -p "$kit/evals/sources/prop-tracing"
+for tree in before after; do
+  node "$kit/scripts/trace-props.mjs" "$scratch/$tree/tsconfig.json" src/thread/ThreadPanel.tsx
+done
+node "$kit/scripts/trace-props.mjs" "$scratch/before/tsconfig.json" src/sidebar/Sidebar.tsx
+git diff --check
+```
+
+Node 26.15.1 and TypeScript 5.9.3. Four tests passed, fixture typecheck and whitespace check passed. The tests link the PATH compiler only inside temporary copies. The CLI resolves TypeScript from the selected config directory, here through its parent. One config per run. Project references fail explicitly. JSON lists analyzed TSX, ignored project sources and exclusion patterns. Missing or excluded file arguments appear under `incomplete`. Arguments filter paths after analysis. No Git history comparison.
+
+- Fixture middle filter kept App:5 → Workspace:9 → Row.onMute at List:3. Workspace:7–8 reads the user ID for key and class before forwarding at line 10 to Row.user, read at List:4. Direct.tsx produced zero paths.
+- Before, 23 TSX files. ChannelView:69 → ThreadPanel:24 → IconButton.onClick. Workspace:55 → ChannelView:69 → ThreadPanel:32 → MessageList:29 for currentUserId. Sidebar:33 and :44 are separate mute renders reaching ChannelListItem:29.
+- After, 72 TSX files. ChannelView:28 → ThreadPanel:13 → ThreadConversation:19 → IconButton.onClick. OpenChannel:20 → ChannelView:28 → ThreadPanel:13 → ThreadConversation:27 → MessageList:29 for currentUserId.
+
+Both close paths stop at IconButton’s rest spread (before line 12, after line 11). The native handler remains unknown. MessageList reads the ID in the edit condition. Unsupported wrappers and unresolved tags can truncate paths. These observations leave responsibility, usefulness and integration to review.

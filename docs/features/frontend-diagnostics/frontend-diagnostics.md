@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:14:42Z
+updated_at: 2026-12-18T05:19:05Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -39,5 +39,5 @@ Rewriting all scripts, imposing a Node dependency on Git workflows, mandatory pr
 - [x] Local lint retains real failures while clearing the reproduced conflicts.
 - [x] Each typed rule has measured benefits, costs, exceptions and a proposed severity.
 - [x] An adopting project can enforce the same required checks locally and in CI.
-- [ ] One command reproduces a real forwarded path and a clean example.
+- [x] One command reproduces a real forwarded path and a clean example.
 - [ ] Hand check: Eric judges whether the prop traces justify adding them to routine reviews.
