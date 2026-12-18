@@ -12,9 +12,16 @@ if (( ${#paths[@]} == 0 || $# == 1 )); then
 	exit 2
 fi
 
-sh "$(dirname "$0")/scan.sh" "${paths[@]}"
+scan_status=0
+if command -v node >/dev/null 2>&1; then
+	node "$(dirname "$0")/scan.mjs" "${paths[@]}" || scan_status=$?
+else
+	echo "scan: unavailable (Node.js required for frontend analysis)" >&2
+	scan_status=127
+fi
 if (( $# )); then
 	shift
 	# Preserve the project's diagnostics and status, including startup errors.
 	exec "$@"
 fi
+exit "$scan_status"

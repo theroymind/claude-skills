@@ -79,6 +79,7 @@ Everything a project changes is in `settings.kit`. The rules read it; don't edit
 | `aliases` | Import alias prefixes and the paths they stand for, as tsconfig `paths` maps them, so `layers` can place an aliased import. |
 | `themeFiles` | Files allowed to hold raw hex colours, such as token definitions. |
 | `allowProps` | Prop names exempt from the three prop rules, such as a third-party API you must match. |
+| `resolveLocalPropTypes` | Follow local field type aliases and nullable fields. Enabled in the advisory scan only by default. |
 
 Globs are relative to the directory oxlint runs in. A rule that doesn't fit the project at all is turned off in `rules`, with the reason beside it.
 
@@ -109,52 +110,55 @@ React checks resolve value bindings for named, default (including `default as Re
 
 ## Scan coverage
 
-[scan.sh](../../scripts/scan.sh) produces advisory candidates. The [template](.oxlintrc.json) sets all 16 enabled rules to error. The tables compare **current** overlap in Oxlint 1.98.0 with **proposed** enforcement. Full (2) covers the source construct in valid code. Partial (10) leaves some matches to the scan, including deliberate exceptions. Missing (5) has no enabled equivalent. [Comparison fixtures](../../scripts/frontend-comparison.test.mjs) exercise all 17 signals.
+UI and review use a separate [advisory Oxlint config](../../scripts/scan/oxlint.json). It loads the built-ins, kit's existing syntax rules and a [small plugin for review](../../scripts/scan/index.mjs). The project can use any linter. It does not need to copy this template to run the scan.
 
-- **Block** means a project can gate on that narrow rule after adopting the policy and testing exceptions. **Advise** means show the evidence for review. No threshold establishes ownership or readability.
-- **Local checks** should use the existing Oxlint parse and lexical scope. Prefer built-ins, then small custom rules for gaps. Reserve a separate TypeScript program and type checker for project types, symbols and links between files.
-- **Fallback** is what the existing shell scan can still show without kit-lint. Text can match comments and miss valid formatting. Keep independent project lint and typecheck where available.
-- **Without TypeScript** all current template syntax rules still work. Where a row calls for project types or symbols, leave those facts unknown. With neither dependency, use text and inspection. Never infer rule coverage just because lint ran.
+From the project directory, set `kit` to the absolute path of the plugin. Provide Node 22+ and Oxlint (tested with 1.98.0). The [runner](../../scripts/scan.mjs) looks for the project’s installed Oxlint package first, then `oxlint` on `PATH`. It installs nothing. Neither TypeScript nor the typed helper is required.
 
-The default scan emits 16 signals. For the seventeenth, run `KIT_SCAN_DECLARATIONS=1 bash plugins/kit/scripts/check-frontend.sh src` from the checkout with your source path. Each matching declaration adds a candidate with its name, export modifier if present and lines mentioning that word in the file. Inspect those lines for shared responsibilities. No count warrants splitting a file.
+```sh
+bash "$kit/scripts/check-frontend.sh" src
+bash "$kit/scripts/check-frontend.sh" src/card "src/Save Button.tsx" -- npm run lint
+KIT_SCAN_DECLARATIONS=1 bash "$kit/scripts/check-frontend.sh" src/card
+```
+
+- **Inputs.** Supply literal files or directories. The runner visits `.ts`, `.tsx` and `.jsx` files once per normalized path. It excludes `.d.ts`, test, spec and stories files. It skips nested symlinks and directories named `.git`, `node_modules`, `dist` or `build`. Each skipped entry counts once. Control characters in paths are quoted.
+- **Coverage.** The scan selects its own files and passes them explicitly with `--no-ignore`. The runner checks for a private `Program:exit` diagnostic on every file. A read failure, parse error or missing marker makes the result incomplete. Inline disables can suppress a rule or the marker. A completed visit establishes file coverage for this pass only. Inspect exceptions separately.
+- **Status.** A completed scan exits zero even with candidates. Empty selections get a separate message. Missing tools and incomplete scans exit nonzero when run alone. Keep candidates from readable files and inspect uncovered inputs. With `-- COMMAND`, the [wrapper](../../scripts/check-frontend.sh) runs the command even after scan failure and returns its exit status. Read both reports.
+- **Policy.** Advisory rules use kit defaults independently of project settings, nested configs and ignores. Respect local exceptions such as approved theme files and third-party props. Group matching findings by cause. Project lint retains its own config discovery, diagnostics and severity. Keep typecheck and behavioural tests independent.
 
 ### Local syntax and bindings
 
-| Scan check | Lint now | Recommended evidence and policy | Fallback without kit-lint |
-|---|---|---|---|
-| `enum` | Full | **Block** enum declarations with `kit/no-enum`, including `const enum`. The built-in `oxc/no-const-enum` alone covers only the latter. | Declaration-shaped lines can miss modifiers or split tokens. |
-| `non-null` | Full | **Block** assertion nodes with `typescript/no-non-null-assertion`. | Punctuation around `!` misses expressions and can match prose. |
-| `any` | Partial | **Block** explicit `any` with `typescript/no-explicit-any`. **Advise** on nested assertions through `unknown` with a small AST rule if needed. Typed `typescript/no-unsafe-type-assertion` checks a broader set of narrowings when enabled with the typed helper. | Selected annotations, casts and `as unknown as` text. No proof of unsafe narrowing. |
-| `several-components` | Partial | **Block** multiple components recognized by `react/no-multi-comp` under the one-component rule. **Advise** on unrecognized array returns such as `choices.map(...)` until component detection is reliable. Extraction itself is a reader decision. | Capitalized top-level functions and selected const forms can include helpers. |
-| `index-key` | Partial | Use `react/no-array-index-key`. **Block** proven index keys under an explicit ban. Extend local scope analysis to bind `Array.from(rows, (row, i) => …)`. **Advise** when list stability matters. | `key={i}`, `idx` or `index` alone misses renamed parameters and can name a real ID. |
-| `click-on-static` | Partial | **Block** violations of `jsx-a11y/no-static-element-interactions` and `jsx-a11y/click-events-have-key-events`. A clickable `li` with a key handler can pass. **Advise** on custom controls and test focus, Enter and Space. | Selected tags with `onClick` and no `role`. Attribute text cannot verify keyboard behaviour. |
-| `raw-colour` | Partial | Keep `kit/no-raw-colour` for valid hex literals with `themeFiles`. **Block** confirmed colour use outside tokens. Direct JSX `href="#abc"` passes. Review ambiguous strings stored in variables. | Quoted 3–8 hex digits include invalid lengths and allowed theme tokens. |
-| `inline-style` | Partial | **Block** fixed spacing with `kit/no-inline-spacing` under the token policy. **Advise** on other object styles only with a reason. Computed indentation can be intentional. | `style={{` includes computed values and misses split syntax and references. |
-| `declarations` | Missing | **Advise** on named, apparently independent exports and their local references from a file AST. Suppress routine totals by default. An export group cannot prove multiple concepts. | Opt-in shell inventory matches column-one declarations. It can miss split declarations, destructuring and re-exports. Comments, strings and shadowed names can look like uses. It cannot resolve bindings or external callers. |
+[Comparison fixtures](../../scripts/frontend-comparison.test.mjs) exercise all 16 default signals and the optional declaration inventory.
+
+| Candidate | Source and review limits |
+|---|---|
+| `enum` | `kit/no-enum` reports enum and const enum declarations. |
+| `non-null` | `typescript/no-non-null-assertion` reports assertion expressions. |
+| `any` | `typescript/no-explicit-any` and `scan/through-unknown` report explicit any and nested assertions through unknown. Typed lint can check other narrowings. |
+| `several-components` | `react/no-multi-comp` recognizes common components. Check array returns and wrappers separately. |
+| `index-key` | `react/no-array-index-key` plus `scan/index-key` for the second parameter of an inline `Array.from` mapper. Check aliases and list stability. |
+| `click-on-static` | JSX accessibility rules check static and noninteractive elements and keyboard handlers. Test focus, Enter and Space. |
+| `raw-colour` | `kit/no-raw-colour` checks hex strings and skips direct JSX href values. Verify token definitions and ambiguous strings. |
+| `inline-style` | `kit/no-inline-spacing` checks fixed spacing. Computed indentation stays clear. |
+| `declarations` | Set `KIT_SCAN_DECLARATIONS=1` for top-level declarations and their local references. The inventory cannot establish independent responsibilities or external callers. |
 
 ### Component roles and project relationships
 
-All eight are **advisory** at the architectural level. Local syntax can identify candidates. For imported types, re-exports or cross-file consumers, use a project checker only where it adds evidence. Honour `allowProps` and show the source of any exception.
+The scan reuses the template's component input detection. It enables `settings.kit.resolveLocalPropTypes` to follow simple local field aliases and nullable fields. This setting is off in the project template. Imported types, generic substitutions and indirect returns may require project analysis.
 
-| Scan check | Lint now | Recommended evidence and limit | Fallback without kit-lint |
-|---|---|---|---|
-| `text-prop` | Partial | Use `kit/no-text-props` on component inputs. Inspect string unions locally and resolve imported aliases with the checker. Confirm caller copy versus native attributes or domain data. | Name plus `: string` also finds `title: string \| null` and unrelated records. |
-| `content-prop` | Partial | Use `kit/no-content-props` on inputs and inspect union-valued fields. Resolve node aliases and uses for ambiguous names. Prefer explicit compound parts for a footer. `lineItems` may be business data. | Suffixes, `renderX` and node text including `icon: ReactNode \| null`. No component role. |
-| `shape-flag` | Partial | Use `kit/no-flag-props` for direct `show*` and `hide*` boolean inputs. Resolve aliases with the checker and inspect conditional JSX. A boolean alone cannot prove placement. | Spelling also covers `with*` and `no*`. Misses aliases and compact or multiline annotations. |
-| `mode-prop` | Missing | A local AST can find literal unions and reads. Resolve aliased discriminants with the checker. Distinguish a surface switch from an ordinary tagged value. | Selected single-quoted `mode` or `kind` unions. No links to use sites. |
-| `ref-handle` | Partial | `kit/no-imperative-handle` checks React bindings, including aliases. A project graph can relate a handle to `ref.current?.save()`. Review direct wiring versus shared actions. | The name also occurs on aliased imports. A caller alone can be invisible. |
-| `mirror-callback` | Missing | Find boolean callback signatures locally. Resolve JSX arguments and setter bindings across callers. Compare `onEmptyChange={setIsNoteEmpty}` with a notification that stores nothing. | Narrow `on…Change` signature text. No evidence of a state copy. |
-| `setter-in-context` | Missing | Bind the setter returned by `useState` to the actual provider value in one file first. Follow imported values or aliases by symbol where possible. Review the action contract. | `createContext` and setter-like text in one file. A `set…` action may enforce a rule. |
-| `repeated-switch` | Missing | Group comparisons and switch sites by resolved binding or proven shared origin. Local scope can distinguish shadowed names. Across files require symbol and value links. Repetition alone may be correct. | Three matching lines on bare `mode` or `kind` across supplied paths trigger it, even for unrelated bindings. It misses actual `switch` syntax. |
+| Candidate | Source and review limits |
+|---|---|
+| `text-prop` | `kit/no-text-props` checks string inputs. Distinguish caller copy from domain data. |
+| `content-prop` | `kit/no-content-props` checks named content and node inputs. Inspect where the caller should place each part. |
+| `shape-flag` | `kit/no-flag-props` checks show/hide booleans. `scan/shape-flag` adds with/no. Check what each flag controls. |
+| `mode-prop` | `scan/mode-prop` reports string literal unions on mode or kind. Inspect the choice of surface. |
+| `ref-handle` | `kit/no-imperative-handle` checks React calls, including aliases. Follow callers separately. |
+| `mirror-callback` | `scan/mirror-callback` finds on…Change inputs taking a boolean. Trace the caller to see whether it stores a copy. |
+| `setter-in-context` | `scan/setter-in-context` links React state setters to local context values. It follows simple const aliases and direct object fields. Imported contexts, mutations and dynamic spreads need inspection. |
+| `repeated-switch` | `scan/repeated-switch` groups three or more strict string comparisons or switch statements on the same local mode or kind binding. It cannot link identities across files. |
 
 ### Review limits
 
-- A contract record only triggers prop checks when used directly as a component input. Check ownership before changing an API.
-- Wire a local action directly. Consider a scoped provider when independently placed parts need to coordinate.
-- `kit/ui-boundary` and `kit/layers` have no scan fallback. **Block** explicit forbidden dependencies and configured layer edges. The default permits local `./DialogContext`. Add project app context paths to `ui.forbiddenImports` where needed. Check alias configuration and indirect imports separately.
-- `kit/no-derived-state` also has no scan equivalent. **Advise** on ambiguous effects outside the local rule. The [effect comparison](../../../../docs/features/frontend-diagnostics/comparison.md#effects) found gaps in both built-in alternatives. See [calibration results](../../../../docs/features/frontend-diagnostics/tasks/calibrate-frontend-lint.md) for updated local counts.
-
-[check-frontend.sh](../../scripts/check-frontend.sh) runs the full scan on paths before `--` and preserves the optional command's output and status. A missing command, broken config, skipped pass and completed pass with zero findings need distinct reports. Check file counts and diagnostics. Group duplicate evidence by cause.
+Keep ownership, extraction and provider choices with the reviewer. The project template also has layer, UI import and derived-state rules outside this pass. For changed TSX intermediaries, the [standalone prop tracer](../../evals/sources/prop-tracing/README.md) can locate consumers outside the diff.
 
 ## Test scan and lint together
 

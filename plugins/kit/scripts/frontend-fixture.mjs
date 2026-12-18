@@ -19,7 +19,7 @@ export function project(t, withLint = true) {
 
 export function check(cwd, file, ...args) {
 	const options = { cwd, encoding: "utf8" };
-	const scan = execFileSync("sh", [join(scripts, "scan.sh"), file], options);
+	const scan = execFileSync(process.execPath, [join(scripts, "scan.mjs"), file], options);
 	const result = spawnSync("bash", [join(scripts, "check-frontend.sh"), file, ...args], options);
 	assert.ok(result.stdout.startsWith(scan), result.stderr || result.stdout);
 	return { scan, status: result.status, lint: result.stdout.slice(scan.length) + result.stderr };
@@ -34,7 +34,7 @@ export function compare(t, sources, ...flags) {
 		writeFileSync(path, sources[file] + "\n");
 	}
 	const { scan, lint, status } = check(cwd, "src", "--", "oxlint", "-f", "json", ...flags, "src");
-	assert.ok(scan.includes(` in ${files.length} files`), scan);
+	assert.ok(scan.includes(` in ${files.length} file`), scan);
 	const { diagnostics, number_of_files } = JSON.parse(lint);
 	assert.equal(number_of_files, files.length);
 	assert.equal(status, diagnostics.length ? 1 : 0, lint);

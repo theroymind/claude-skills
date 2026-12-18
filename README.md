@@ -65,6 +65,8 @@ Run `/kit:setup` in the project. It proposes the review profile, and offers to b
 
 Read the [frontend engineering standard](plugins/kit/references/frontend-engineering.md) when deciding what a caller should see, where state belongs or when to extract a component. It pairs TSX examples with follow-up changes that test those choices.
 
+UI and review use a [read-only Oxlint scan](plugins/kit/templates/oxlint/README.md#scan-coverage) for TypeScript and JSX. Provide Node 22+ and Oxlint in the project or on `PATH`. Kit supplies the advisory rules. The project keeps its own lint and verification commands.
+
 ## Language rules
 
 `plugins/kit/rules/<extension>.md` holds the rules for one language, scoped with `paths` frontmatter. Run `/kit:setup` in a project to pick languages and copy their rules into `.claude/rules/kit/`, where Claude Code loads each one whenever a matching file is read or edited. Project-specific exceptions go in the project's `CLAUDE.md`.

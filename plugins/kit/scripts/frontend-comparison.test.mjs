@@ -71,7 +71,7 @@ test("compare shape-flag, kit/no-flag-props and TypeScript with the six design v
 		t.diagnostic(`${file} expected ${cases[file].verdict}, observed ${JSON.stringify(observed)}`);
 	}
 	// Pin today's misses and false positives independently of the design verdicts.
-	assert.deepEqual(hits.scan, ["Spaced.tsx", "Comment.tsx", "Data.tsx"]);
+	assert.deepEqual(hits.scan, files.filter((file) => cases[file].verdict === "flag"));
 	assert.deepEqual(hits.lint, ["Spaced.tsx", "Compact.tsx", "Split.tsx"]);
 	assert.deepEqual(hits.member, ["Spaced.tsx", "Compact.tsx", "Split.tsx", "Alias.tsx", "Data.tsx"]);
 	assert.deepEqual(hits.booleanProp, files.filter((file) => cases[file].verdict === "flag"));
@@ -98,25 +98,28 @@ test("declaration inventory shows local mentions and independent exports only on
 	const cwd = project(t, false);
 	writeFileSync(join(cwd, "Related.ts"), `type Draft = { text: string };
 const empty: Draft = { text: "" };
-export function reset() {
+export function reset(arg: string) {
   return empty;
-}`);
+}
+// empty
+function inspect(empty: number) { return empty; }`);
 	writeFileSync(join(cwd, "Separate.ts"), `export type Receipt = { id: string };
 export const endpoint = "/api";
 export function theme() { return "dark"; }`);
 	assert.match(check(cwd, ".").scan, /scan: no candidates in 2 files/);
 	const inventory = execFileSync("bash", [join(import.meta.dirname, "check-frontend.sh"), "."], {
-		cwd, encoding: "utf8", env: { PATH: "/bin:/usr/bin", KIT_SCAN_DECLARATIONS: "1" },
+		cwd, encoding: "utf8", env: { ...process.env, KIT_SCAN_DECLARATIONS: "1" },
 	});
 	assert.match(inventory, /Related\.ts:1: declarations: type Draft, other mentions on lines 2$/m);
 	assert.match(inventory, /Related\.ts:2: declarations: const empty, other mentions on lines 4$/m);
 	assert.match(inventory, /Related\.ts:3: declarations: export function reset,/);
+	assert.doesNotMatch(inventory, /function (arg|empty),/);
 	for (const name of ["type Receipt", "const endpoint", "function theme"]) {
 		assert.ok(inventory.includes(`: declarations: export ${name}, no other mentions`), inventory);
 	}
 });
 
-test("16 default scan signals survive without kit-lint, including deliberate exceptions and lint misses", (t) => {
+test("all 16 advisory signals work without a project config and stay separate from project policy", (t) => {
 	const sources = {
 		"List.tsx": `import { useImperativeHandle as expose } from "react";
 type Props = {
@@ -129,9 +132,16 @@ type Props = {
 function Rows({ mode }: Props) {
   expose(ref, () => ({ save }));
   if (mode === 'small') return null;
-  return Array.from(rows, (row, i) => <li key={i} onClick={save} onKeyDown={handle} style={{ padding: depth * 8 }}>{row}</li>);
+  if (mode !== 'full') return null;
+  return <ul hidden={mode === "small"}>{Array.from(rows, (row, position) => <li key={position} onClick={save} onKeyDown={handle} style={{ padding: depth * 8 }}>{row}</li>)}</ul>;
 }
-function Choices() { return choices.map(choice => <li key={choice.id}>{choice.name}</li>); }`,
+function Choices() { return <div style={{ margin: 4 }}/>; }`,
+		"Broadcast.tsx": `import {createContext, useState} from "react";
+const Channel = createContext(null);
+function Broadcast() {
+  const [count, updateCount] = useState(0);
+  return <Channel.Provider value={{ count, updateCount }}/>;
+}`,
 		"Unrelated.ts": `export function theme(mode: string) { return mode === 'dark' ? dark : light; }
 export function network(mode: string) { return mode === 'offline' ? cached : live; }`,
 		"theme/tokens.tsx": 'export const accent = "#fff";',
@@ -145,14 +155,21 @@ const id = input as unknown as string;`,
 	cpSync(join(cwd, "src"), join(bare, "src"), { recursive: true });
 	const fallback = check(bare, "src");
 	assert.deepEqual(fallback, { scan, status: 0, lint: "" });
-	assert.match(scan, /Unrelated\.ts:1: repeated-switch: .*3 across/);
+	assert.doesNotMatch(scan, /Unrelated\.ts:|Draft\.ts:1: setter-in-context/);
+	assert.match(scan, /List\.tsx:11: repeated-switch: 3 branches/);
+	assert.match(scan, /Broadcast\.tsx:5: setter-in-context: .*updateCount/);
+	assert.match(scan, /List\.tsx:13: index-key: Array.from/);
+	assert.doesNotMatch(scan, /List\.tsx:13: inline-style/);
 	const checks = new Set([...scan.matchAll(/^src\/.*?:\d+: ([\w-]+):/gm)].map((match) => match[1]));
 	assert.deepEqual(checks, new Set([
 		"any", "click-on-static", "content-prop", "enum", "index-key", "inline-style",
 		"mirror-callback", "mode-prop", "non-null", "raw-colour", "ref-handle", "repeated-switch",
 		"setter-in-context", "several-components", "shape-flag", "text-prop",
 	]));
-	assert.deepEqual(diagnostics.map((d) => d.code).sort(), ["kit(no-enum)", "kit(no-imperative-handle)", "typescript(no-non-null-assertion)"]);
+	assert.deepEqual(diagnostics.map((d) => d.code).sort(), [
+		"kit(no-enum)", "kit(no-imperative-handle)", "kit(no-inline-spacing)",
+		"react(no-multi-comp)", "typescript(no-non-null-assertion)",
+	]);
 });
 
 test("local data, fragments and dialog state pass while colours, data imports and React handles fail", (t) => {
@@ -207,4 +224,66 @@ export function Panel({ field }) {
 	assert.deepEqual(files("kit(no-derived-state)"), ["src/Copy.tsx", "src/Rename.tsx"]);
 	assert.deepEqual(files("react(no-deriving-state-in-effects)"), ["src/Copy.tsx", "src/Rename.tsx"]);
 	assert.deepEqual(files("react(set-state-in-effect)"), ["src/Copy.tsx", "src/Fetch.tsx", "src/Rename.tsx", "src/Storage.tsx"]);
+});
+
+test("only the setter actually supplied to a local React context earns a candidate", t => {
+	const cwd = project(t, false);
+	writeFileSync(join(cwd, "Counter.tsx"), `import { createContext as make, useState as state } from "react";
+const Count = make(null);
+function Counter() {
+  const [count, update] = state(0);
+  const setCount = () => update(count + 1);
+  const alias = update;
+  const api = { count, setCount };
+  const raw = { count, change: alias };
+  const render = (update: () => void) => <Count value={{ update }}/>;
+  return <>
+    <Count.Provider value={api} />
+    <Count.Provider value={raw} />
+    <Count value={{ update }} />
+    <Count value={{ update, update: setCount }} />
+    <Count value={{ update }} {...props} />
+    <Other value={{ update }} />
+  </>;
+}`);
+	const { scan } = check(cwd, "Counter.tsx");
+	assert.deepEqual(scan.match(/^.*: setter-in-context:/gm), [
+		"Counter.tsx:8: setter-in-context:", "Counter.tsx:13: setter-in-context:",
+	]);
+});
+
+test("branch groups and list indices use local bindings, including inside closures", t => {
+	const cwd = project(t, false);
+	writeFileSync(join(cwd, "List.tsx"), `function List({mode, kind, index}) {
+  if (mode === "card" || "small" === mode) return null;
+  const render = (mode) => mode === "edit";
+  if (kind === "regular") return null;
+  switch (kind) { case "pin": break; }
+  const hidden = () => kind !== "special";
+  return <>
+    {Array.from(rows, (row, i) => <div key={index}/>)}
+    {Array.from(rows, (row, i) => rows.map((i) => <div key={i}/>))}
+    {Array.from(rows, (row, renamed) => <div key={renamed}/>)}
+  </>;
+}`);
+	const { scan } = check(cwd, "List.tsx");
+	assert.match(scan, /repeated-switch: 3 branches on .kind. at lines 4, 5, 6/);
+	assert.doesNotMatch(scan, /branches on .mode/);
+	assert.deepEqual(scan.match(/^.*: index-key:/gm), ["List.tsx:10: index-key:"]);
+});
+
+test("the scan stops at cycles, generic types and shadowing when resolving local aliases", t => {
+	const cwd = project(t, false);
+	writeFileSync(join(cwd, "Toolbar.tsx"), `type Visible = boolean;
+type Local = Visible | null;
+type Loop = Loop;
+type Generic<T> = boolean;
+function Toolbar<Visible>(props: {
+  showSearch: Visible;
+  showMenu: Loop;
+  hideTools: Generic<number>;
+  showTitle: Local;
+}) { return <div/>; }`);
+	const { scan } = check(cwd, "Toolbar.tsx");
+	assert.deepEqual(scan.match(/^.*: shape-flag:/gm), ["Toolbar.tsx:9: shape-flag:"]);
 });

@@ -51,8 +51,8 @@ test("plain verification covers source and tests with typed lint skipped", t => 
 });
 
 test("advisory evidence survives a passing gate", t => {
-	const { scan } = verify(fixture(t, clean + "\nexport type Events = { onEmptyChange: (empty: boolean) => void };"));
-	assert.match(scan, /count.tsx:2: mirror-callback/);
+	const { scan } = verify(fixture(t, clean + "\nexport const label = count as unknown as string;"));
+	assert.match(scan, /count.tsx:2: any: Double assertion through unknown/);
 });
 
 for (const [name, source, diagnostic, status] of [

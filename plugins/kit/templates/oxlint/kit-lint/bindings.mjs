@@ -1,6 +1,6 @@
 // A value can share a name with a type. Only stop in the requested namespace.
 function definitions(context, id, matches) {
-	if (id?.type !== "Identifier") return [];
+	if (id?.type !== "Identifier" && id?.type !== "JSXIdentifier") return [];
 	for (let scope = context.sourceCode.getScope(id); scope; scope = scope.upper) {
 		const defs = scope.set.get(id.name)?.defs.filter(matches);
 		if (defs?.length) return defs.map((def) => def.node);

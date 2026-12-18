@@ -30,6 +30,25 @@ function rendersJSX(node) {
 	}
 }
 
+// The advisory scan also follows simple local aliases and nullable fields.
+// Stop at a cycle, a generic or a type that needs the project checker.
+function localPropType(context, type) {
+	const seen = new Set();
+	while (type && !seen.has(type)) {
+		seen.add(type);
+		if (type.type === "TSTypeReference" && !type.typeArguments) {
+			const defs = typeDefinitions(context, type.typeName);
+			if (defs.length !== 1 || defs[0].type !== "TSTypeAliasDeclaration" || defs[0].typeParameters) break;
+			type = defs[0].typeAnnotation;
+		} else if (type.type === "TSUnionType") {
+			const values = type.types.filter(t => t.type !== "TSNullKeyword" && t.type !== "TSUndefinedKeyword");
+			if (values.length !== 1) break;
+			type = values[0];
+		} else break;
+	}
+	return type;
+}
+
 export function componentProps(context, check) {
 	if (!/\.[jt]sx$/.test(context.filename)) return {};
 	const seen = new Set();
@@ -53,7 +72,9 @@ export function componentProps(context, check) {
 				for (const member of members) {
 					if (member.type !== "TSPropertySignature" || member.key.type !== "Identifier") continue;
 					const name = member.key.name;
-					if (!allowed.includes(name)) check(member, name, member.typeAnnotation?.typeAnnotation);
+					if (allowed.includes(name)) continue;
+					const field = member.typeAnnotation?.typeAnnotation;
+					check(member, name, context.settings.kit?.resolveLocalPropTypes ? localPropType(context, field) : field);
 				}
 			}
 		}
