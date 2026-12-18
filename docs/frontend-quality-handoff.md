@@ -10,7 +10,9 @@ The product is **kit**, used across Eric’s personal and professional projects.
 
 ### Where we left off
 
-**Advisory scan migrated to Oxlint.** Eric retired the shell-only requirement. [Results and reproduction](features/frontend-diagnostics/tasks/replace-shell-scan.md) cover the 16 default signals, optional declaration inventory and file coverage. The wrapper still runs independent project lint when scan prerequisites are missing. The next validation experiment is [stricter promise diagnostics](features/frontend-diagnostics/enforcement-gaps.md#3-detect-discarded-promises-without-banning-every-void).
+**Current checkpoint.** The [Oxlint migration](features/frontend-diagnostics/tasks/replace-shell-scan.md) landed locally in `94c10d2`, with measurements in `7d8cf4c`. Eric retired the grep/awk implementation. [Frontend scanning](../plugins/kit/templates/oxlint/README.md#scan-coverage) now needs Node 22+ and Oxlint. Bash only coordinates the commands. All 16 default signals and the optional declaration inventory remain. Local checks now cover simple boolean aliases, actual React setters in provider values, branch bindings and `Array.from` index keys.
+
+**Coverage boundary.** The runner checks which files the advisory visitor reached and reports gaps. That marker cannot prove every rule ran or establish coverage for a separate project command. Keep project lint, its diagnostics and its exit status independent. Group overlapping reports by cause. The next experiment is [stricter promise diagnostics](#next-steps). The tracer decision can wait.
 
 **Tracer revision and independent review complete through `af1953e`.** [Read the evidence](../plugins/kit/evals/results-summaries/revised-prop-traces.md) before deciding on routine integration. Recommend keeping [`--review`](../plugins/kit/evals/sources/prop-tracing/README.md) standalone for changed TSX files. Four ThreadPanel rows identify the unchanged edit check and native Close handler. Full output on the reworked tree has 22 index rows, 32 groups and 49 paths. One endpoint remains unresolved. A conditional object spread still escapes analysis. [Eric’s decision](features/frontend-diagnostics/tasks/reassess-prop-traces.md#decision-pending) remains open.
 
@@ -64,8 +66,11 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 ### Next steps
 
-1. **Get Eric’s verdict on the revised evidence.** [Options and recommendation](../plugins/kit/evals/results-summaries/revised-prop-traces.md#decision-for-eric). Keep routine use pending. The reviewer decides responsibility.
-2. **Trial stricter promise handling as warnings.** [Ranked experiments](features/frontend-diagnostics/enforcement-gaps.md) show that concise callbacks with explicit `void` escape both typed checks. Include caught rejections and intentionally handled work as controls. Keep typed lint opt-in. Preserve independent project lint and typecheck.
+1. **Trial stricter promise diagnostics as warnings.** Start with the [existing controls and measured gaps](features/frontend-diagnostics/enforcement-gaps.md#3-detect-discarded-promises-without-banning-every-void), [typed trial](features/frontend-diagnostics/typed-lint.md) and [typed lint tests](../plugins/kit/scripts/typed-lint.mjs). The assessment already measured individual rules. The open question is how to catch `() => void request()` without flagging handled calls or banning every `void`.
+   - Use [pinned disposable copies](features/frontend-diagnostics/comparison.md#reproduce-the-composer-measurements) of both composer trees. Compare `typescript/no-floating-promises` with `ignoreVoid: false` and `typescript/no-misused-promises` together against the existing opt-in checks. Run project typecheck separately.
+   - Compare a targeted Oxlint syntax warning for concise arrows with writing the callback as a block so typed lint sees the statement. Test rejected requests, explicit rejection handlers, internally handled submissions, synchronous calls and `void 0`. Check the typing request in both trees and the reworked submission paths.
+   - Record reproducible tests, missed cases, false positives, runtime and a recommendation. Keep defaults and required gates unchanged. Bring any proposed policy change to Eric.
+2. **Keep prop tracing standalone pending Eric’s verdict.** The [options and recommendation](../plugins/kit/evals/results-summaries/revised-prop-traces.md#decision-for-eric) remain open. This decision does not block the promise trial.
 3. **Return to the roadmap after diagnostics.** The landing-retry and frontend-guidance features still have separate reviews pending. The editor fixture needs a new start instruction. The installation audit and paid evaluation remain deferred. Keep the five confirmed design decisions and the independent project compiler.
 
 ### Roadmap
@@ -85,9 +90,11 @@ Keep the roadmap and task notes current. Link each finished feature to its resul
 
 ### Prompt for a fresh session
 
-> Continue the frontend quality initiative directly on local `master` in `~/Development/claude-skills`. Check Git state first. Use this checkout’s skills and scripts. Read `docs/frontend-quality-handoff.md`, `plugins/kit/references/frontend-engineering.md`, the feature, comparison and tasks in `docs/features/frontend-diagnostics/`, and the coverage inventory in `plugins/kit/templates/oxlint/README.md`.
+> Continue kit’s deterministic frontend validation work in `~/Development/claude-skills` on local `master`. Check Git state and read `docs/frontend-quality-handoff.md`, especially “Where we left off” and “Next steps”, plus section 3 of `docs/features/frontend-diagnostics/enforcement-gaps.md`. Briefly summarize your proposed experiment and wait for my agreement before editing.
 >
-> The [tracer revision](../plugins/kit/evals/results-summaries/revised-prop-traces.md) and [enforcement assessment](features/frontend-diagnostics/enforcement-gaps.md) are ready. Keep integration pending Eric’s decision. The [Oxlint migration](features/frontend-diagnostics/tasks/replace-shell-scan.md) replaces the shell scan. Next trial stricter promise diagnostics separately. Use the [next steps](#next-steps) to plan subsequent work. Orchestrate one implementation agent per phase in Herdr, sequentially on master. No new worktrees. Verify and commit locally, keeping notes current. Bring new architectural choices to Eric. Leave installed skills, downstream projects and the editor fixture untouched. No pushes or paid calls.
+> The Oxlint migration is complete. Next, trial stricter promise diagnostics as warnings on both composer fixtures. Compare a targeted syntax check for `() => void request()` with block callbacks under typed lint. Measure misses, false positives and runtime. Keep typed lint opt-in, project verification independent and prop tracing standalone.
+>
+> After agreement, use this checkout’s skills and scripts. Follow the Herdr instructions for sequential implementation work on master. Verify and commit locally, then update the handoff. Leave installed skills, downstream projects and the editor fixture untouched. No new worktrees, pushes or paid calls.
 
 ### Generation and review walkthrough
 
