@@ -27,7 +27,7 @@ export function ForwardDialog({ message, channels, onClose }: Props) {
           </select>
           <blockquote>{message.text}</blockquote>
           <Composer size="sm">
-            {target && !target.isDm && <Composer.MentionSuggestions channelId={target.id} />}
+            {target && !target.isDm && <Composer.MentionSuggestions key={target.id} channelId={target.id} />}
             <Composer.Input placeholder="Add a note (optional)" autoFocus />
           </Composer>
         </DialogBody>

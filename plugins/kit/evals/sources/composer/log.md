@@ -368,3 +368,6 @@ The baseline's `new-surface` failures are real: a `readOnly` flag on `TitleField
 7. **Leftover wording.** "kind" remains in `skills/refactor/SKILL.md` ("each kind of change") and in a code example in `skills/review/SKILL.md` (`next_open(kind)`).
 8. **More build cases.** Both are React. Nothing yet tests `ui` building in another framework, or a provider-per-surface build from a flawed starting point.
 
+## Fixture checks, 2026-12-18
+
+The [async suite](../../../scripts/composer-async.mjs) found three issues in `after` at `981802b`. Changing Forward's recipient left the previous suggestions selectable. A late status poll could erase a newer warning. A reply sent before a thread switch could appear in the new thread. The rewrite now resets suggestions by recipient, ignores polls older than the last answer shown and keys the entire thread panel. The [reproduction notes](../../../../../docs/features/frontend-diagnostics/tasks/test-composer-async.md) cover these fixes and the separate planted regressions. Use the revision recorded with each earlier evaluation to reproduce it.

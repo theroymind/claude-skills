@@ -25,7 +25,7 @@ export function ChannelView({ channel, channels, currentUserId }: Props) {
         />
       </ChannelComposerProvider>
       {threadRoot && (
-        <ThreadPanel channel={channel} root={threadRoot} currentUserId={currentUserId} onClose={() => setThreadRoot(null)} />
+        <ThreadPanel key={threadRoot.ts} channel={channel} root={threadRoot} currentUserId={currentUserId} onClose={() => setThreadRoot(null)} />
       )}
       {forwarding && <ForwardDialog message={forwarding} channels={channels} onClose={() => setForwarding(null)} />}
     </div>

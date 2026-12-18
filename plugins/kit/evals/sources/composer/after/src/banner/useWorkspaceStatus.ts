@@ -14,11 +14,22 @@ export function useWorkspaceStatus(): WorkspaceStatusState {
 
   useEffect(() => {
     let isCurrent = true;
+    let lastStarted = 0;
+    let lastShown = 0;
 
     function load() {
+      const poll = ++lastStarted;
+
+      // A slow answer is useful until a newer poll has already answered.
+      function publish(next: WorkspaceStatusState) {
+        if (!isCurrent || poll < lastShown) return;
+        lastShown = poll;
+        setState(next);
+      }
+
       getWorkspaceStatus().then(
-        (workspace) => isCurrent && setState({ status: 'loaded', workspace }),
-        (error: Error) => isCurrent && setState({ status: 'failed', error }),
+        (workspace) => publish({ status: 'loaded', workspace }),
+        (error: Error) => publish({ status: 'failed', error }),
       );
     }
 
