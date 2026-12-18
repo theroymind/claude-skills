@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Teach kit to expose the decisions a caller owns and measure how generated React and Vue code evolves."
 created_at: 2026-12-18T17:38:10Z
-updated_at: 2026-12-18T22:26:39Z
+updated_at: 2026-12-18T22:37:00Z
 ---
 
 # Make generated UI easier to change
@@ -32,7 +32,7 @@ Model comparisons, lint changes, downstream edits, attributing a result to one r
 - [x] The original guidance commits predate the weaving case.
 - [x] The pilot record states whether the React case exposed a structural mistake in either condition.
 - [x] Generation and review agree on the composition examples and their exceptions.
-- [ ] The rehearsal catches an omitted member and a bulk action that bypasses eligibility.
+- [x] The rehearsal catches an omitted member and a bulk action that bypasses eligibility.
 - [ ] The revised guidance predates the new domain. React and Vue results exclude rehearsals and are reported separately.
 - [ ] Each follow-up compares the reader’s prediction with the diff, regressions and unnecessary abstractions.
 - [ ] The comparison applies the frozen decision rule to the revised guidance as a whole, including inconclusive results.

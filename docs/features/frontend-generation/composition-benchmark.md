@@ -1,6 +1,6 @@
 # Measuring how a composition changes
 
-Planning record, 18 December 2026. The [composition decisions](composition-decisions.md) explain what Eric values. The sequence below is a rehearsal design. The [current replay](../../../plugins/kit/evals/sources/frontend-transfer/replay.mjs) still runs three independent formula changes.
+Planning record, 18 December 2026. The [composition decisions](composition-decisions.md) explain what Eric values. The [offline replay](../../../plugins/kit/evals/sources/frontend-transfer/replay.mjs) now exercises both sequences. See the [paired results](../../../plugins/kit/evals/results-summaries/frontend-generation/rehearsal/SUMMARY.md) for the observed edits, policy and limits.
 
 ## What we observed
 
@@ -40,11 +40,11 @@ Keep silk separate from the progressive wool example. Combining the two would in
 | 5 | Require calibration for Birch orders. | Exercise both entry points before and after calibration. Ash and Oak still share wool behaviour independently of Birch. |
 | 6 | Expose calibration controls elsewhere. | Operate either control and verify both surfaces see one current instance. Look for duplicated state or a provider created solely for layout. |
 
-Stages 3 and 4 must run in sequence to expose a forgotten registration. At stage 5, specify whether Order All skips an ineligible station or blocks the batch before writing expected results. Both entry points must prevent an ineligible Birch order. If visibility changes are tested, define membership independently of mounting. These product choices remain open.
+Stages 3 and 4 must run in sequence to expose a forgotten registration. At stage 5, specify whether Order All skips an ineligible station or blocks the batch before writing expected results. Both entry points must prevent an ineligible Birch order. If visibility changes are tested, define membership independently of mounting. For the rehearsal, Order all skips an ineligible Birch and totals still include it. Visibility never changes. Specify these policies independently in any new case.
 
 ## Controls for the browser replay
 
-Two deliberately broken React variants passed the existing 12 orders during review. The extra checks below rejected the broken variants and accepted correct ones in scratch. Persist the controls in the replay when implementing it.
+Two deliberately broken React variants passed the existing 12 orders during review. The extra checks below rejected the broken variants and accepted correct ones in scratch. The [persisted controls](../../../plugins/kit/evals/sources/frontend-transfer/cases.mjs) now run for both frameworks.
 
 - **Constant two.** With a two-skein minimum, wool at 1–4 m always needs two. At 5 m, expect three in both preview and payload. Check both wool stations and unchanged linen.
 - **Crossed quantities.** The original sequence advances stations in lockstep. After Add Birch, immediately Order Ash. Ash must send 1 m even when Birch has 2 m. Also exercise distinct quantities in Order All and assert the requested button order in the bar.

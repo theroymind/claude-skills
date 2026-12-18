@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { check } from "./browser.mjs";
-import { baseline, changes } from "./changes.mjs";
+import { cases, controls } from "./cases.mjs";
+import { snapshots } from "./snapshots.mjs";
+import { exercise, repeatOrder } from "./exercise.mjs";
 
-const [framework = "react", ...extra] = process.argv.slice(2);
-assert.ok(["react", "vue"].includes(framework) && !extra.length, "Usage: node replay.mjs [react|vue]");
+const [framework = "react", output, ...extra] = process.argv.slice(2);
+assert.ok(["react", "vue"].includes(framework) && !extra.length, "Usage: node replay.mjs [react|vue] [new-snapshot-directory]");
 const isVue = framework === "vue";
 const scratch = mkdtempSync(join(tmpdir(), "loom-"));
 process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
@@ -31,41 +32,37 @@ console.log("Clean handoff", files);
 
 const tsc = execFileSync("which", ["tsc"], { encoding: "utf8" }).trim();
 const modules = dirname(dirname(dirname(realpathSync(tsc))));
-symlinkSync(modules, join(cwd, "node_modules"), "dir");
-const fixture = isVue ? "LoomStation.vue" : "Board.tsx";
-function compile(source) {
-  if (source) writeFileSync(join(cwd, "src", fixture), source);
-  execFileSync("npm", ["run", "check"], { cwd, stdio: "inherit" });
-  execFileSync("npm", ["run", "build"], { cwd, stdio: "inherit" });
-  return readFileSync(join(cwd, isVue ? "dist/app.js" : "app.js"));
+const source = snapshots(framework);
+if (output) mkdirSync(output);
+
+function compile(name, sources) {
+  const project = join(scratch, name);
+  cpSync(cwd, project, { recursive: true });
+  const src = join(project, "src");
+  for (const [file, source] of Object.entries(sources)) writeFileSync(join(src, file), source);
+  symlinkSync(modules, join(project, "node_modules"), "dir");
+  execFileSync("npm", ["run", "check"], { cwd: project, stdio: "inherit" });
+  execFileSync("npm", ["run", "build"], { cwd: project, stdio: "inherit" });
+  return readFileSync(join(project, isVue ? "dist/app.js" : "app.js"));
 }
 
-compile();
-if (isVue) copyFileSync(join(import.meta.dirname, "Board.vue"), join(cwd, "src/Board.vue"));
-const sample = readFileSync(join(import.meta.dirname, fixture), "utf8");
+compile("starter", {});
+for (const scenario of cases(source)) {
+  const { name, parent, files } = scenario;
+  const changed = Object.keys(files).filter(file => files[file] !== parent?.files[file]);
+  console.log("Edit", parent?.name ?? "starter", "->", name, changed.join(", "));
+  const bundle = compile(name, files);
+  if (!parent) {
+    await repeatOrder(bundle);
+    console.log("Repeated order while pending", 2);
+  }
+  const orders = await exercise(bundle, scenario);
+  console.log("Passed", name, orders.length, JSON.stringify(orders));
+  if (output) cpSync(join(scratch, name, "src"), join(output, name), { recursive: true });
 
-const before = await check(compile(sample), baseline);
-console.log("Working", JSON.stringify(before));
-const broken = sample.replace(isVue ? '@click="order"' : "onClick={order}", "");
-await assert.rejects(check(compile(broken), baseline), /order count Birch/);
-console.log("Rejected disconnected Order Birch");
-
-for (const change of changes) {
-  console.log(change.prompt);
-  console.log("Before", JSON.stringify(before));
-  const wool = "Math.ceil(metres / 2)";
-  const linen = "return metres;";
-  const changesWool = change.yarn === "wool";
-  const changed = changesWool
-    ? sample.replace(wool, change.formula)
-    : sample.replace(linen, "return " + change.formula + ";");
-  const after = await check(compile(changed), change.counts);
-  console.log("After", JSON.stringify(after));
-
-  const leaked = changesWool
-    ? changed.replace(linen, "return " + change.formula + ";")
-    : changed.replace(wool, change.formula);
-  const unaffected = changesWool ? "Elm" : "Birch";
-  await assert.rejects(check(compile(leaked), change.counts), new RegExp("preview " + unaffected));
-  console.log("Rejected leak to", unaffected);
+  for (const [defect, broken, expected] of controls(source, scenario)) {
+    const control = compile(name + "-" + defect, broken);
+    await assert.rejects(exercise(control, scenario), expected);
+    console.log("Rejected", name, defect);
+  }
 }
