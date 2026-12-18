@@ -12,7 +12,7 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 | Stage | Done | Tasks | Evidence to record |
 |---|---|---|---|
-| 1 · Verify inputs and scoring | 1/3 | [Audit results](features/kit-installation-audit/audit.md) · [Test recipe pages](features/frontend-generation/tasks/test-recipe-pages.md) · [Require working behaviour](features/frontend-generation/tasks/grade-frontend-builds.md) | Which rules ran and which broken samples failed. |
+| 1 · Verify inputs and scoring | 2/3 | [Audit results](features/kit-installation-audit/audit.md) · [Test recipe pages](features/frontend-generation/tasks/test-recipe-pages.md) · [Require working behaviour](features/frontend-generation/tasks/grade-frontend-builds.md) | Which rules ran and which broken samples failed. |
 | 2 · Rehearse with the editor | 0/3 | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test changes](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, diffs and Eric’s judgment on familiar changes. |
 | 3 · Establish a baseline | 0/4 | [Vue case](features/frontend-generation/tasks/build-vue-transfer-case.md) · [React counterpart](features/frontend-generation/tasks/pair-react-transfer-case.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) · [Record baseline](features/frontend-generation/tasks/measure-generation-baseline.md) | Current kit versus no kit in each framework, including failures. |
 | 4 · Simplify and compare | 0/4 | [Shorten guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) · [Repeat](features/frontend-generation/tasks/repeat-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs. Keep initial output separate from review fixes. |
@@ -20,6 +20,8 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 | Later · Compare models | Deferred | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) · [Plan](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Hold guidance fixed. Confirm cases and cost separately. |
 
 **Installation audit complete.** The [audit](features/kit-installation-audit/audit.md) in `94d1ea2` and `48fbeae` found older UI and review skills in both installations. Codex’s exact build and Claude’s active selection remain unknown. Record available instructions separately from confirmed reads. Both skills prefer a project rule even when stale. A documented override survived unchanged. Only TypeScript caught the planted assignment error (`TS2322`).
+
+**Recipe checks.** The [offline page tests](../plugins/kit/evals/build-ui-new-surface/README.md) reject the untouched scaffold and disconnected forms. The working sample passes all three pages. See `git show ':/^Ticket: test-recipe-pages$'`. The build verdict is still pending.
 
 **Where to start.** The [recipe tests](features/frontend-generation/tasks/test-recipe-pages.md) and [editor fixture](features/editor-maintainability/editor-maintainability.md) can start independently. Follow each task’s dependencies. The guidance revision waits for the baseline. Both diagnostic changes wait for the comparison.
 

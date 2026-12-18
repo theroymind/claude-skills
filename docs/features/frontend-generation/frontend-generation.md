@@ -1,9 +1,9 @@
 ---
 type: feature
-status: todo
+status: in_progress
 summary: "Measure what a fresh maintainer can change in generated Vue and React code before and after simplifying kit."
 created_at: 2026-12-18T17:38:10Z
-updated_at: 2026-12-18T17:43:07Z
+updated_at: 2026-12-18T18:23:23Z
 ---
 
 # Make generated UI easier to change
@@ -28,7 +28,7 @@ Model comparisons, lint changes, downstream edits and paid runs without separate
 
 ## Acceptance criteria
 
-- [ ] The recipe checks reject empty pages and disconnected forms but pass a working implementation.
+- [x] The recipe checks reject empty pages and disconnected forms but pass a working implementation.
 - [ ] Reports separate correctness, design, changeability and workflow compliance. Missing functionality fails the build evaluation.
 - [ ] Each run records active instructions, executed checks and gaps in evidence.
 - [ ] The report separates editor practice from unseen changes in Vue and React.
