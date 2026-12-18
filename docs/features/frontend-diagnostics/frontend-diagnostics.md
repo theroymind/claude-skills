@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:19:05Z
+updated_at: 2026-12-18T05:22:27Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -25,6 +25,8 @@ This is the next priority ahead of editor maintainability. [Comparison complete]
 3. [Trial typed rules](tasks/evaluate-typed-lint.md) independently before changing defaults.
 4. [Verify delivery](tasks/verify-frontend-delivery.md) using an explicit adoption pattern.
 5. [Trace props](tasks/trace-forwarded-props.md) and [judge the paths](tasks/validate-prop-traces.md) against the diff and lint alone.
+
+**Awaiting Eric’s verdict.** [Measured results](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) favour revision. Filtering to the changed panel keeps its caller and the unchanged edit condition. Full output includes many unresolved button endpoints. Keep the standalone command advisory until a decision.
 
 Count missed cases and false positives separately. Keep a useful fallback for projects without kit-lint. Record incomplete analysis explicitly. Ask whether a component owns a decision before recommending a change.
 

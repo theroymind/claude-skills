@@ -36,9 +36,11 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 **[Standalone TSX tracer](features/frontend-diagnostics/tasks/trace-forwarded-props.md#prototype-evidence).** [Run the fixtures](../plugins/kit/evals/sources/prop-tracing/README.md) to see a renamed path and clean direct wiring. Four tests and fixture typecheck passed. One project compiler program loads the surrounding sources. File arguments filter the displayed paths. Review `incomplete` even when `paths` is empty. No workflow invokes the prototype.
 
+**[Trace evaluation at `c49cdbb`](../plugins/kit/evals/results-summaries/composer-prop-traces.md).** Full results contained 92 and 87 paths, including 39 and 49 with unknown endpoints. Filtering on ThreadPanel gave five and four. The unchanged MessageList edit check survives filtering. The close path reaches IconButton and then needs inspection of its spread. Both original mute routes are real, but a DM guard hides one control. Median cost was 325 and 323 ms. Recommend revision before integration. Eric’s hand check remains open.
+
 ### Next steps
 
-Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, compare these paths with reading the same changes using lint alone. Eric decides on integration after reviewing both trees.
+Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Review the [comparison of paths and cost](../plugins/kit/evals/results-summaries/composer-prop-traces.md) and decide whether to revise, integrate or retire the tracer. Eric decides on integration after reviewing both trees.
 
 ### Roadmap
 
