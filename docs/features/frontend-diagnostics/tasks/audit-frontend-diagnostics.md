@@ -104,7 +104,7 @@ oxlint -f json -W react/rules-of-hooks -W react/exhaustive-deps -W react/jsx-key
 
 ### Run the behaviour checks
 
-For ongoing work, [run the composer write suite](test-composer-writes.md#run). It drives the textarea and buttons through the channel view and Forward dialog. The original audit below also includes the stale response and shortcut cleanup probes.
+For ongoing work, [run both composer suites](test-composer-async.md#run). The [write tests](test-composer-writes.md) and [async tests](test-composer-async.md) exercise all four regressions through rendered controls. The scratch probes below record the original audit.
 
 In each disposable reworked copy, save the following as `writes.test.cjs`. The tests mount real Input and Send controls. They change the store to seed text, inject the submit operation, and mock fetch and timers for mention search. These are local checks for this audit. No application script, fixture or gate was installed.
 

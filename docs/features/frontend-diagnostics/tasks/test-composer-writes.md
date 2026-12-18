@@ -12,7 +12,7 @@ updated_at: 2026-12-18T16:38:15Z
 
 # Test writes through the composer
 
-The [eight Node tests](../../../../plugins/kit/scripts/composer-writes.mjs) pass on the [rewrite](../../../../plugins/kit/evals/sources/composer/after). They catch both [write regressions from the audit](audit-frontend-diagnostics.md#four-regressions) and four more changes to draft and recipient handling. Neither fixture changed.
+The [eight Node tests](../../../../plugins/kit/scripts/composer-writes.mjs) pass on the [rewrite](../../../../plugins/kit/evals/sources/composer/after). They catch both [write regressions from the audit](audit-frontend-diagnostics.md#four-regressions) and four more changes to draft and recipient handling. Neither fixture changed during the write task. The [async follow-up](test-composer-async.md#what-failed-before-the-fixes) later fixed three issues in the rewrite.
 
 ## Run
 
@@ -27,7 +27,7 @@ export PATH="$scratch/node_modules/.bin:$PATH"
 node --test plugins/kit/scripts/composer-writes.mjs
 ```
 
-Repeat the last command offline. The [fixture helper](../../../../plugins/kit/scripts/frontend-fixture.mjs) creates a fresh project for compilation and removes it after the suite. Each test mounts [ChannelView](../../../../plugins/kit/evals/sources/composer/after/src/channel/ChannelView.tsx) with one existing message. It edits the textarea through the DOM and opens [Forward](../../../../plugins/kit/evals/sources/composer/after/src/forward/ForwardDialog.tsx) from the message list. The tests stub HTTP and the event stream. Each message request waits for the test to resolve or reject it, with no sleeps or server.
+Repeat the last command offline. The [shared composer harness](../../../../plugins/kit/scripts/composer-fixture.mjs) creates a fresh project for compilation and removes it after the suite. Each test mounts [ChannelView](../../../../plugins/kit/evals/sources/composer/after/src/channel/ChannelView.tsx) with one existing message. It edits the textarea through the DOM and opens [Forward](../../../../plugins/kit/evals/sources/composer/after/src/forward/ForwardDialog.tsx) from the message list. The tests stub HTTP and the event stream. Each message request waits for the test to resolve or reject it, with no sleeps or server.
 
 ## What the tests observe
 
@@ -38,7 +38,7 @@ Repeat the last command offline. The [fixture helper](../../../../plugins/kit/sc
 
 ## Reproduce the failures
 
-These commands intentionally return a failing test status. Use the same shell as above. `COMPOSER_FIXTURE` selects the input for this suite only.
+These commands intentionally return a failing test status. Use the same shell as above. `COMPOSER_FIXTURE` selects the input for either composer suite.
 
 ```sh
 composer="$PWD/plugins/kit/evals/sources/composer"
@@ -70,4 +70,4 @@ COMPOSER_FIXTURE="$copy" node --test plugins/kit/scripts/composer-writes.mjs
 
 All six changed copies passed independent project typecheck and plain template lint. Each scan matched the unchanged rewrite byte for byte. The original and reworked fixtures passed typecheck and retained 66 and zero template errors, respectively. The [selected suites](../../../frontend-quality-handoff.md#verify-enforcement) passed 70 script tests including these eight and 114 plugin tests. The tracer fixture passed typecheck. A separate compiler error failed setup with its diagnostic and the temporary project was removed.
 
-This is a local jsdom check of text writes and DOM events. Native keyboard behaviour, uploads, other surfaces and downstream projects remain untested here. The [next priorities](../portability-audit.md#highest-value-gaps) start with stale responses and shortcut cleanup. No new gate, worktree test or paid evaluation.
+This is a local jsdom check of text writes and DOM events. Native keyboard behaviour, uploads, other surfaces and downstream projects remain untested here. The [async follow-up](test-composer-async.md#run) shares this setup and reran all six changes. No new gate, worktree test or paid evaluation.
