@@ -27,36 +27,24 @@ How to write React components and hooks that render once per change and read as 
 
 ## Components
 
-- **One component per file**, small parts of primitive and helper only one page uses (loading or failed state) included.
-- **One job.** Describe component in one sentence without "and". Length alone is not the test: long table that renders table is fine.
-- **Split when JSX stops reading as outline**: nesting past four levels, five or more styled elements in one return, or same markup shape written twice with different data. When region carries logic of its own, make it named subcomponent in its own folder under parent, with its styles beside it. Keep plain markup inline. Parent's return then reads as list of parts.
-- **Compose parts; don't configure by props.** Take `children`, named slots or compound parts, not props that decide what renders.
-  - **Shaping prop.** Prop that sets region's text, picks which elements appear, or sets state of child it renders (title, description, button's `disabled`) is structure passed through prop. Caller renders that part itself.
-  - **Text is never prop.** `title`, `label`, `description` and other copy caller chooses go in as children of part caller places. Copy every caller shares is written inside component. Accessible name is no exception: no `label` or `title` prop that component turns into `aria-label`. Component passes native attributes through, and caller writes `aria-label`, `aria-labelledby`, `placeholder` or `alt` itself.
-  - **Behaviour prop.** Prop that feeds behaviour component owns is fine: focus key, id it loads data for, handler on its own input. Judge props by what they do, not how many there are.
-  - **Slot in disguise.** Generic name (`Card`, `Panel`, `Row`) with content-shaped props (`label`, `content`, `icon`), or internal `renderX` that picks element, is slot caller should own.
-  - **Compound components.** For component with several regions, use compound components (`<Modal.Header>`, `<Modal.Body>`, `<Modal.Actions>`). Parent owns shared state and behaviour and passes them to its parts through context. Caller assembles parts and sets each one's content and state directly.
-  - **Parts serve caller.** Compound exists so call site is easy to read and change. Make part only where caller makes choice: places, omits, swaps or fills it. Fixed layout, dividers and copy every caller shares stay inside part that owns them; class name on region does not make it part. Use fewest parts that still read as outline: dozen parts for one card is worse than one component.
-  - **Part is not prop in disguise.** Part that takes no children and reads context only to print value caller already holds (`<ProductCard.Price />`) hides content behind context. Empty check or class name it wraps does not earn it, and neither does caller being free to omit it. Caller writes value itself.
-  - **Layout stays in root.** Part every caller renders in same place is layout, not choice. Root renders it; content goes in through children or slot.
-  - **One caller, fixed layout.** When one caller renders fixed layout, keep one component and extract only pieces with logic of their own. Don't build compound.
-  - **No wrappers.** Never wrap one compound component in another. When component renders parts that already compose, delete wrapper and move what it added into those parts.
+- **Extract for the reader.** Nesting, length and repeated JSX prompt a closer look. Keep table headings and plain cells together for a column move. Extract `EditableDocumentTitle` to keep focus, validation and cancellation together.
+- **One component per file.** Once extraction earns its place, give even a small primitive part or a page-local loading state its own file.
+- **Readable compositions.** A single caller and no new logic are fine. Extract `ForwardMessageComposer` when picker and formatting controls obscure the dialog. Keep the action list visible inside `<DialogFooter>`. A `<ForwardMessageDialogActions />` that only hides the list makes removing Save Draft harder.
+- **Compound regions.** Prefer explicit parts with `children` over named slots such as `footer: ReactNode`, even for a fixed layout. The caller places header, body and footer. Each can own its spacing and dividers. Structure alone needs no context.
+- **Caller content.** Write caller-chosen text and icons as children, as in `<Button onClick={save}><SaveIcon />Save</Button>`. Keep fixed copy and icon inside a specific action such as `ForwardButton`. Pass native attributes through so the caller writes `aria-label`, `aria-labelledby`, `placeholder` or `alt` directly. Avoid a custom `label` or `title` prop even for accessible names.
+- **Simple values.** Inline a field the caller holds. An empty check, class name or option to omit `<ProductCard.Price />` cannot justify reading context just to print it. A part with an interaction, such as an author preview, can own a fixed label or accept a caller-chosen trigger as children.
+- **Behaviour props.** Keep inputs to behaviour the component owns, such as `onKeyDown` on an input. Set `disabled` and `onClick` directly on the button. A layout taking `showSave`, `canSave` and `onSave` to configure a child button takes on an unrelated responsibility. Let the caller place the button.
 - **Decide, then draw.** Component that picks which of several things shows from fetched data and state does not also draw them. Pure function returns named outcome (`nextStep(order, now)`), hook gathers data and returns that outcome with its actions, and one component `switch`es on it to display-only components that take data and callbacks. Dismissals and in-flight state live in hook.
 - **Props say what component does**, not where caller is: `density="compact"`, not `isInSidebar`.
-- **One line per conditional branch**: `{isEmpty && <ListEmpty />}`, not large inline block.
+- **Conditional markup.** Keep simple branches inline. Name a branch when it makes the condition easier to read, as in `{isEmpty && <ListEmpty />}`.
 - **Hooks or compound components over render props** and function children, which nest badly and hide structure.
 
 ## Where state lives
 
-Climb only when current rung hurts:
-
-1. Inline in component.
-2. Custom hook, once state is shared or hides render.
-3. Composition with context, once props would pass through three components that don't use them.
-4. Store, once shared value changes often: context re-renders every consumer on each change.
-
-- **Provider sits above everything that reads it.** Component that renders its own provider hides its state from siblings, so callers reach in by ref handle (`useImperativeHandle`, `ref.current.reset()`) or mirror state out through callbacks (`onValidChange`, `onCountChange`). Lift provider to common parent. Button outside component becomes part that reads context.
-- **One provider per surface.** Component reused across surfaces by `mode` gets one provider per surface, each injecting what differs: how it loads, how it commits. Shared state has no `mode`. Rule that differs is injected function (`isComplete`), never flag (`skipChecks`). Providers that wire same hooks are not duplication: each wires what its surface needs and still slots into same compound parts.
+- **Direct wiring.** Keep state local or group it in a hook. When one editor wires a Save button and shortcut, both call the same `draft.save`. Guard invalid and pending writes there, even when the button is disabled.
+- **Forwarding.** Judge each prop by the component's responsibility. Keep `ThreadPanel.onClose` even if a header calls it. Move a `currentUserId` used solely for edit eligibility to the owner of message editing. Try direct composition or an existing owner before adding context. Bundling unrelated props in `config` leaves the dependency intact. No path length dictates a provider.
+- **Shared behaviour.** Lift state above its readers instead of exposing a ref handle (`useImperativeHandle`) or mirroring child state through `onValidChange`. When independently placed parts coordinate, put a provider at their narrowest common ancestor. Toolbar and footer Save controls read the nearest draft. Give each editor its own instance. Consider a store with selectors if frequent context updates are costly.
+- **Surface rules.** When workflows share parts but differ in how they load, validate or save, let each provider supply those operations behind the same interface. `ContractDraftProvider` supplies approval checks and saving even on first use. Keep approval status and requests with contract parts. Similar hook wiring in `DocumentDraftProvider` is fine. Avoid a shared `mode` switch or `requiresApproval` flag.
 - **Context exposes actions, not setters.** Value is state plus named actions (`addRow`, `clear`). Raw setter (`setIsLoading`) lets any consumer break what owner keeps true.
 
 ## Async UI

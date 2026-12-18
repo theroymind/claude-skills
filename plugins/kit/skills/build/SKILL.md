@@ -18,7 +18,7 @@ Build one thin slice at a time, and leave system working after each one. Send pl
 
 ## Rules
 
-- **Simplest thing that works.** Three similar lines are better than premature abstraction. Wait for third use before abstracting. Build nothing for hypothetical requirements.
+- **Simplest thing that works.** Build nothing for hypothetical requirements. For UI, follow [extraction guidance](../ui/SKILL.md#extraction) even on first use. Readability or a business rule can justify a new owner. Outside UI, prefer three similar lines to premature abstraction and wait for the third use before abstracting.
 - **Plain over clever.** Write version reader already knows how to read: straight-line control flow, one idea per line, intermediate values named for what they mean, concrete types before generic ones. Choose familiar language feature over compact idiom. When simple version and fast version differ, write simple one unless task names cost.
 - **One path per behaviour.** Extend existing code path. Don't grow parallel one that does nearly same thing.
 - **UI through `ui`.** When slice touches UI code (components, layout, styling, theme), load `kit:ui` before writing and meet its Done when.

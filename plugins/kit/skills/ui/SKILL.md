@@ -13,10 +13,10 @@ Concrete primitives, token files, variant tool and lint gates belong to project;
 
 ## Composition
 
-**Case-or-part test.** Before adding to component, ask: is this *case* or *part*?
+Read the [frontend engineering standard](../../references/frontend-engineering.md). Sketch the call site first. What should the caller be free to change? Which rules must every caller get right?
 
-- **Case.** Another value that changes which styles apply. Make it **variant** in component's variant layer (`cva`, theme variant table), never markup conditional.
-- **Part.** Another region, block or decoration. Make it **sibling component** caller composes, never prop, flag or named slot.
+- **Case.** Put style choices in the component's variant layer (`cva`, theme variant table).
+- **Part.** Let the caller place regions and decorations explicitly. Prefer compound parts over named slots even for one caller with a fixed layout. A `DialogFooter` can own spacing while the caller shows where it sits and which actions it contains. Structure alone needs no provider.
 
 ```
 Card                                    Card { title, has_footer, footer_text, header_size }
@@ -28,22 +28,17 @@ Card                                    Card { title, has_footer, footer_text, h
 
 - **Agnostic primitives.** Slot draws bordered box; bar draws ratio. Build domain compositions (item slot = slot + icon + count + cooldown) in app or game layer, from primitives. Primitive displays what it's given: no fetch, no app state, no business rule.
 - **Decorations as siblings.** Layer decorations as siblings in tree (depth stack, `zstack`, overlapping children), not as callbacks or render props (`overlay_fn`, `content_fn`) injected into primitive. Everything that draws is visible node.
-- **Children over content props.** Pass content as children. Prop holding markup, or array of objects each rendering chunk, is subcomponent caller writes in loop.
-- **Shared state through context.** Compound parts share state through context (`provide`/`inject`, context object, parent handle). Parent provides read-only state plus mutator functions; each part reads it. Call site stays pure structure.
-- **Part is not prop in disguise.** Part that takes no children and reads shared state only to print value caller already holds hides content behind context. Caller writes value itself, as children.
+- **Caller content.** Give a generic button its label and icon as children in the caller's order. Let the caller loop over parts instead of configuring markup with props or an array of renderers. A specific action like `ForwardButton` can own its fixed wording, icon and behaviour.
+- **Simple values.** Print a field the caller already holds inline or as children. Reading context just to display it adds a lookup. A profile preview can earn an author part even when its trigger is plain text.
 - **Decide, then draw.** When which of several things shows depends on data and state, keep three jobs apart: pure function from data to named outcome; state holder (hook, store, controller) that gathers data and local state and returns that outcome with its actions; and element that only maps outcome to display-only element. Display-only element takes data and callbacks, and calls no API.
 - **Generic by default.** Put new primitives in shared UI kit, theme-driven, with no product content baked in. Keep element local only when it's bound to one feature's mechanics.
 
-### Extraction triggers
+### Extraction
 
-Any one means split now. They are smells, not metrics:
+Ask where the next change belongs. Nesting, repetition, branching and size are reasons to look closer. Extract when a name clarifies a responsibility or makes the parent easier to read.
 
-- Boolean prop that toggles layout or presence, not styling.
-- Branch that swaps whole subtree.
-- Named slot standing in for part.
-- Same style cluster repeated in one file.
-- Markup you scroll to read, or nesting deep enough to lose track of which element a close belongs to.
-- Three or more boolean props: variant when they only restyle, subcomponents when they change structure.
+- **Forwarding.** Group recipient picking, formatting and input in `ForwardMessageComposer` when they obscure the dialog. Readability alone can earn the file, even with one caller and no new logic. Keep Copy Link, Save Draft and Forward visible in the dialog so removing an action is a local edit.
+- **Table.** Keep headings and plain cells together so a column move stays local. Extract `EditableDocumentTitle` when it owns focus, validation and cancellation.
 
 ## Layers
 
@@ -66,7 +61,9 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 
 ## State
 
-- **Owner above readers.** State several elements read lives in holder above all of them, which they reach through context. When caller needs to drive child's state, lift that state to holder above both. Child exposes no handle for it: no exposed method, no ref to its instance, no callback that mirrors its state out.
+- **Direct wiring.** Keep state with the nearest owner that can connect the controls clearly. A button and shortcut in the same editor can both call `draft.save`. Check eligibility and pending state in the action. Moving the button should only change layout.
+- **Shared behaviour.** When independently placed parts need to coordinate, scope a provider to their narrowest common ancestor. Toolbar and footer Save controls read the nearest editor's draft through context or `provide`/`inject`. Expose read-only state and named actions. Keep editors independent. Avoid reaching into a child by ref or copying its state out through a callback.
+- **Business rules.** A rule can deserve an owner on first use. Let a contract provider supply approval checks and saving through the shared draft interface. Keep approval status and requests local to contracts.
 - **View reads state and emits intents.** Component never writes model or prop it was given. It emits event or command, or binds two-way through framework's model mechanism.
 - **Derive, don't sync.** Value computable from other state is derived value (`computed`, getter). Watcher or effect that writes state to keep it in step is derived value in disguise.
 - **Effects.** Give effects explicit sources. Clean up what they start: timers, listeners, subscriptions, animation loops.
@@ -83,20 +80,21 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 
 ## Component API
 
-- **Boolean props.** Name them as questions: `is_selected`, `has_footer`, `can_recall`.
+- **Forwarding.** Trace a prop to its use. Keep `onClose` on a panel that delegates its close button. Let the owner of message editing resolve the user for edit eligibility. Even one unrelated layout should be free of Save props. Wrapping them in `config` preserves the dependency. Path length alone decides nothing.
+- **Boolean props.** Name state as a predicate (`is_selected`, `can_recall`). Let callers place or omit regions directly.
 - **Events.** Name them as bare verbs or nouns (`select`, `confirm`, `delete`). Two-way bindings use framework's update convention.
 - **Types.** Declare every prop and event with types. Make prop optional only when component renders correctly without it, and give it default.
 - **Style override.** Primitives accept caller style override and merge it through project's merge helper, so caller wins over variant default.
 
 ## Done when
 
-- Every new part is composed sibling, every new case is variant, and no extraction trigger remains.
+- Caller choices are visible, style cases use variants and each extraction makes a responsibility or the parent easier to understand.
 - Element files carry no raw spacing, colour or type values; any new value is theme token.
 - No import points at layer above, and no screen imports another screen.
 - No component writes state it doesn't own, and no effect keeps state in sync.
 - Every list keys on domain id, and markup holds no logic past single call.
-- Language rule for every touched file was read, and no part prints shared state caller holds.
+- Language rule for every touched file was read, and no part reads shared state just to print a value the caller holds.
 - Whatever decides what shows is pure function you could test without rendering, and nothing that draws fetches or decides.
 - For touched `.ts`, `.tsx` or `.jsx` files, always run `bash "<skill folder>/../../scripts/check-frontend.sh" PATH...`. Use `${CLAUDE_SKILL_DIR}` for `<skill folder>`, or folder holding this file when unexpanded. Append `--` and project's lint command when available, even with `kit-lint`. Fix each scan candidate or explain why it doesn't apply. Group duplicate reports by cause and dismissals by reason.
-- Project's lint and check gates pass. Report any gate that couldn't run and why.
+- Project's lint and check gates pass. Check suggested fixes against ownership and caller choices. Report any unresolved conflict or gate that couldn't run and why.
 - User verifies visuals, and you tell them so.
