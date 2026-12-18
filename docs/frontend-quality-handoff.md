@@ -8,30 +8,30 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 ### Where we left off
 
-**Steps 1 and 2 are complete.** Eric agreed to the [portability recommendations](features/frontend-diagnostics/portability-audit.md) after the audit in `8fbd67e`. The [first change and verification](features/frontend-diagnostics/tasks/align-scan-review.md) cover Review, UI, TSX and the composer grader. Scanner behaviour, template severities and delivery gates remain unchanged.
+**Steps 1–3 are complete.** The [portability audit](features/frontend-diagnostics/portability-audit.md) in `8fbd67e` led to the [agreed review policy](features/frontend-diagnostics/tasks/align-scan-review.md) in `678f282`. The [composer write suite](features/frontend-diagnostics/tasks/test-composer-writes.md#run) in `8198f81` runs locally with Node, jsdom and the fixture dependencies. Scanner behaviour, template severities and delivery gates remain unchanged.
 
 **Agreed policy.** Stop delivery when a required project check fails or cannot run. A demonstrated regression in required behaviour also blocks delivery. Inspect every advisory match. A finding needs a project requirement, a behaviour at risk or a specific edit the code makes harder. Explain why sound code can stay, including for the [six previously restricted signals](features/frontend-diagnostics/tasks/align-scan-review.md#six-review-decisions). Projects choose file organization, enums, tokens, imports and formatting. Preserve deliberate exceptions and avoid unrelated legacy rewrites.
 
 - **Portability.** The same dialog produced one advisory candidate under both project configurations. Lint and the wrapper both exited 1 when the project required separate files. Both exited 0 when it allowed the parts together. The composer case no longer rewards mentioning the component count.
-- **Correctness.** Five tests caught four planted regressions that left static reports unchanged. They covered invalid and duplicate submissions, lost drafts, stale responses and shortcut cleanup. The tests are [reproducible examples in the audit](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#run-the-behaviour-checks). They are outside the regular suite.
+- **Correctness.** [Eight tests](../plugins/kit/scripts/composer-writes.mjs) drive the channel textarea, Send, Forward, recipient picker and Enter. They cover invalid and duplicate submissions, failed writes and retry, edits made before success or failure, and Forward with an optional note or missing recipient. All passed on the rewrite. The suite caught [six isolated regressions](features/frontend-diagnostics/tasks/test-composer-writes.md#reproduce-the-failures) that passed typecheck and plain template lint.
 - **Maintainability.** Removing Emoji from replies took one line in each composer. The original added a branch to shared code. The rewrite removed the control in the reply toolbar. Diagnostic totals stayed the same. The useful question was where the reader had to make the change.
 
 **Still in force.** Oxlint handles the advisory scan. The shell fallback is retired. Typed lint stays opt-in and prop tracing stays standalone. Preserve independent project lint, typecheck and verification, including diagnostics and exit status. See [verification results](#review-and-verification) and [earlier decisions](#existing-decisions-and-background) for details.
 
 ### Next steps
 
-**Step 3 · Make write behaviour checks repeatable.** Start with the [scratch tests](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#run-the-behaviour-checks) and existing fixture tools. Check empty submissions, a click followed immediately by Enter, rejection, retry and edits made during a request. Include Forward with a recipient and no note, and without a recipient. Verify that the checks fail on the [planted regressions](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#four-regressions). Keep the work local to kit.
+**Next · Stale responses and shortcut cleanup.** Reuse the [composer setup](features/frontend-diagnostics/tasks/test-composer-writes.md#run) and [two remaining scratch probes](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#run-the-behaviour-checks). Resolve overlapping requests in reverse order, reject a load, switch owners and unmount the shortcut. Check what remains visible and whether the key is released. Verify the [planted regressions](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#four-regressions). Compare project `react/exhaustive-deps` as supporting evidence.
 
-**Later calibration.** Follow the [ranked gaps](features/frontend-diagnostics/portability-audit.md#highest-value-gaps). Compare built-ins against failures and valid alternatives before adding custom analysis. The scan still includes standalone `mode-prop` alerts and the extra `with*` and `no*` guesses proposed for retirement. Leave the [editor fixture](features/editor-maintainability/editor-maintainability.md) deferred until calibration and a separate instruction.
+**Later calibration.** Follow the [ranked gaps](features/frontend-diagnostics/portability-audit.md#highest-value-gaps) for accessibility and keyboard operation, hook order and list identity, then malformed data. Compare built-ins against failures and valid alternatives before adding custom analysis. The scan still includes standalone `mode-prop` alerts and the extra `with*` and `no*` guesses proposed for retirement. Leave the [editor fixture](features/editor-maintainability/editor-maintainability.md) deferred until calibration and a separate instruction.
 
 ### Prompt for a fresh session
 
 ```text
 Continue kit’s frontend diagnostics work in ~/Development/claude-skills on local master. Check Git status, worktrees and recent commits first.
 
-Read “Where we left off” and “Next steps” in docs/frontend-quality-handoff.md, then docs/features/frontend-diagnostics/tasks/align-scan-review.md and the behaviour checks in docs/features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md.
+Read “Where we left off” and “Next steps” in docs/frontend-quality-handoff.md. In docs/features/frontend-diagnostics/ read frontend-diagnostics.md, the ranked gaps in portability-audit.md, tasks/test-composer-writes.md and the behaviour checks in tasks/audit-frontend-diagnostics.md.
 
-The audit and review policy change are complete. Continue with repeatable checks for writes through real controls and shortcuts, including optional notes in Forward. Reuse existing tooling and demonstrate the checks catch the relevant regressions. Leave scanner, template and delivery defaults unchanged.
+The audit, review policy and write checks are complete. Continue with stale responses, failed loads, switching owners and shortcut cleanup. Reuse the composer tests and the audit probes. Demonstrate the checks catch the relevant regressions through observable behaviour. Discuss significant architectural or policy choices before implementing them. Leave scanner, template and delivery defaults unchanged.
 
 The goal is code humans can understand, maintain and extend. Respect project conventions, formatters and exceptions. Preserve independent project lint, typecheck and verification. Keep typed lint opt-in and prop tracing standalone.
 
@@ -88,6 +88,8 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 ### Review and verification
 
+**[Composer writes](features/frontend-diagnostics/tasks/test-composer-writes.md#verification-and-limits).** All 70 selected script tests including eight write cases and all 114 plugin tests passed without skips. Both composers, six changed copies and the tracer fixture passed typecheck. The original failed seven write cases, including two that stopped at the same enabled Send button during a pending request. All six changed copies passed plain template lint and matched the rewrite's scan byte for byte. The tests use DOM events in jsdom. Native browser behaviour remains a separate check.
+
 **[Review policy](features/frontend-diagnostics/tasks/align-scan-review.md#verification).** Checked six pairs of examples, both composer trees, the five audit tests and Forward with an optional note. All 62 selected script tests and 114 plugin tests passed. Removing the regex left 14 unchanged graders. No paid run tested agent compliance.
 
 **Revision, `af1953e`.** Two independent Codex reviews found displaced inputs, mutated references, sampling and budget problems. The [spread repairs](features/frontend-diagnostics/tasks/resolve-prop-spreads.md#independent-review) and [guard repairs](features/frontend-diagnostics/tasks/group-prop-routes.md#independent-review) passed the reviewers’ original examples. The four-row panel index took 324 ms median against 321 ms for the previous JSON. [Measurements](../plugins/kit/evals/results-summaries/revised-prop-traces.md#coverage-and-cost-against-6b969b1) separate resolved reads, omitted direct wiring, unknowns, possible routes and total output.
@@ -112,7 +114,7 @@ The goal is readable code that stays easy to change. The landing fix protects th
 |---|---|---|---|
 | 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · `f71c1c4` | [14 script and 40 plugin tests passed](#landing-retry-results). |
 | 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Examples confirmed](features/frontend-guidance/tasks/settle-composition-examples.md) · `4f546e2` · [UI and review aligned](features/frontend-guidance/tasks/align-ui-and-review.md) · `3b9d266` | [Manual walkthrough](#generation-and-review-walkthrough) and [lint audit](#composition-lint-audit). |
-| 3 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Implementation results](#implementation-results) · [Portability audit](features/frontend-diagnostics/portability-audit.md) · [Tracer revision and verdict](features/frontend-diagnostics/tasks/reassess-prop-traces.md) | [17 signals](../plugins/kit/templates/oxlint/README.md#scan-coverage), [behaviour checks](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md) and [revised evaluation](../plugins/kit/evals/results-summaries/revised-prop-traces.md). |
+| 3 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Implementation results](#implementation-results) · [Portability audit](features/frontend-diagnostics/portability-audit.md) · [Tracer revision and verdict](features/frontend-diagnostics/tasks/reassess-prop-traces.md) | [17 signals](../plugins/kit/templates/oxlint/README.md#scan-coverage), [composer write tests](features/frontend-diagnostics/tasks/test-composer-writes.md) and [revised evaluation](../plugins/kit/evals/results-summaries/revised-prop-traces.md). |
 | 4 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
 | 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
 | 6 | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) | [Agree on inputs and cost](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare results](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Change one factor at a time and report held-out results separately. |
@@ -155,11 +157,11 @@ Keep lint failures visible and verify suggested fixes against ownership. No scan
 
 ### Verify enforcement
 
-**Current checks.** Use the [pinned dependencies](features/frontend-diagnostics/comparison.md#reproduce-the-composer-measurements) in a temporary directory, including the typed helper. The typed controls and project verification examples have separate entry points. Both require the helper for their positive controls. Run the tests from the repository root with a system temp directory outside the installation tree.
+**Current checks.** Use the [pinned dependencies](features/frontend-diagnostics/comparison.md#reproduce-the-composer-measurements) in a temporary directory, adding `jsdom@26.1.0` to the same install for the [composer tests](features/frontend-diagnostics/tasks/test-composer-writes.md#run). The typed controls and project verification examples have separate entry points. Both require the typed helper for their positive controls. Run the tests from the repository root with a system temp directory outside the installation tree.
 
 ```sh
 export PATH="$scratch/node_modules/.bin:$PATH"
-node --test plugins/kit/scripts/{check-frontend.test,frontend-comparison.test,typed-lint,verify-frontend,trace-props.test}.mjs
+node --test plugins/kit/scripts/{check-frontend.test,frontend-comparison.test,typed-lint,verify-frontend,trace-props.test,composer-writes}.mjs
 tsc --noEmit -p plugins/kit/evals/sources/prop-tracing
 copy=$(mktemp -d "$scratch/plugin.XXXXXX")
 cp -R plugins/kit/templates/oxlint/. "$copy"

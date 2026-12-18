@@ -85,12 +85,12 @@ The scan follows some local nullable types and aliases that the template leaves 
 
 ## Highest-value gaps
 
-| Priority | Next experiment | Why |
+| Priority | Experiment | Evidence |
 |---|---|---|
-| 1 | Exercise write eligibility, double submission, failed writes and retry through real controls and shortcuts. | The [mutation tests](tasks/audit-frontend-diagnostics.md#four-regressions) exposed empty sends, duplicate writes and lost drafts behind passing gates. Include an optional-input case such as Forward. |
+| 1 · Done | [Run the composer write tests](tasks/test-composer-writes.md#run) through buttons and Enter. | Eight cases caught [six changes](tasks/test-composer-writes.md#reproduce-the-failures), including both write regressions from the audit, overwritten edits and incorrect Forward eligibility. |
 | 2 | Resolve overlapping requests in reverse order, reject a load, switch owners and unmount a shortcut. Trial project `react/exhaustive-deps` as supporting evidence. | A dependency warning cannot prove cleanup or which response wins. The original banner turned a failed lookup into an expired trial. |
 | 3 | Test names and keyboard operation in each visible state. Compare project `jsx-a11y/interactive-supports-focus`, `control-has-associated-label` and `alt-text`. Try non-submit buttons inside forms. | The focus rule found a real Tab failure. A collapsed direct-message button lost its name despite passing the label rule. `react/button-has-type` also flagged safe wrappers in both trees. |
 | 4 | Check project coverage of `react/rules-of-hooks` and `react/jsx-key`. Exercise conditional renders and reorder editable rows. | The built-ins found planted failures. Missing keys and index keys are distinct. Neither rule proves stability. |
 | 5 | Test malformed boundary data. Consider project-only `typescript/no-unsafe-return` where implicit `any` recurs. | The typed rule caught an unsafe JSON return in a control and added no reports on the composers. Further evidence is needed before broader use. |
 
-These are trials to prioritize after review. Keep the [editor fixture](../editor-maintainability/editor-maintainability.md) for independent follow-up requests and a human reading of the resulting diffs. No project prevalence estimate or generated-code quality score follows from these examples.
+Continue with priority 2. Keep the [editor fixture](../editor-maintainability/editor-maintainability.md) deferred until calibration and a separate request. No project prevalence estimate or generated-code quality score follows from these examples.
