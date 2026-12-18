@@ -4,6 +4,8 @@
 
 Measured against the unchanged production tools and composer sources at `387d23a`. Node 26.15.1, npm 11.21.3, Git 2.54.0, Oxlint 1.98.0 and TypeScript 5.9.3 on macOS arm64. The typed lint experiment alone adds `oxlint-tsgolint@7.0.2008`.
 
+**Historical results.** This document records the comparison committed in `f9ab8fb`. For the original test expectations, export that revision into an empty temporary directory with `git archive f9ab8fb | tar -x -C "$baseline"` and run the commands there. Current tests use calibrated expectations. See [current results](../../frontend-quality-handoff.md#implementation-results) and the [typed trial](typed-lint.md) for subsequent measurements.
+
 ## Six boolean cases
 
 Run the [comparison tests](../../../plugins/kit/scripts/frontend-comparison.test.mjs) from the repository root. They write disposable projects. The expected design verdict is part of each input. The tests record observed hits separately so a known false positive never becomes a design requirement.

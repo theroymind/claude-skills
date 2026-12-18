@@ -3,18 +3,18 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:22:27Z
+updated_at: 2026-12-18T05:35:22Z
 ---
 
 # Make frontend diagnostics worth reviewing
 
 ## Description
 
-The reworked composer produced 91 scan candidates, including 90 declaration counts. A reviewer needs evidence about the caller, the intermediate components and the final consumer. A line of matching text rarely provides that context.
+The original scan of the reworked composer produced 91 candidates, including 90 declaration counts. The default now reports only the broadcast setter. A reviewer needs evidence about the caller, the intermediate components and the final consumer. A line of matching text rarely provides that context.
 
 ## Design
 
-This is the next priority ahead of editor maintainability. [Comparison complete](comparison.md). The [inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) covers all 17 checks, current gaps and proposed enforcement. The six boolean cases show why resolving a type and locating the component input are separate steps. Project checks still depend on which commands the caller supplies.
+Diagnostics remain the first priority ahead of editor maintainability. The [comparison](comparison.md) and [inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) cover all 17 signals. [Implementation, independent review and automated verification](../../frontend-quality-handoff.md#review-and-verification) are complete. Only the tracer verdict remains open. Project enforcement requires adoption of the [verification command](../../../plugins/kit/templates/oxlint/README.md#project-verification) and an independent CI job or hook.
 
 **Agreed with Eric on 18 December.** Keep the five [frontend decisions](../frontend-guidance/tasks/settle-composition-examples.md#discussion). Prefer built-in Oxlint rules and small custom syntax rules for local gaps. Keep a reduced advisory shell fallback. Retire overlaps only when the replacement ran on the relevant files. Run project typecheck independently. Use a single project-owned required command for selected checks. Use the project compiler for a standalone advisory TSX experiment. Integration needs a separate decision.
 
@@ -28,7 +28,7 @@ This is the next priority ahead of editor maintainability. [Comparison complete]
 
 **Awaiting Eric’s verdict.** [Measured results](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) favour revision. Filtering to the changed panel keeps its caller and the unchanged edit condition. Full output includes many unresolved button endpoints. Keep the standalone command advisory until a decision.
 
-Count missed cases and false positives separately. Keep a useful fallback for projects without kit-lint. Record incomplete analysis explicitly. Ask whether a component owns a decision before recommending a change.
+If revision is selected, group repeated routes while preserving individual render sites, show relevant guards and distinguish confirmed reads from possible spread destinations. Compare the changed-file output with the same cases before considering integration. Neither path length nor a prop count decides ownership.
 
 ## Out of scope
 

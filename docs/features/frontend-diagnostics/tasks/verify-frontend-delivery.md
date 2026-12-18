@@ -3,11 +3,11 @@ type: task
 status: completed
 feature: frontend-diagnostics
 scope: medium
-review: pending
+review: done
 depends_on: [evaluate-typed-lint]
 summary: "Give adopting projects one required command for local checks, retries and CI."
 created_at: 2026-12-18T05:00:13Z
-updated_at: 2026-12-18T05:31:01Z
+updated_at: 2026-12-18T05:35:21Z
 ---
 
 # Make frontend verification reproducible

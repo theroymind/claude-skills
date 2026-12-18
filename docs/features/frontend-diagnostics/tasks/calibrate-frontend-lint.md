@@ -3,11 +3,11 @@ type: task
 status: completed
 feature: frontend-diagnostics
 scope: medium
-review: pending
+review: done
 depends_on: [assign-frontend-checks]
 summary: "Keep real violations visible without rejecting business data or local UI behaviour."
 created_at: 2026-12-18T05:00:13Z
-updated_at: 2026-12-18T05:28:27Z
+updated_at: 2026-12-18T05:35:21Z
 ---
 
 # Calibrate local Oxlint rules

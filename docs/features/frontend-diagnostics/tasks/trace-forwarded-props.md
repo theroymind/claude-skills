@@ -3,11 +3,11 @@ type: task
 status: completed
 feature: frontend-diagnostics
 scope: medium
-review: pending
+review: done
 depends_on: [assign-frontend-checks]
 summary: "Follow imported components and renamed props across files using TypeScript bindings."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:19:05Z
+updated_at: 2026-12-18T05:35:21Z
 ---
 
 # Prototype a read-only TSX prop tracer

@@ -3,11 +3,11 @@ type: task
 status: completed
 feature: frontend-diagnostics
 scope: medium
-review: pending
+review: done
 depends_on: [assign-frontend-checks]
 summary: "Measure the default scan on both composer trees while protecting useful evidence."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:03:24Z
+updated_at: 2026-12-18T05:35:21Z
 ---
 
 # Reduce declaration noise without hiding findings
