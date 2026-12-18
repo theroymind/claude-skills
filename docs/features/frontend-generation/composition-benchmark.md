@@ -2,6 +2,18 @@
 
 Planning record, 18 December 2026. The [composition decisions](composition-decisions.md) explain what Eric values. The [offline replay](../../../plugins/kit/evals/sources/frontend-transfer/replay.mjs) now exercises both sequences. See the [paired results](../../../plugins/kit/evals/results-summaries/frontend-generation/rehearsal/SUMMARY.md) for the observed edits, policy and limits.
 
+## When to resume
+
+**Deferred.** Start with [one real UI change](tasks/observe-frontend-change.md). Leave the freeze, runs and comparison in draft after that trial. Reopen them only if a concrete question remains worth the time and cost. One replicate with nine changes would take up to 60 sessions across three conditions and two frameworks.
+
+If the comparison resumes, carry these decisions into the [freeze](tasks/freeze-generation-comparison.md).
+
+- Compare the exported generation guidance. Assess review separately. Keep the real project, pilot and weaving examples outside the comparison.
+- Independently review the grader before fingerprinting it. Test harmless variations alongside defects and settle ambiguous results blind to condition.
+- Add one independent change involving local presentation state. Check the behaviour without prescribing where the implementation stores state.
+- Record initial failures. Continue from the unchanged input wherever the requested edit can still be evaluated. Separate inherited failures, new regressions and blocked steps.
+- Plan one exploratory replicate. For adoption, revised guidance must beat current kit and at least match no kit in React. Keep Eric’s blind assessment separate. Specify the measures, inconclusive outcomes and Vue veto before any runs.
+
 ## What we observed
 
 The [original pilot](../../../plugins/kit/evals/results-summaries/frontend-generation/pilot/SUMMARY.md) showed that a copied rule can survive the initial checks and send the wrong quantity after a change. Both real maintainers found their rule and edited it once.
