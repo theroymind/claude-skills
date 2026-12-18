@@ -4,19 +4,51 @@
 
 ## Start here
 
-**Resume in `~/Development/claude-skills` on local `master`.** Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` before editing. Work directly on `master`. The clean, fully merged `guard-landing-retries` and `align-ui-and-review` worktrees were removed at Eric’s request. Their local branches remain. Only the main worktree is needed. Nothing was pushed.
-
-The product is **kit**, used across Eric’s personal and professional projects. Keep the standard portable and examples safe to share. Use skills and scripts from this checkout. Leave installed skills and downstream projects untouched.
+Work directly on local `master` in `~/Development/claude-skills`. Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` first. Use this checkout’s skills and scripts. Follow the [Herdr instructions](../plugins/kit/references/herdr.md) when delegating. No new worktrees, pushes, paid evaluations or changes to installed skills or downstream projects.
 
 ### Where we left off
 
-**Current checkpoint.** The [portability audit](features/frontend-diagnostics/portability-audit.md) is complete at `8fbd67e`. Read the [evidence and reproduction steps](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md) before choosing changes. Eric approved the audit scope. Recommendations about individual diagnostics, review instructions and template defaults await discussion. No rules, skills or verification commands changed.
+**Step 1 is complete. Step 2 is a policy discussion with Eric.** The [portability audit](features/frontend-diagnostics/portability-audit.md) and [reproduction notes](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md) landed locally in `8fbd67e`. Commit `b5277cf` linked them from the feature documentation. Eric approved the audit scope. The recommendations below still need his agreement. Enforcement is unchanged from `c06f86e`.
 
-**Main finding.** Removing a submit guard, losing a failed draft, leaving a shortcut active after unmount and accepting a stale search response each broke a behaviour test with no change in the static reports. A one-line Emoji edit in each composer also preserved report totals. The useful design difference was where the change belonged. Prefer tests of the actual interaction and let reviewers judge ownership.
+Kit should help people understand and extend generated frontends across personal and professional projects. Respect each project's conventions, formatter, legacy code and deliberate exceptions. Three results from the audit are especially useful for the discussion.
+
+- **Portability.** Allowing three domain props and disabling the enum rule reduced template errors from 22 to 17. The independent scan still reported 25 candidates. A project can accept an implementation that kit flags.
+- **Correctness.** Five tests caught four planted regressions that left static reports unchanged. They covered invalid and duplicate submissions, lost drafts, stale responses and shortcut cleanup. The tests are [reproducible examples in the audit](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#run-the-behaviour-checks). They are outside the regular suite.
+- **Maintainability.** Removing Emoji from replies took one line in each composer. The original added a branch to shared code. The rewrite removed the control in the reply toolbar. Diagnostic totals stayed the same. The useful question was where the reader had to make the change.
+
+**Still in force.** Oxlint handles the advisory scan. The shell fallback is retired. Typed lint stays opt-in and prop tracing stays standalone. Preserve independent project lint, typecheck and verification, including diagnostics and exit status. See [verification results](#review-and-verification) and [earlier decisions](#existing-decisions-and-background) for details.
+
+### Next steps
+
+**Step 2 · Review the [proposals](features/frontend-diagnostics/portability-audit.md#decisions-before-changing-defaults) before editing.** Begin with what kit should enforce across projects and what it should teach through examples. Discuss these decisions together.
+
+| Decision | Recommendation to discuss |
+|---|---|
+| What should block delivery? | Keep project-required checks authoritative. Let projects choose file organization, enums, design tokens and import boundaries. Distinguish the optional [lint template](../plugins/kit/templates/oxlint/README.md#rules) from the independent [scan](../plugins/kit/templates/oxlint/README.md#scan-coverage). |
+| Which signals justify a review finding? | Ask for a concrete consequence. [Review](../plugins/kit/skills/review/SKILL.md#L71) restricts when six signals can be dismissed. [UI](../plugins/kit/skills/ui/SKILL.md#L99) asks for a fix or explanation for each candidate. Review both alongside the [grader that rewards mentioning one component per file](../plugins/kit/evals/review-ui-composer-modes/case.yaml#L87). |
+| Where does custom analysis earn its cost? | Keep useful evidence about consumers and bindings. Consider retiring standalone `mode-prop` alerts and the extra `with*` and `no*` flag guesses. Require a failing example, a valid alternative and a gap in existing tools before adding a check. |
+
+**After agreement.** Implement only the agreed changes in small, verified local commits. Keep the feature notes and this handoff current. For [missing coverage](features/frontend-diagnostics/portability-audit.md#highest-value-gaps), start with behaviour through real controls and shortcuts, then compare built-ins. After calibration, use the [editor fixture](features/editor-maintainability/editor-maintainability.md) to judge realistic follow-up edits and readability. Wait for a separate instruction to start it.
+
+### Prompt for a fresh session
+
+```text
+Continue kit’s frontend diagnostics work in ~/Development/claude-skills on local master. Check Git status, worktrees and recent commits first.
+
+Read “Where we left off” and “Next steps” in docs/frontend-quality-handoff.md, then docs/features/frontend-diagnostics/portability-audit.md and its linked evidence.
+
+The audit is complete and enforcement is unchanged. Start step 2 by discussing what should block delivery, what should stay advisory, what belongs to project tooling and what needs reviewer judgment. Use concrete examples. Include Review’s restrictions on dismissing six scan signals and the one-component-per-file grader. Recommend the first small change and how to verify it. Wait for my agreement before editing.
+
+The goal is code humans can understand, maintain and extend. Respect project conventions, formatters and exceptions. Preserve independent project lint, typecheck and verification. Keep typed lint opt-in and prop tracing standalone.
+
+Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. After agreement, verify and commit locally and update the docs. No new worktrees, pushes, paid evaluations, installed skill changes or downstream edits. Leave the editor fixture deferred.
+```
+
+### Existing decisions and background
+
+**Workspace.** The fully merged `guard-landing-retries` and `align-ui-and-review` worktrees were removed at Eric’s request. Their local branches remain. Only the main worktree is needed. Keep examples safe to share.
 
 **Promise handling.** The [promise audit](features/frontend-diagnostics/tasks/audit-promise-handling.md) is complete. `5d83ab8` updates the [TypeScript guidance](../plugins/kit/rules/ts.md#promises) and tests stricter warnings against runtime failures. Keep typed lint opt-in and the existing gates unchanged. No shared callback style rule.
-
-**Eric's priority.** Kit goes into projects with different conventions, lint rules and formatters, including older setups. Focus on correctness, readability and ease of change. Respect the project's existing tools. A useful shared check should explain a concrete problem across reasonable implementations. Prefer tests that demonstrate what goes wrong. Reviewers decide whether the design and failure policy fit the project.
 
 **[Oxlint migration complete](features/frontend-diagnostics/tasks/replace-shell-scan.md)** in `94c10d2`, with measurements in `7d8cf4c`. Eric retired the grep/awk implementation. [Frontend scanning](../plugins/kit/templates/oxlint/README.md#scan-coverage) needs Node 22+ and Oxlint. Bash coordinates commands. All 16 default signals and the optional declaration inventory remain. The runner reports which files the advisory visitor reached. That marker cannot prove every rule ran or establish coverage for a separate project command. Keep project lint, its diagnostics and its exit status independent. Group overlapping reports by cause.
 
@@ -76,12 +108,6 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 **Verification through `6b969b1`.** [Run the checks](#verify-enforcement). All 38 script tests and 114 plugin tests passed without skips. The tracer fixture and both composers passed typecheck. Five isolated checks of project commands and the fixture hook bodies passed in plain temporary directories. The nine tests that create disposable Git worktrees were excluded for this session. Landing code was unchanged. No hosted CI or downstream adoption was tested. The attention script flagged no disabled checks. The narrower prop, effect, context and link rules and opt-in declaration inventory are intentional policy changes.
 
-### Next steps
-
-1. **Review the [audit recommendations](features/frontend-diagnostics/portability-audit.md#decisions-before-changing-defaults) with Eric before editing.** Decide which conventions to delegate, which candidates deserve routine review and whether to relax the six restricted dismissals. Discuss the existing grader for one component per file. Preserve project overrides, independent commands and raw diagnostics. After agreement, implement and verify small changes separately. Start the [coverage discussion](features/frontend-diagnostics/portability-audit.md#highest-value-gaps) with real control and shortcut tests.
-2. **Keep prop tracing standalone pending Eric’s verdict.** The [options and recommendation](../plugins/kit/evals/results-summaries/revised-prop-traces.md#decision-for-eric) remain open.
-3. **Return to the roadmap after diagnostics.** The landing-retry and frontend-guidance features still have separate reviews pending. The editor fixture needs a new start instruction. The installation audit and paid evaluation remain deferred. Keep the five confirmed design decisions and the independent project compiler.
-
 ### Roadmap
 
 The goal is readable code that stays easy to change. The landing fix protects the workflow. Improve deterministic checks before testing the design with editor follow-ups. The order below reflects priority. Check each task’s dependencies and pending decisions before starting.
@@ -96,14 +122,6 @@ The goal is readable code that stays easy to change. The landing fix protects th
 | 6 | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) | [Agree on inputs and cost](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare results](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Change one factor at a time and report held-out results separately. |
 
 Keep the roadmap and task notes current. Link each finished feature to its result and commit. Architectural guidance changes need Eric’s decisions first. Paid evaluations need separate instructions.
-
-### Prompt for a fresh session
-
-> Continue kit’s deterministic frontend validation work in `~/Development/claude-skills` on local `master`. Check Git state and read `docs/frontend-quality-handoff.md`, especially “Where we left off” and “Next steps”, plus `docs/features/frontend-diagnostics/portability-audit.md` and its linked evidence. Discuss the proposed changes to shared diagnostics, project-selected policies and review instructions. Wait for my agreement before editing.
->
-> The Oxlint migration, promise trial and portability audit are complete. The audit made no enforcement changes. Focus on correctness, readability and maintainability across projects. Respect each project's lint rules and formatter. Keep typed lint opt-in, project verification independent and prop tracing standalone.
->
-> After agreement, use this checkout’s skills and scripts. Follow the Herdr instructions for sequential implementation work on master. Verify and commit locally, then update the handoff. Leave installed skills, downstream projects and the editor fixture untouched. No new worktrees, pushes or paid calls.
 
 ### Generation and review walkthrough
 
