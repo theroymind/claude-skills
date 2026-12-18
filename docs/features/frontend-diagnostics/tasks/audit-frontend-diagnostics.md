@@ -7,14 +7,14 @@ review: none
 depends_on: [audit-promise-handling]
 summary: "Audit portable frontend diagnostics against alternative designs and observable failures."
 created_at: 2026-12-18T15:09:00Z
-updated_at: 2026-12-18T15:19:35Z
+updated_at: 2026-12-18T16:12:37Z
 ---
 
 # Audit frontend diagnostics across projects
 
 [Recommendations by check](../portability-audit.md) · Local baseline `c06f86e` · 18 December 2026
 
-**Scope.** Compare all template rules, scan signals, optional typed checks and how review uses the results. Test reasonable alternatives, deliberate overrides and realistic failures in scratch copies. The recommendations await discussion. Keep the agreed [design choices](../../frontend-guidance/tasks/settle-composition-examples.md#discussion), independent project checks, opt-in typed lint and standalone tracer.
+**Scope.** Compare all template rules, scan signals, optional typed checks and how review uses the results. Test reasonable alternatives, deliberate overrides and realistic failures in scratch copies. See the [subsequent decision and checks](align-scan-review.md). Keep the agreed [design choices](../../frontend-guidance/tasks/settle-composition-examples.md#discussion), independent project checks, opt-in typed lint and standalone tracer.
 
 ## Results on the composer
 

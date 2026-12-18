@@ -8,11 +8,11 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 ### Where we left off
 
-**Step 1 is complete. Step 2 is a policy discussion with Eric.** The [portability audit](features/frontend-diagnostics/portability-audit.md) and [reproduction notes](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md) landed locally in `8fbd67e`. Commit `b5277cf` linked them from the feature documentation. Eric approved the audit scope. The recommendations below still need his agreement. Enforcement is unchanged from `c06f86e`.
+**Steps 1 and 2 are complete.** Eric agreed to the [portability recommendations](features/frontend-diagnostics/portability-audit.md) after the audit in `8fbd67e`. The [first change and verification](features/frontend-diagnostics/tasks/align-scan-review.md) cover Review, UI, TSX and the composer grader. Scanner behaviour, template severities and delivery gates remain unchanged.
 
-Kit should help people understand and extend generated frontends across personal and professional projects. Respect each project's conventions, formatter, legacy code and deliberate exceptions. Three results from the audit are especially useful for the discussion.
+**Agreed policy.** Stop delivery when a required project check fails or cannot run. A demonstrated regression in required behaviour also blocks delivery. Inspect every advisory match. A finding needs a project requirement, a behaviour at risk or a specific edit the code makes harder. Explain why sound code can stay, including for the [six previously restricted signals](features/frontend-diagnostics/tasks/align-scan-review.md#six-review-decisions). Projects choose file organization, enums, tokens, imports and formatting. Preserve deliberate exceptions and avoid unrelated legacy rewrites.
 
-- **Portability.** Allowing three domain props and disabling the enum rule reduced template errors from 22 to 17. The independent scan still reported 25 candidates. A project can accept an implementation that kit flags.
+- **Portability.** The same dialog produced one advisory candidate under both project configurations. Lint and the wrapper both exited 1 when the project required separate files. Both exited 0 when it allowed the parts together. The composer case no longer rewards mentioning the component count.
 - **Correctness.** Five tests caught four planted regressions that left static reports unchanged. They covered invalid and duplicate submissions, lost drafts, stale responses and shortcut cleanup. The tests are [reproducible examples in the audit](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#run-the-behaviour-checks). They are outside the regular suite.
 - **Maintainability.** Removing Emoji from replies took one line in each composer. The original added a branch to shared code. The rewrite removed the control in the reply toolbar. Diagnostic totals stayed the same. The useful question was where the reader had to make the change.
 
@@ -20,28 +20,22 @@ Kit should help people understand and extend generated frontends across personal
 
 ### Next steps
 
-**Step 2 · Review the [proposals](features/frontend-diagnostics/portability-audit.md#decisions-before-changing-defaults) before editing.** Begin with what kit should enforce across projects and what it should teach through examples. Discuss these decisions together.
+**Step 3 · Make write behaviour checks repeatable.** Start with the [scratch tests](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#run-the-behaviour-checks) and existing fixture tools. Check empty submissions, a click followed immediately by Enter, rejection, retry and edits made during a request. Include Forward with a recipient and no note, and without a recipient. Verify that the checks fail on the [planted regressions](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#four-regressions). Keep the work local to kit.
 
-| Decision | Recommendation to discuss |
-|---|---|
-| What should block delivery? | Keep project-required checks authoritative. Let projects choose file organization, enums, design tokens and import boundaries. Distinguish the optional [lint template](../plugins/kit/templates/oxlint/README.md#rules) from the independent [scan](../plugins/kit/templates/oxlint/README.md#scan-coverage). |
-| Which signals justify a review finding? | Ask for a concrete consequence. [Review](../plugins/kit/skills/review/SKILL.md#L71) restricts when six signals can be dismissed. [UI](../plugins/kit/skills/ui/SKILL.md#L99) asks for a fix or explanation for each candidate. Review both alongside the [grader that rewards mentioning one component per file](../plugins/kit/evals/review-ui-composer-modes/case.yaml#L87). |
-| Where does custom analysis earn its cost? | Keep useful evidence about consumers and bindings. Consider retiring standalone `mode-prop` alerts and the extra `with*` and `no*` flag guesses. Require a failing example, a valid alternative and a gap in existing tools before adding a check. |
-
-**After agreement.** Implement only the agreed changes in small, verified local commits. Keep the feature notes and this handoff current. For [missing coverage](features/frontend-diagnostics/portability-audit.md#highest-value-gaps), start with behaviour through real controls and shortcuts, then compare built-ins. After calibration, use the [editor fixture](features/editor-maintainability/editor-maintainability.md) to judge realistic follow-up edits and readability. Wait for a separate instruction to start it.
+**Later calibration.** Follow the [ranked gaps](features/frontend-diagnostics/portability-audit.md#highest-value-gaps). Compare built-ins against failures and valid alternatives before adding custom analysis. The scan still includes standalone `mode-prop` alerts and the extra `with*` and `no*` guesses proposed for retirement. Leave the [editor fixture](features/editor-maintainability/editor-maintainability.md) deferred until calibration and a separate instruction.
 
 ### Prompt for a fresh session
 
 ```text
 Continue kit’s frontend diagnostics work in ~/Development/claude-skills on local master. Check Git status, worktrees and recent commits first.
 
-Read “Where we left off” and “Next steps” in docs/frontend-quality-handoff.md, then docs/features/frontend-diagnostics/portability-audit.md and its linked evidence.
+Read “Where we left off” and “Next steps” in docs/frontend-quality-handoff.md, then docs/features/frontend-diagnostics/tasks/align-scan-review.md and the behaviour checks in docs/features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md.
 
-The audit is complete and enforcement is unchanged. Start step 2 by discussing what should block delivery, what should stay advisory, what belongs to project tooling and what needs reviewer judgment. Use concrete examples. Include Review’s restrictions on dismissing six scan signals and the one-component-per-file grader. Recommend the first small change and how to verify it. Wait for my agreement before editing.
+The audit and review policy change are complete. Continue with repeatable checks for writes through real controls and shortcuts, including optional notes in Forward. Reuse existing tooling and demonstrate the checks catch the relevant regressions. Leave scanner, template and delivery defaults unchanged.
 
 The goal is code humans can understand, maintain and extend. Respect project conventions, formatters and exceptions. Preserve independent project lint, typecheck and verification. Keep typed lint opt-in and prop tracing standalone.
 
-Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. After agreement, verify and commit locally and update the docs. No new worktrees, pushes, paid evaluations, installed skill changes or downstream edits. Leave the editor fixture deferred.
+Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. Verify and commit locally and update the docs. No new worktrees, pushes, paid evaluations, installed skill changes or downstream edits. Leave the editor fixture deferred.
 ```
 
 ### Existing decisions and background
@@ -94,6 +88,8 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 ### Review and verification
 
+**[Review policy](features/frontend-diagnostics/tasks/align-scan-review.md#verification).** Checked six pairs of examples, both composer trees, the five audit tests and Forward with an optional note. All 62 selected script tests and 114 plugin tests passed. Removing the regex left 14 unchanged graders. No paid run tested agent compliance.
+
 **Revision, `af1953e`.** Two independent Codex reviews found displaced inputs, mutated references, sampling and budget problems. The [spread repairs](features/frontend-diagnostics/tasks/resolve-prop-spreads.md#independent-review) and [guard repairs](features/frontend-diagnostics/tasks/group-prop-routes.md#independent-review) passed the reviewers’ original examples. The four-row panel index took 324 ms median against 321 ms for the previous JSON. [Measurements](../plugins/kit/evals/results-summaries/revised-prop-traces.md#coverage-and-cost-against-6b969b1) separate resolved reads, omitted direct wiring, unknowns, possible routes and total output.
 
 **Portability verification.** The [five scratch tests](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#run-the-behaviour-checks) passed on the rewrite and reproduced the expected failures in four separate copies. Replayed the documented tests and controls. All 62 selected script tests and 114 plugin tests passed without skips. Both composers and the tracer fixture passed typecheck. No worktree cases, downstream projects, hosted CI or paid runs.
@@ -136,7 +132,7 @@ This was a manual pass through the [UI skill](../plugins/kit/skills/ui/SKILL.md#
 
 **Forwarding props.** In the existing [panel](../plugins/kit/evals/sources/composer/after/src/thread/ThreadPanel.tsx), follow [both props](../plugins/kit/evals/sources/composer/after/src/thread/ThreadConversation.tsx) to their uses. Moving Close preserves the panel’s `onClose` contract. The [message list](../plugins/kit/evals/sources/composer/after/src/message/MessageList.tsx) compares `currentUserId` to the author. Move that decision to the editing owner so allowing moderators leaves the panel alone. The two props cross the same boundary and deserve different answers.
 
-**Extraction.** [Build](../plugins/kit/skills/build/SKILL.md#rules) and [Modular](../plugins/kit/skills/review/references/modular.md) now judge UI extraction by responsibility and readability. Keeping [plain table cells with headings](../plugins/kit/references/frontend-engineering.md#keep-related-changes-easy-to-see) makes a column move local. Extract `EditableDocumentTitle` when focus, validation and cancellation belong together. TSX still gives each component its own file. A reviewer must judge whether the new name helps the reader.
+**Extraction.** [Build](../plugins/kit/skills/build/SKILL.md#rules) and [Modular](../plugins/kit/skills/review/references/modular.md) judge UI extraction by responsibility and readability. Keeping [plain table cells with headings](../plugins/kit/references/frontend-engineering.md#keep-related-changes-easy-to-see) makes a column move local. Extract `EditableDocumentTitle` when focus, validation and cancellation belong together. [TSX](../plugins/kit/rules/tsx.md#components) follows project file conventions. Where placement is open, ask whether the new name and location help the reader.
 
 ### Composition lint audit
 
@@ -215,7 +211,7 @@ The compiler listed the actual file. Scan reported one input and Oxlint reported
 - **Commit.** The test supplies its own pre-commit hook for one Git invocation. It runs typecheck first, then scan and lint if typecheck passes. A failed command blocked that commit. Without the hook, Git accepted all four failures. Kit supplies no automatic frontend hook.
 - **Landing.** When the target moved and gates were supplied, [land.sh](../plugins/kit/scripts/land.sh) records pending verification before rebasing. Only a passing command clears it. With no pending check, an unchanged target skips the command. A moved target with lint alone still lets a type error land.
 - **Agent compliance.** [Build](../plugins/kit/skills/build/SKILL.md) requires project tests, build, typecheck where available and lint before committing. [Implement](../plugins/kit/skills/implement/SKILL.md) and [orchestrate](../plugins/kit/skills/orchestrate/SKILL.md#verifying) rely on agents to choose and verify the gates, fix failures and recheck. [Landing guidance](../plugins/kit/references/landing.md#gates) trusts earlier runs, defers slow checks until after landing and excludes Stack tasks from `land.sh`. The script has no record of earlier success.
-- **Advisory review.** [UI](../plugins/kit/skills/ui/SKILL.md#done-when) asks for the project lint command when available and requires each scan candidate to be fixed or explained. [Review](../plugins/kit/skills/review/SKILL.md#extra-lenses) appends read-only lint for kit-lint projects, retains errors or reports unavailable lint, and verifies scan candidates separately. The wrapper runs only the command supplied after `--`. No agent evaluation tested compliance, and downstream hooks and CI were outside scope.
+- **Advisory review.** [UI](../plugins/kit/skills/ui/SKILL.md#done-when) and [Review](../plugins/kit/skills/review/SKILL.md#extra-lenses) request read-only project lint when available, including without kit-lint. Inspect each candidate separately and group dismissals by reason. A dismissal cannot clear a project error. The wrapper runs only the command supplied after `--`. No agent evaluation tested compliance, and downstream hooks and CI were outside scope.
 
 #### Type-aware lint audit
 

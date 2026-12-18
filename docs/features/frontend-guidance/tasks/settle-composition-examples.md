@@ -7,7 +7,7 @@ review: none
 depends_on: []
 summary: "Compare concrete alternatives before changing the instructions."
 created_at: 2026-12-18T03:25:01Z
-updated_at: 2026-12-18T04:27:47Z
+updated_at: 2026-12-18T16:12:37Z
 ---
 
 # Decide the composition examples with Eric
@@ -26,7 +26,7 @@ Show the current guidance beside short pairs of examples drawn from the standard
 
 **4. Confirmed — direct wiring and shared state.** Eric agreed to keep a button and a keyboard shortcut wired to the same local [Save action](../../../../plugins/kit/references/frontend-engineering.md#start-with-explicit-behaviour). Independently placed controls can [share the nearest draft](../../../../plugins/kit/references/frontend-engineering.md#share-a-draft-across-independently-placed-parts) through a provider scoped to one editor. Structural composition alone needs no provider.
 
-**5. Confirmed — extraction and human readability.** Eric agreed to [keep headings and plain cells together](../../../../plugins/kit/references/frontend-engineering.md#keep-related-changes-easy-to-see) so reordering a column stays local. Extract `EditableDocumentTitle` when it owns focus, validation and cancellation. Treat size, repetition and nesting as clues. Keep one component per file in TSX once a component earns its place.
+**5. Confirmed — extraction and human readability.** Eric agreed to [keep headings and plain cells together](../../../../plugins/kit/references/frontend-engineering.md#keep-related-changes-easy-to-see) so reordering a column stays local. Extract `EditableDocumentTitle` when it owns focus, validation and cancellation. Treat size, repetition and nesting as clues. The [later portability decision](../../frontend-diagnostics/tasks/align-scan-review.md) leaves file placement to the project, superseding the original one-component-per-file rule.
 
 ## Files
 

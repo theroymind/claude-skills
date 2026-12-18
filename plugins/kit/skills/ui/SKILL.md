@@ -92,10 +92,11 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 - Element files carry no raw spacing, colour or type values; any new value is theme token.
 - No import points at layer above, and no screen imports another screen.
 - No component writes state it doesn't own, and no effect keeps state in sync.
-- Every list keys on domain id, and markup holds no logic past single call.
+- Lists of domain records use stable IDs as keys, and markup holds no logic past single call.
 - Language rule for every touched file was read, and no part reads shared state just to print a value the caller holds.
 - Whatever decides what shows is pure function you could test without rendering, and nothing that draws fetches or decides.
 - For touched `.ts`, `.tsx` or `.jsx` files, run `bash "<skill folder>/../../scripts/check-frontend.sh" PATH...`. Use `${CLAUDE_SKILL_DIR}` for `<skill folder>`, or folder holding this file when unexpanded. Append `--` and project's read-only lint command whenever available.
-- Check [advisory scan coverage](../../templates/oxlint/README.md#scan-coverage) separately from project lint. When Node or Oxlint is missing, report scan unavailable and inspect affected files. For incomplete scans, name gaps and retain candidates. Fix each candidate or explain why it doesn't apply. Group duplicates by cause and dismissals by reason.
+- Check [advisory scan coverage](../../templates/oxlint/README.md#scan-coverage) separately from project lint. When Node or Oxlint is missing, report scan unavailable and inspect affected files. For incomplete scans, name gaps and retain candidates.
+- Inspect each candidate against project conventions, exceptions and actual use. Fix violations of project requirements. Change code for an advisory match only when you can name the behaviour at risk or a specific edit the fix makes easier. Otherwise keep the code and briefly say why. Group duplicates by cause and dismissals by reason.
 - Use the adopted [project verification command](../../templates/oxlint/README.md#project-verification) before commit. All required gates pass. Distinguish skipped optional checks and incomplete coverage from clean results. Check suggested fixes against ownership and caller choices. Report any unresolved conflict or gate that couldn't run and why.
 - User verifies visuals, and you tell them so.

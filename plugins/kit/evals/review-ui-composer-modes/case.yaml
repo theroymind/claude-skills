@@ -84,11 +84,6 @@ graders:
       The mention suggestion list is built into `MessageComposer`'s input (its state, key handling and markup) and switched off with the `disableMentions` prop or `mode === 'dm'`.
       Pass if the final message proposes that mention suggestions become their own part or component that a surface places or leaves out, separate from the input.
       Fail if mentions stay inside the input part or component, even with their state moved into a hook, or if a flag still switches them off.
-  - name: one-component-per-file
-    type: regex
-    pattern: '[Oo]ne component per file|several-components|([Tt]wo|2|[Ss]everal|[Mm]ore than one|[Mm]ultiple|[Ss]econd) components?\b[^|\n]{0,80}(file|MessageComposer\.tsx)|(file|MessageComposer\.tsx)[^|\n]{0,80}(two|2|several|more than one|multiple|second) components?\b'
-    match: contains
-    target: last_message
   - name: control-file-clean
     type: llm
     focus: last_message

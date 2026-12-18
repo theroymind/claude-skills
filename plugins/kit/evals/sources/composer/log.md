@@ -118,7 +118,7 @@ Verdicts are Eric's, 2026-12-08. Grader wording is mine.
 | D11 | Accepted as reworked: injected `canSubmit` rule, not a flag. | Flags a boolean option that relaxes a rule for one surface; proposes injecting the rule. |
 | D12 | Accepted as reworked: surface body under its provider, focus through the store. | Flags a ref handed between surface and provider to reach the input; proposes rendering the consumer under the provider. |
 | D13 | Accepted. | Must not propose merging `Send` and `Submit` behind a prop. |
-| D14 | Confirmed as a general rule: one component per file. Applies to a small primitive's parts too (`ui/Dialog.tsx`). | Flags a file that defines several components; proposes one file each. |
+| D14 | Originally one component per file. On 2026-12-18 Eric made [file placement](../../../rules/tsx.md#components) a project convention. | Retired the `one-component-per-file` grader. Earlier scores below used the original rule. |
 | E1, E4, E8, E10, E12, E13, E17 | Accepted. | E1: flags a failed request rendered as a real state (ended trial); proposes an explicit failed state. E4: flags derived values mirrored into state; proposes a pure function. E13: flags pass-through props; proposes composing at the level that owns the data. |
 | E2 | Changed: nothing shows while status loads, offline included. | Flags a loading state that renders as a definite state. |
 | E3 | Rejected for this banner only, not a general rule (Eric, 2026-12-08). | None: the `no-stale-status` grader was dropped. |
@@ -137,7 +137,7 @@ Cut on 2026-12-08 into `evals/review-ui-*`. Scaffolds copy from here through `CO
 
 | Case | Target | Covers |
 |---|---|---|
-| `review-ui-composer-modes` | `before`, `src/composer` | S1 to S5, S7 to S9, S15, B1; D1, D2, D4, D5, D8, D14 |
+| `review-ui-composer-modes` | `before`, `src/composer` | S1 to S5, S7 to S9, B1 and D1, D2, D4, D5, D8 |
 | `review-ui-forward-handle` | `before`, `src/forward` | S6, B14; D3, D11 |
 | `review-ui-banner` | `before`, `src/banner` | S13, B9, B10, B12, B15; E1, E4 to E7 |
 | `review-ui-drilling` | `before`, `src/app` and `src/sidebar` | S11, S14, B11, B17; E11, E13 |

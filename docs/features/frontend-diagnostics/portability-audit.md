@@ -2,7 +2,7 @@
 
 18 December 2026 · Audited local `master` at `c06f86e` · [Measurements and reproduction](tasks/audit-frontend-diagnostics.md)
 
-**Recommendation for discussion.** Keep the independent project gates. Use the shared scan to point to concrete risks a reviewer can investigate. Let projects select conventions for files, APIs, imports and styling. Spend the next round of deterministic work on tests of failed writes, changing inputs and keyboard access. No enforcement or guidance changed in this audit.
+**After the audit.** Eric agreed to keep the independent project gates and use the shared scan to locate risks for review. Projects select conventions for files, APIs, imports and styling. The [first change](tasks/align-scan-review.md) updates review, generation and grading. The tables below describe the audited checks and proposed changes to defaults. Scanner and template settings remain unchanged.
 
 ## Why this order
 
@@ -79,7 +79,7 @@ The scan follows some local nullable types and aliases that the template leaves 
 
 ## Decisions before changing defaults
 
-1. **Separate a review candidate from a required finding.** [Review](../../../plugins/kit/skills/review/SKILL.md#extra-lenses) limits dismissals of `several-components`, `enum`, `non-null`, `any`, `index-key` and `click-on-static` to false positives or documented exceptions. [UI](../../../plugins/kit/skills/ui/SKILL.md#done-when) asks for a fix or explanation for every candidate. Allow a reviewer to record a valid implementation or no demonstrated harm. Keep project errors visible. Revisit the [grader that rewards mentioning the one-component rule](../../../plugins/kit/evals/review-ui-composer-modes/case.yaml#L87) with any policy change.
+1. **Separate a review candidate from a required finding.** At audit time Review limited dismissals of [six signals](tasks/align-scan-review.md#six-review-decisions) to false positives or documented exceptions. Review and UI now accept a concrete reason to keep valid code even when the signal matched. Project errors remain visible. The composer grader that rewarded mentioning one component per file was removed.
 2. **Let projects opt into conventions.** Use existing lint settings, formatter, project examples and [profile exceptions](../../../plugins/kit/skills/review/references/profile.md). Focus on introduced risks or a changed consumer exposing an old defect. Avoid unrelated legacy rewrites. Keep the scan independent and report incomplete coverage. No new configuration layer is justified yet.
 3. **Require evidence for a custom check.** First reproduce the consequence and a valid alternative, compare existing tooling, and try the proposed repair. Retain a custom detector when it adds useful evidence across these examples. For design questions require a concrete follow-up change. Evaluate future changes against independent cases beyond these related fixtures.
 

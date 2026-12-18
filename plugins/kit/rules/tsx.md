@@ -28,7 +28,7 @@ How to write React components and hooks that render once per change and read as 
 ## Components
 
 - **Extract for the reader.** Nesting, length and repeated JSX prompt a closer look. Keep table headings and plain cells together for a column move. Extract `EditableDocumentTitle` to keep focus, validation and cancellation together.
-- **One component per file.** Once extraction earns its place, give even a small primitive part or a page-local loading state its own file.
+- **File placement.** Follow the project's convention, including one component per file where required. When the choice is open, keep related parts together if that makes the next edit easier to follow. Give a component its own file when it makes a responsibility easier to find.
 - **Readable compositions.** A single caller and no new logic are fine. Extract `ForwardMessageComposer` when picker and formatting controls obscure the dialog. Keep the action list visible inside `<DialogFooter>`. A `<ForwardMessageDialogActions />` that only hides the list makes removing Save Draft harder.
 - **Compound regions.** Prefer explicit parts with `children` over named slots such as `footer: ReactNode`, even for a fixed layout. The caller places header, body and footer. Each can own its spacing and dividers. Structure alone needs no context.
 - **Caller content.** Write caller-chosen text and icons as children, as in `<Button onClick={save}><SaveIcon />Save</Button>`. Keep fixed copy and icon inside a specific action such as `ForwardButton`. Pass native attributes through so the caller writes `aria-label`, `aria-labelledby`, `placeholder` or `alt` directly. Avoid a custom `label` or `title` prop even for accessible names.
