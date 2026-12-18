@@ -61,6 +61,10 @@ Run `/kit:setup` in the project. It proposes the review profile, and offers to b
 - **Hobby repo.** Notes committed, upstream none. Feature docs and tasks live in the repo, and kit runs no `linear` command.
 - **Work repo.** Notes private, upstream Linear. Setup runs `tix init --private` when the repo has no `.tix/`, so notes stay out of git, and writes the provider and the team's started and in review states to `.tix/tracker-config.json`. `orchestrate` then moves each Linear issue through those states and link its merge request. The link and In Review both come when a request opens, so the repo's `CLAUDE.md` needs `Delivery: merge request`.
 
+## Frontend engineering
+
+Read the [frontend engineering standard](plugins/kit/references/frontend-engineering.md) when deciding what a caller should see, where state belongs or when to extract a component. It pairs TSX examples with follow-up changes that test those choices.
+
 ## Language rules
 
 `plugins/kit/rules/<extension>.md` holds the rules for one language, scoped with `paths` frontmatter. Run `/kit:setup` in a project to pick languages and copy their rules into `.claude/rules/kit/`, where Claude Code loads each one whenever a matching file is read or edited. Project-specific exceptions go in the project's `CLAUDE.md`.
