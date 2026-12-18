@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Measure what a fresh maintainer can change in generated Vue and React code before and after simplifying kit."
 created_at: 2026-12-18T17:38:10Z
-updated_at: 2026-12-18T18:28:38Z
+updated_at: 2026-12-18T19:23:57Z
 ---
 
 # Make generated UI easier to change
@@ -31,6 +31,7 @@ Model comparisons, lint changes, downstream edits and paid runs without separate
 - [x] The recipe checks reject empty pages and disconnected forms but pass a working implementation.
 - [x] Reports separate correctness, design, changeability and workflow compliance. Missing functionality fails the build evaluation.
 - [ ] Each run records active instructions, executed checks and gaps in evidence.
+- [x] Both guidance commits predate the first commit of the unfamiliar case.
 - [ ] The report separates editor practice from unseen changes in Vue and React.
 - [ ] Each follow-up compares the reader’s prediction with the diff, regressions and unnecessary abstractions.
 - [ ] The comparison explains which guidance to keep, revise or drop, including inconclusive results.
