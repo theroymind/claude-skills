@@ -2,6 +2,8 @@
 
 **Updated 18 December.** Eric retired the no-Node requirement. [Oxlint now runs the advisory pass](tasks/replace-shell-scan.md). The first two experiments below show why a project command alone cannot establish coverage. The [completed promise audit](tasks/audit-promise-handling.md) compares lint with observable failure paths.
 
+**Current priority.** The [portability audit](portability-audit.md) at `8fbd67e` ranks interaction tests ahead of further syntax coverage. [Four controlled regressions](tasks/audit-frontend-diagnostics.md#four-regressions) changed behaviour while typecheck, scan and lint results stayed the same. The [built-in trials](tasks/audit-frontend-diagnostics.md#existing-capabilities) show where existing rules add evidence. Review the recommendations before altering any gate.
+
 ## 1. Make incomplete shell scans visible
 
 Historical baseline at `8a06b96`. Use that revision to repeat the shell commands below.
@@ -114,9 +116,9 @@ Run `oxlint --type-aware -D typescript/no-floating-promises -f json src`, then w
 
 ## 4. Other mechanical work
 
-The [advisory migration](tasks/replace-shell-scan.md) implements the local cases below. Cross-file bindings and imported types remain open. Use the [17-check inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) to prioritize the next small experiments. Preserve ordinary project lint and typecheck as independent checks.
+The [advisory migration](tasks/replace-shell-scan.md) implements the local cases below. Cross-file bindings and imported types remain open. The [17-check inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) describes current coverage. Use the [ranked gaps](portability-audit.md#highest-value-gaps) for future experiments. Preserve ordinary project lint and typecheck as independent checks.
 
-1. Test the binding returned by React `useState` against the actual provider value. The reworked composer’s [remaining setter](../../../plugins/kit/evals/sources/composer/after/src/thread/ThreadComposerProvider.tsx#L9) is a useful signal. Compare with an action merely named `setX` and a context holding a different object. A local rule can establish the raw setter exposure. Whether the public API should expose a named action remains a design decision.
+1. Test the binding returned by React `useState` against the actual provider value. The reworked composer’s [remaining setter](../../../plugins/kit/evals/sources/composer/after/src/thread/ThreadComposerProvider.tsx#L41) is a useful signal. Compare with an action merely named `setX` and a context holding a different object. A local rule can establish the raw setter exposure. Whether the public API should expose a named action remains a design decision.
 2. Extend local component input analysis to literal boolean aliases. Keep imported, merged and shadowed type controls from the [comparison](comparison.md#six-boolean-cases) and the [calibration](tasks/calibrate-frontend-lint.md). Check aliases on actual component inputs. A whole-record search regresses the unrelated data case.
 3. Match repeated branches and list keys by binding. The three comparisons in the whitespace test can belong to unrelated functions. A numeric threshold alone should never recommend a redesign. Test index aliasing against a real identifier named `index` before elevating the signal.
 

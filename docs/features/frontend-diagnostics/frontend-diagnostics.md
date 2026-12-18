@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T14:59:40Z
+updated_at: 2026-12-18T15:21:00Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -11,6 +11,8 @@ updated_at: 2026-12-18T14:59:40Z
 ## Description
 
 The original scan of the reworked composer produced 91 candidates, including 90 declaration counts. The default now reports only the broadcast setter. A reviewer needs evidence about the caller, the intermediate components and the final consumer. A line of matching text rarely provides that context.
+
+The [portability audit](portability-audit.md) at `8fbd67e` recommends where each check belongs. Four deliberately broken copies passed static checks with unchanged diagnostics. Tests through real controls and hooks caught every regression. The audit leaves current enforcement in place. Discuss [review obligations and project policy](portability-audit.md#decisions-before-changing-defaults) before changing defaults.
 
 ## Design
 
@@ -30,6 +32,7 @@ Diagnostics remain the first priority ahead of editor maintainability. The [comp
 8. [Assessment](tasks/assess-enforcement-gaps.md) and [ranked follow-ups](enforcement-gaps.md). Leave typed lint opt-in.
 9. [Replace shell scanning with Oxlint](tasks/replace-shell-scan.md).
 10. [Compare promise warnings with runtime failures](tasks/audit-promise-handling.md). Leave formatting and lint policy with each project.
+11. [Audit existing diagnostics](tasks/audit-frontend-diagnostics.md) against alternate implementations, local exceptions and observed failures. [Recommendations by check](portability-audit.md) and [ranked gaps](portability-audit.md#highest-value-gaps) await review.
 
 Keep the advisory command separate. The [original sample](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) includes a useful delegation and an unrelated edit rule crossing the same panel. Neither path length nor a prop count decides ownership.
 
@@ -49,4 +52,6 @@ Rewriting all scripts, imposing a Node dependency on Git workflows, mandatory pr
 - [x] The revision preserves distinct sites, shows guards and qualifies spread evidence on real and synthetic cases.
 - [x] Remaining deterministic checks have a ranked assessment with repeatable evidence.
 - [x] Stricter promise checks have evidence for escaped rejections, existing handlers and unnecessary warnings.
+- [x] The portability audit distinguishes required checks, advisory evidence, project preferences and human judgment. Each recommendation includes a risk, an alternative and a limitation.
+- [ ] Review the proposed dispositions and their effect on UI, review and project adoption with Eric.
 - [ ] Hand check: Eric judges whether the revised prop traces justify routine build or review use.
