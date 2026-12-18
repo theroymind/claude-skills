@@ -37,7 +37,7 @@ All four sessions eventually passed `npm run check` and `npm run build` with a 1
 | A reader | 19:44:06–19:45:22 | Simulated state and handlers passed 15 preview and payload cases through 5 m. |
 | B reader | 19:43:57–19:45:07 | Direct compiler and bundler passed. Simulated hook actions passed the same 15 cases through 5 m. |
 
-Reader times include the wait for permission to edit. Eric requested a [guided reading](../../../../../../docs/features/frontend-generation/tasks/pilot-transfer-case.md#guided-reading) after both predictions and edits. Treat his reading separately from the two independent predictions.
+Reader times include the wait for permission to edit. After both predictions and edits, Eric confirmed that both originals at `23ebbd2` passed the [assisted reading](../../../../../../docs/features/frontend-generation/tasks/pilot-transfer-case.md#guided-reading). Only the two maintainers made independent predictions.
 
 After both edits, `bash plugins/kit/scripts/check-frontend.sh plugins/kit/evals/results-summaries/frontend-generation/pilot` on the host covered five saved source files and excluded five Markdown files. It flagged `several-components` in both copies of A. The private station and its three callers are easy to read together, and the follow-up changed one calculation without touching the callers. Keep that arrangement. This scan played no part in generation.
 

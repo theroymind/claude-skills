@@ -1,13 +1,13 @@
 ---
 type: task
-status: in_progress
+status: completed
 feature: frontend-generation
 scope: medium
 review: pending
 depends_on: [build-react-transfer-case]
 summary: "Rehearse the protocol on one follow-up and check that the case can expose a structural mistake."
 created_at: 2026-12-18T17:55:45Z
-updated_at: 2026-12-18T19:47:48Z
+updated_at: 2026-12-18T20:05:37Z
 ---
 
 # Pilot the React case
@@ -30,11 +30,11 @@ Run the React case with current kit and no kit, then give each build one follow-
 - [x] When neither did, the record states whether the case grows and why.
 - [x] The record lists each protocol defect for the freeze.
 - [x] The comparison excludes the pilot follow-up and the pilot builds.
-- [ ] Hand check: Eric reads one pilot build per condition and says where the shared rule lives.
+- [x] Hand check: Eric reads one pilot build per condition and says where the shared rule lives.
 
 ## Guided reading
 
-Read the [two original builds](../../../../plugins/kit/evals/results-summaries/frontend-generation/pilot/README.md) before the [results and replay](../../../../plugins/kit/evals/results-summaries/frontend-generation/pilot/SUMMARY.md). Eric asked how these examples fit the [React composition decisions](../../frontend-guidance/tasks/settle-composition-examples.md#discussion). This walkthrough makes the reading assisted. Eric’s own assessment is still open.
+**Assisted reading passed.** On 18 December 2026, Eric confirmed the pass for [both original builds](../../../../plugins/kit/evals/results-summaries/frontend-generation/pilot/README.md) at `23ebbd2` after walking through the [React composition decisions](../../frontend-guidance/tasks/settle-composition-examples.md#discussion). The walkthrough located the shared count in A’s `Station` and B’s `skeinsNeeded`. The [pilot record](../../../../plugins/kit/evals/results-summaries/frontend-generation/pilot/SUMMARY.md) keeps this check separate from the maintainers’ independent predictions.
 
 ### Follow one order
 
