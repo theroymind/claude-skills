@@ -7,14 +7,14 @@ review: pending
 depends_on: [assign-frontend-checks]
 summary: "Follow imported components and renamed props across files using TypeScript bindings."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T04:47:12Z
+updated_at: 2026-12-18T05:00:28Z
 ---
 
 # Prototype a read-only TSX prop tracer
 
 ## Description
 
-Wait for the [architecture discussion](../../../frontend-quality-handoff.md#decisions-to-discuss-with-eric). If selected, write fixtures first, then build a standalone advisory command with the project’s TypeScript compiler API. The [comparison](../comparison.md#six-boolean-cases) assumed a known function name and used a fixture compiler on PATH. Resolve real component identities and imports from the owning project instead. Follow unchanged values across the project even when only an intermediate file changed.
+Eric approved the standalone experiment. Write fixtures first, then build a standalone advisory command with the project’s TypeScript compiler API. The [comparison](../comparison.md#six-boolean-cases) assumed a known function name and used a fixture compiler on PATH. Resolve real component identities and imports from the owning project instead. Follow unchanged values across the project even when only an intermediate file changed.
 
 ## Files
 

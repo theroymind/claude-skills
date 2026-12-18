@@ -7,7 +7,7 @@ review: pending
 depends_on: []
 summary: "Turn the six boolean examples into fixtures and map all 17 scan checks to the right tool."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T04:47:12Z
+updated_at: 2026-12-18T05:01:21Z
 ---
 
 # Test which tool can answer each question
@@ -33,7 +33,7 @@ Extend the coverage inventory with the question each check can answer. Reproduce
 
 [Fixtures and results](../comparison.md) reproduce all six cases and compare an imported props type with a missing import. The checker resolves aliases, but only the query limited to a known component parameter excludes the data record. The [inventory](../../../../plugins/kit/templates/oxlint/README.md#scan-coverage) distinguishes existing lint from proposed gates and advisory evidence. The fallback test exercises all 17 check names. Missing lint, a broken config, a missing compiler and unresolved types are distinct from a completed clean check.
 
-[All 21 script and 40 plugin tests passed](../../../frontend-quality-handoff.md#verify-enforcement). The [recommendation](../../../frontend-quality-handoff.md#decisions-to-discuss-with-eric) awaits discussion. Production tools and settings remain unchanged. Separate feature review remains pending.
+[All 21 script and 40 plugin tests passed](../../../frontend-quality-handoff.md#verify-enforcement). The [recommendation](../../../frontend-quality-handoff.md#agreed-architecture) was accepted on 18 December. The comparison itself left production tools and settings unchanged. Separate feature review remains pending.
 
 ## Acceptance criteria
 

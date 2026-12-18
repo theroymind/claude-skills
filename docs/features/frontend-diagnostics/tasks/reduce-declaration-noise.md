@@ -1,20 +1,20 @@
 ---
 type: task
-status: todo
+status: in_progress
 feature: frontend-diagnostics
 scope: medium
 review: pending
 depends_on: [assign-frontend-checks]
 summary: "Measure the default scan on both composer trees while protecting useful evidence."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T04:47:12Z
+updated_at: 2026-12-18T05:00:28Z
 ---
 
 # Reduce declaration noise without hiding findings
 
 ## Description
 
-After the [architecture discussion](../../../frontend-quality-handoff.md#decisions-to-discuss-with-eric), compare against the [30 and 90 declaration counts](../comparison.md#cost-on-both-composer-trees). Consider an opt-in inventory of names and local relationships. A type, constant and function can serve one responsibility. Unrelated exports may need attention even in a short file. Keep the command interface and preserve unrelated findings on the same line.
+Compare against the [30 and 90 declaration counts](../comparison.md#cost-on-both-composer-trees). Provide an opt-in inventory of names and local relationships. A type, constant and function can serve one responsibility. Unrelated exports may need attention even in a short file. Keep the command interface and preserve unrelated findings on the same line.
 
 The wrapper and landing controls currently use declaration text as evidence that the scan ran. Replace those incidental assertions with positive file coverage or a purposeful candidate if output changes. Preserve the gate failure and retry assertions. Record any intentional change to the 17-signal comparison.
 
