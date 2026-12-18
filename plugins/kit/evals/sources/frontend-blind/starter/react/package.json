@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "esbuild src/main.tsx --bundle --outfile=app.js"
+  },
+  "dependencies": { "react": "19.3.1", "react-dom": "19.3.1" },
+  "devDependencies": {
+    "@types/react": "19.3.4", "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3", "esbuild": "0.28.2"
+  }
+}
