@@ -1,22 +1,22 @@
 ---
 type: feature
-status: todo
+status: completed
 summary: "A task that failed verification needs a passing gate before it can land."
 created_at: 2026-12-18T03:25:01Z
-updated_at: 2026-12-18T03:25:01Z
+updated_at: 2026-12-18T03:51:17Z
 ---
 
 # Keep failed gates blocking on retry
 
 ## Description
 
-A successful rebase moves the fork point even when the next command fails. The current landing script then accepts the rejected commit on retry. Keep the fast path for work the implementor already verified on an unchanged target.
+A successful rebase moves the fork point even when the next command fails. Previously this let a retry land the rejected commit. Keep outstanding verification separate from Git ancestry so already verified work on an unchanged target can still land without an extra run.
 
 ## Design
 
-Start from the four failures reproduced in `2d37c13`. Make each retry fail in the test before fixing the script. Use disposable Git repositories and the existing project command. Keep Git coordination portable across projects.
+[land.sh](../../../plugins/kit/scripts/land.sh) marks verification pending in the task’s private Git directory before rebasing with a supplied command. The marker survives commits and rebases, stays out of the working tree and leaves other tasks independent. A passing gate clears it before the fast-forward. The caller still chooses the command.
 
-A small marker in the task’s private Git metadata can record outstanding verification. A new commit or another rebase must not clear it. Only a passing gate satisfies the outstanding check. Keep trusting the caller to choose the project command.
+The [regression tests](../../../plugins/kit/scripts/frontend-enforcement.test.mjs) cover the four failures from `2d37c13` and the case where a sibling task lands between retries. See the [verification record](../../frontend-quality-handoff.md#landing-retry-results).
 
 ## Out of scope
 
@@ -24,7 +24,7 @@ Requiring gates where none were supplied initially, authenticating commands, cha
 
 ## Acceptance criteria
 
-- [ ] Each failed gate still blocks an unchanged retry with the same command.
-- [ ] Omitting the command after failure leaves the target unchanged.
-- [ ] A corrected task lands after its gates pass.
-- [ ] Verified work on an unchanged target skips the extra run.
+- [x] Each failed gate still blocks an unchanged retry with the same command.
+- [x] Omitting the command after failure leaves the target unchanged.
+- [x] A corrected task lands after its gates pass.
+- [x] Verified work on an unchanged target skips the extra run.

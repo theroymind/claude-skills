@@ -90,7 +90,7 @@ npm exec --yes --package=oxlint@1.98.0 -- node --test plugins/kit/scripts/check-
 
 With `oxlint` already on `PATH`, run `node --test plugins/kit/scripts/check-frontend.test.mjs` directly.
 
-To include [enforcement tests](../../scripts/frontend-enforcement.test.mjs), run the following with Git available. They exercise the compiler, lint, the scan wrapper, a fixture-only pre-commit hook and `land.sh` in disposable repositories. The tests record current behaviour, including a retry that lands a previously rejected commit without rerunning gates.
+To include [enforcement tests](../../scripts/frontend-enforcement.test.mjs), run the following with Git available. They exercise the compiler, lint, the scan wrapper, a fixture-only pre-commit hook and `land.sh` in disposable repositories. After a failed gate, retries must rerun the checks. Omitting the command blocks landing even after a correction commit. The tests also verify cleanup after success and the fast path for unrelated work. See [landing gates](../../references/landing.md#gates) for the limits of this protection.
 
 ```sh
 npm exec --yes --package=oxlint@1.98.0 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/*.test.mjs
@@ -98,4 +98,4 @@ npm exec --yes --package=oxlint@1.98.0 --package=typescript@5.9.3 -- node --test
 
 ## Test the plugin
 
-`node --test kit-lint/` with oxlint installed.
+In a temporary copy of this template with Oxlint installed, run `node --test kit-lint/rules.test.mjs`.

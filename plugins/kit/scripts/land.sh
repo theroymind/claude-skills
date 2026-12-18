@@ -4,7 +4,7 @@ set -eu
 if [ $# -lt 1 ]; then
 	echo "usage: land.sh <worktree> [gate command...]" >&2
 	echo "  lands the committed branch of .claude/worktrees/<worktree> on the branch of the tree it is called from:" >&2
-	echo "  rebases it, runs the gates when the rebase moved it, fast-forwards, removes the worktree" >&2
+	echo "  runs supplied gates after rebase and on pending retries, fast-forwards, removes the worktree" >&2
 	exit 2
 fi
 
@@ -40,17 +40,28 @@ fi
 
 target_head=$(git -C "$session_tree" rev-parse "$target")
 fork_point=$(git -C "$tree" merge-base "$branch" "$target")
+pending=$(git -C "$tree" rev-parse --absolute-git-dir)/kit-gates-pending
+
+if [ -f "$pending" ] && [ $# -eq 0 ]; then
+	fail "gate command required for $branch. Retry with the project gates"
+fi
 
 if [ "$fork_point" != "$target_head" ]; then
+	# A rebase changes the fork point even if the subsequent gate fails.
+	if [ $# -gt 0 ]; then
+		: > "$pending"
+	fi
 	if ! git -C "$tree" rebase --quiet "$target"; then
 		fail "the rebase onto $target stopped on a conflict: resolve it in $tree, run git rebase --continue, then land again"
 	fi
-	if [ $# -gt 0 ]; then
-		echo "land: $target moved since $branch forked, running the gates on the rebased tree"
-		if ! (cd "$tree" && "$@"); then
-			fail "the gates failed on the rebased tree in $tree: fix, commit, then land again"
-		fi
+fi
+
+if [ -f "$pending" ]; then
+	echo "land: running the gates on the rebased tree"
+	if ! (cd "$tree" && "$@"); then
+		fail "the gates failed on the rebased tree in $tree: fix, commit, then land again with the project gates"
 	fi
+	rm "$pending"
 fi
 
 if ! git -C "$session_tree" merge --quiet --ff-only "$branch"; then

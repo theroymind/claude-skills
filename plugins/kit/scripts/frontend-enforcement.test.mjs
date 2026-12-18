@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { realpathSync, writeFileSync } from "node:fs";
+import { existsSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { check, project } from "./frontend-fixture.mjs";
@@ -81,7 +81,8 @@ function verifyCommands(tree, { typeError, rule, missingConfig, candidate }) {
 	}
 }
 
-const land = ["sh", join(import.meta.dirname, "land.sh"), "task"];
+const landScript = join(import.meta.dirname, "land.sh");
+const land = ["sh", landScript, "task"];
 const commit = ["commit", "-qm", "draft"];
 
 function advanceTarget(repo) {
@@ -98,6 +99,36 @@ function verifyGate(output, tree, failure) {
 	assert.match(output, /"number_of_files":\s*1\b/);
 }
 
+function head(cwd) {
+	return run(cwd, 0, "git", "rev-parse", "HEAD");
+}
+
+function verifyBlocked(repo, tree, target, taskHead) {
+	assert.equal(head(repo), target);
+	assert.equal(head(tree), taskHead);
+	assert.equal(run(tree, 0, "git", "branch", "--show-current"), "task\n");
+}
+
+function retryAfterFailure(repo, tree, target, failure, missingConfig) {
+	const rejected = head(tree);
+	const retry = run(repo, 1, ...land, "./pre-commit");
+	verifyGate(retry, tree, failure);
+	verifyBlocked(repo, tree, target, rejected);
+
+	assert.match(run(repo, 1, ...land), /gate command required/);
+	verifyBlocked(repo, tree, target, rejected);
+
+	if (missingConfig) run(tree, 0, "git", "mv", ".oxlintrc.json", missingConfig);
+	else writeFileSync(join(tree, file), clean + "\n");
+	run(tree, 0, "git", "commit", "-qam", "fix verification failure");
+	const corrected = head(tree);
+	assert.match(run(repo, 1, ...land), /gate command required/);
+	verifyBlocked(repo, tree, target, corrected);
+
+	verifyGate(run(repo, 0, ...land, "./pre-commit"), tree);
+	assert.equal(head(repo), corrected);
+}
+
 for (const fixture of cases) {
 	test(fixture.name, (t) => {
 		const { repo, tree } = task(t, fixture);
@@ -108,28 +139,26 @@ for (const fixture of cases) {
 		const hook = run(tree, status, "git", "-c", `core.hooksPath=${tree}`, ...commit);
 		verifyGate(hook, tree, failure);
 		if (failure) {
-			assert.equal(run(tree, 0, "git", "rev-parse", "HEAD"), run(repo, 0, "git", "rev-parse", "HEAD"));
+			assert.equal(head(tree), head(repo));
 			run(tree, 0, "git", ...commit);
 		}
 
 		advanceTarget(repo);
-		const target = run(repo, 0, "git", "rev-parse", "HEAD");
+		const target = head(repo);
 		const landing = run(repo, status, ...land, "./pre-commit");
 		assert.match(landing, /running the gates on the rebased tree/);
 		verifyGate(landing, tree, failure);
 		if (failure) {
 			assert.match(landing, /the gates failed/);
-			assert.equal(run(repo, 0, "git", "rev-parse", "HEAD"), target);
+			assert.equal(head(repo), target);
 			assert.equal(run(tree, 0, "git", "rev-parse", "HEAD^"), target);
-			// Characterize the current gap. Rebase already moved the fork point.
-			const rejected = run(tree, 0, "git", "rev-parse", "HEAD");
-			const retry = run(repo, 0, ...land, "./pre-commit");
-			assert.doesNotMatch(retry, /running the gates|Draft\.tsx/);
-			assert.equal(run(repo, 0, "git", "rev-parse", "HEAD"), rejected);
+			retryAfterFailure(repo, tree, target, failure, fixture.missingConfig);
 		}
-		assert.equal(run(repo, 0, "git", "show", "HEAD:" + file), fixture.source + "\n");
+		assert.equal(run(repo, 0, "git", "show", "HEAD:" + file), clean + "\n");
+		assert.equal(existsSync(tree), false);
+		run(repo, 1, "git", "show-ref", "--verify", "--quiet", "refs/heads/task");
 		t.diagnostic(failure
-			? `${failure} blocked the fixture hook and the first landing. Plain commit and unchanged retry succeeded.`
+			? `${failure} blocked the hook, landing and retry. Only the verified correction landed.`
 			: "Typecheck, scan, lint, hook and rebased landing passed.");
 	});
 }
@@ -146,6 +175,28 @@ function landTypeError(t, { moved, gate }) {
 test("an unchanged target skips even a supplied gate", (t) => {
 	const output = landTypeError(t, { moved: false, gate: ["./pre-commit"] });
 	assert.doesNotMatch(output, /running the gates|Draft\.tsx/);
+});
+
+test("pending gates stay with their task when another task lands", (t) => {
+	const { repo, tree } = task(t, { source: clean });
+	run(tree, 0, "git", ...commit);
+	advanceTarget(repo);
+	assert.match(run(repo, 1, ...land, "false"), /the gates failed/);
+	const rejected = head(tree);
+
+	const other = join(repo, ".claude/worktrees/other");
+	run(repo, 0, "git", "worktree", "add", "-q", "-b", "other", other);
+	run(other, 0, "git", "commit", "--allow-empty", "-qm", "independent change");
+	const target = head(other);
+	run(repo, 0, "sh", landScript, "other", "false");
+
+	assert.match(run(repo, 1, ...land), /gate command required/);
+	verifyBlocked(repo, tree, target, rejected);
+	assert.match(run(repo, 1, ...land, "false"), /the gates failed/);
+	assert.equal(run(tree, 0, "git", "rev-parse", "HEAD^"), target);
+	const rebased = head(tree);
+	assert.match(run(repo, 1, ...land), /gate command required/);
+	verifyBlocked(repo, tree, target, rebased);
 });
 
 test("a moved target lands a type error when the caller omits the gate", (t) => {

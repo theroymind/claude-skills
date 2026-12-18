@@ -1,6 +1,6 @@
 # Handoff — Teaching kit to produce readable, composable frontends
 
-17 December 2026 · `claude-skills` · Enforcement suite pushed to `master` in [`2d37c13`](https://github.com/theroymind/claude-skills/commit/2d37c1353f68667e9242ea6305692aaccadb57ef)
+17 December 2026 · `claude-skills` · Roadmap at `4ad1ae4` · Landing retries fixed locally
 
 ## Start here
 
@@ -8,7 +8,9 @@ Work in `~/Development/claude-skills`. The product is **kit**, used across Eric�
 
 ### Where we left off
 
-**Next priority — close the landing retry gap.** The scan fix shipped in `6f139d4`. The enforcement suite in `2d37c13` reproduces all five cases against the workflow at `4952662`. All 13 script tests and 40 plugin tests passed. The suite currently **expects the bypass**. After the first `land.sh` invocation stopped, retrying without a fix landed the exact rejected commit in all four failing cases. No gate policy changed.
+**Next priority — discuss the [composition examples](features/frontend-guidance/tasks/settle-composition-examples.md) with Eric.** Start with wrappers and encapsulation in the forwarding dialog. Take one decision at a time. Record each verdict with a counterexample before editing generation or review guidance. Leave analysis tooling for its own feature.
+
+**Landing retries fixed locally.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature review is pending.
 
 Both composer trees passed typecheck. The original report still needs a checkout, command and first diagnostic. The shipped Oxlint template uses no type-aware rules. Running the project compiler separately still depends on the project or agent. Scan candidates remain advisory.
 
@@ -22,19 +24,18 @@ The goal is readable code that stays easy to change. The landing fix protects th
 
 | Priority | Feature | Tasks in suggested order | Evidence to keep |
 |---|---|---|---|
-| 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) | A failing test against the shipped script, then a successful correction and a preserved fast path. |
+| 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · implemented | [14 script and 40 plugin tests passed](#landing-retry-results). |
 | 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Decide examples with Eric](features/frontend-guidance/tasks/settle-composition-examples.md) · [Align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md) | The same design survives generation and review for the same reasons. |
 | 3 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
 | 4 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Compare tools](features/frontend-diagnostics/tasks/assign-frontend-checks.md) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | Useful findings, false positives, misses and cost on both composer trees. |
 | 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
 | 6 | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) | [Agree on inputs and cost](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare results](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Change one factor at a time and report held-out results separately. |
 
-These notes record the plan. Implementation and paid evaluations need separate instructions. When a feature finishes, replace its row’s temporary note links with the result and commit. Carry the evidence into any open task that depended on it before removing completed notes.
+Keep the roadmap and task notes current. Link each finished feature to its result and commit. Architectural guidance changes need Eric’s decisions first. Paid evaluations need separate instructions.
 
 To work through one feature at a time with a review after each batch, use its command in a new session. Run only the selected line.
 
 ```text
-/kit:orchestrate landing-retries manual
 /kit:orchestrate frontend-guidance manual
 /kit:orchestrate editor-maintainability manual
 /kit:orchestrate frontend-diagnostics manual
@@ -44,7 +45,7 @@ To work through one feature at a time with a review after each batch, use its co
 
 ### Prompt for a fresh session
 
-> Read the roadmap in `docs/frontend-quality-handoff.md` and the requested feature and task. Use the skills in this checkout. Start by explaining the current evidence, scope and intended changes. For the first task, read `plugins/kit/references/landing.md` and run the baseline suites below. Make the retry regression fail before changing the script. Use disposable Git repositories, keep downstream projects untouched and make no paid model calls. Run the full local suite after the fix. Report the changes, proof and remaining gaps here.
+> Read this handoff, the frontend engineering standard and the frontend guidance feature and task. Use the skills in this checkout. Compare the UI skill, TSX rules and composition review with concrete examples. Show one unresolved choice at a time and wait for Eric’s verdict before recording it. Keep downstream projects and installed skills untouched. Make no paid model calls or pushes.
 
 ### Verify enforcement
 
@@ -54,7 +55,15 @@ Run from the repository root with Bash, Git, Node 22+ and npm. The first run nee
 npm exec --yes --package=oxlint@1.98.0 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/*.test.mjs
 ```
 
-All 13 tests passed on Node 26.15.1, npm 11.21.3 and Git 2.54.0. They cover [five scan regressions](../plugins/kit/scripts/check-frontend.test.mjs), [five enforcement cases and three landing controls](../plugins/kit/scripts/frontend-enforcement.test.mjs). Both suites share the [temporary project setup](../plugins/kit/scripts/frontend-fixture.mjs). The 40 [plugin tests](../plugins/kit/templates/oxlint/kit-lint/rules.test.mjs) also passed with `node --test kit-lint/rules.test.mjs` in a temporary template copy with Oxlint installed.
+The script suite covers [five scan regressions](../plugins/kit/scripts/check-frontend.test.mjs), [five enforcement cases and four landing controls](../plugins/kit/scripts/frontend-enforcement.test.mjs). Both files share the [temporary project setup](../plugins/kit/scripts/frontend-fixture.mjs). Run the [plugin tests](../plugins/kit/templates/oxlint/kit-lint/rules.test.mjs) with `node --test kit-lint/rules.test.mjs` in a temporary template copy with Oxlint installed.
+
+#### Landing retry results
+
+- **Baseline at `4ad1ae4`.** All 13 script and 40 plugin tests passed. The tests from `2d37c13` expected the exact rejected commit to land on retry.
+- **Before changing the script.** The four new retry assertions failed in disposable repositories. A type error, explicit `any`, a flag prop and a missing lint config each landed with exit 0 instead of stopping with exit 1. The clean case and three original controls passed. A new sibling-task test independently reproduced the bypass by omitting the command after the target moved again.
+- **After the fix.** All **14 script and 40 plugin tests passed** with Node 26.15.1, npm 11.21.3, Git 2.54.0, Oxlint 1.98.0 and TypeScript 5.9.3. Each retry reproduced its diagnostic. Missing commands blocked before and after a correction commit. Blocked attempts kept the target and task intact. A passing run landed the exact correction and removed the task branch and worktree. A sibling landed independently and the original task still needed gates after another rebase.
+- **Additional disposable checks.** A private marker survived two commits and two rebases without appearing in Git status or sibling worktrees. Under `dash`, resolving a conflict with `git rebase --continue` kept verification pending. When a local file blocked a fast-forward after gates passed, retrying the verified commit skipped a redundant gate.
+- **Limits.** The marker belongs to one worktree. Removing the worktree discards it. Failures from older scripts have no marker. The caller still chooses the command, including its coverage. A first attempt with no command can land unchecked.
 
 #### Reported typecheck failure
 
@@ -81,7 +90,7 @@ The compiler listed the actual file. Scan reported one input and Oxlint reported
 #### What blocks the workflow
 
 - **Commit.** The test supplies its own pre-commit hook for one Git invocation. It runs typecheck first, then scan and lint if typecheck passes. A failed command blocked that commit. Without the hook, Git accepted all four failures. Kit supplies no automatic frontend hook.
-- **Landing.** [land.sh](../plugins/kit/scripts/land.sh#L41-L58) ran that same supplied command only when the target moved after the fork. On failure it exited 1, kept the rebased task worktree and left the target unchanged. Retrying with the same command skipped the gate because the target was now the task's parent. The test compares commit IDs to prove the rejected commit landed. A fresh unchanged target also skipped a supplied gate. A moved target with no command landed unchecked. With lint alone, the gate ran and the type error landed.
+- **Landing.** When the target moved and gates were supplied, [land.sh](../plugins/kit/scripts/land.sh) records pending verification before rebasing. Only a passing command clears it. With no pending check, an unchanged target skips the command. A moved target with lint alone still lets a type error land.
 - **Agent compliance.** [Build](../plugins/kit/skills/build/SKILL.md) requires project tests, build, typecheck where available and lint before committing. [Implement](../plugins/kit/skills/implement/SKILL.md) and [orchestrate](../plugins/kit/skills/orchestrate/SKILL.md#verifying) rely on agents to choose and verify the gates, fix failures and recheck. [Landing guidance](../plugins/kit/references/landing.md#gates) trusts earlier runs, defers slow checks until after landing and excludes Stack tasks from `land.sh`. The script has no record of earlier success.
 - **Advisory review.** [UI](../plugins/kit/skills/ui/SKILL.md#done-when) asks for the project lint command when available and requires each scan candidate to be fixed or explained. [Review](../plugins/kit/skills/review/SKILL.md#extra-lenses) appends read-only lint for kit-lint projects, retains errors or reports unavailable lint, and verifies scan candidates separately. The wrapper runs only the command supplied after `--`. No agent evaluation tested compliance, and downstream hooks and CI were outside scope.
 

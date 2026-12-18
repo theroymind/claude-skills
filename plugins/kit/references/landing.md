@@ -27,8 +27,8 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 - **Setup.** When `CLAUDE.md` names worktree setup, such as links to untracked files, run it in each new worktree before building.
 - **Land.** Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/land.sh <task> <gate command>` on committed task, one task at a time, from session's tree. When `${CLAUDE_PLUGIN_ROOT}` shows unexpanded, use folder one level above folder that holds this file.
 - **Session's branch.** Tasks land on branch checked out in session's tree. That is ticket's branch when session runs in linked worktree.
-- **What `land.sh` does.** Rebases task onto session's branch, runs gates when that branch moved since task forked, fast-forwards it, removes task's worktree and branch.
-- **Failure.** On conflict or failed gate, `land.sh` stops and says what to fix. Fix it in worktree and land again.
+- **What `land.sh` does.** Rebases the task onto the session's branch when needed, runs supplied gates after a rebase or while verification is pending, fast-forwards the session's branch and removes the task worktree and branch.
+- **Failure.** Resolve conflicts in the task worktree and run `git rebase --continue`. For a failed gate, fix the problem and commit any changes there. Retry `land.sh` from the session's tree with the project gates. A correction commit alone cannot clear pending verification.
 - **Push.** With Direct, push after each landing, when `CLAUDE.md` says to push.
 
 ## Request and Stack
@@ -48,9 +48,10 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 
 ## Gates
 
-Gates are repo's test and check commands. Run gates only on code no run has covered:
+Gates are the repository's test and check commands. Run them on changes that still need verification.
 
-- **Implementor.** Implementor runs gates before it reports, so its commit needs no second run.
-- **`land.sh`.** It runs gates when it rebased task onto commits task's agent never tested.
+- **Implementor.** The implementor runs gates before reporting. Trust that run while the target is unchanged and no landing check is pending.
+- **`land.sh`.** When the target moved and the caller supplied gates, the script writes `kit-gates-pending` in the task's private Git directory before rebasing. Every retry in that worktree requires a gate command until one passes, even across conflicts, new commits or another rebase. A passing command clears the marker before the fast-forward. An unchanged target with no pending check skips the extra run.
+- **Command choice.** The caller chooses the checks. The marker stores no command. A first landing without a command still runs no gates. Keep the task worktree until verification passes. Removing it also discards its private metadata.
 - **Pre-commit hook.** When repo's pre-commit hook runs gates, commit is the run for small task you built yourself. Send every commit through hooks. Report hook that is too slow as finding in Report.
 - **Slow check.** Check that runs for minutes, such as end-to-end suite or run of every scripted scenario, whether repo names it gate or step after one. Run it once per batch, in session, after batch lands. Agent waiting minutes on one command sits idle past its prompt cache's lifetime. Send failure to fresh implementor, or fix small one yourself.
