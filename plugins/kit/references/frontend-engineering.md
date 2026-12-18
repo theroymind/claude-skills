@@ -6,7 +6,7 @@ The consumer is the code that assembles a screen, dialog or other interaction. R
 
 Every abstraction should earn the extra click. Ask what the reader gains by opening another file.
 
-These are kit’s design preferences across frameworks. The TSX examples illustrate the decisions. The [composer decision log](../evals/sources/composer/log.md#decisions) records earlier verdicts. Both composer trees are works in progress.
+These are kit’s design preferences across frameworks. The TSX and Vue examples illustrate the decisions. The [composer decision log](../evals/sources/composer/log.md#decisions) records earlier verdicts. Both composer trees are works in progress.
 
 ## Start with explicit behaviour
 
@@ -25,7 +25,11 @@ return (
 )
 ```
 
-Moving Save to a toolbar is a layout change. Move the button. Keeping both controls gives us a reason to share the behaviour. Each control must follow the same validation and pending state.
+Moving Save to a toolbar is a layout change. Move the button. A keyboard shortcut handled by the same editor can call `draft.save` directly too. The action checks eligibility and pending state so the shortcut respects the same rules as the button.
+
+### Share a draft across independently placed parts
+
+Keeping Save in both the toolbar and footer gives us a reason to share the wiring. Both controls need the same validation and pending state. Give each editor its own draft provider and let each part read the nearest draft.
 
 ```tsx
 <DocumentDraftProvider document={document}>
@@ -39,9 +43,22 @@ Moving Save to a toolbar is a layout change. Move the button. Keeping both contr
 </DocumentDraftProvider>
 ```
 
-The caller still chooses placement and copy. Each `Draft.Save` reads the nearest draft. The save action checks eligibility too, so a keyboard shortcut respects the same rule.
+The caller still chooses placement and copy. Open two editors side by side. Saving from either control in the first editor must leave the second editor’s values and pending state untouched.
 
-Passing `canSave`, `onSave` and `showSave` through layout components gives the layout an API for saving. Bundling those props into `config` keeps the dependency. Look for what each intermediate component decides. Prop counts and path length alone cannot answer that question.
+Use direct wiring while one component can clearly connect its own controls to the draft. Introduce a scoped provider when independently placed parts need to coordinate. Structural parts such as a card header and footer can compose without shared state.
+
+Passing `canSave`, `onSave` and `showSave` through even one layout component gives the layout an API for saving. Bundling those props into `config` keeps the dependency. The caller can place the button directly, as above.
+
+### Judge forwarding by responsibility
+
+Ask whether the prop belongs in the component’s public API. A component can forward a prop unchanged and still own the responsibility it represents.
+
+| Prop forwarded by `ThreadPanel` | Decision | Test it with a change |
+|---|---|---|
+| `onClose` | Keep it. The caller controls whether the panel is open. The panel can delegate the close button to its header. | Move Close to the footer. The caller still closes the panel the same way. |
+| `currentUserId` used only to decide who can edit a message | Remove it from the panel. The owner of message editing can read the signed-in user and decide eligibility. | Allow moderators to edit. The panel should need no new role prop. |
+
+Use path length to find code worth reading. No fixed number of intermediaries establishes a problem or calls for context. Check whether the caller can compose the consumer directly or an existing owner can supply the capability. Keep an explicit prop when it makes the dependency clearer.
 
 ## Give business rules a home
 
@@ -78,7 +95,30 @@ Every contract editor gets the rule without remembering to pass it. A new contra
 
 The dialog chooses which actions exist. `DialogActions` handles layout and leaves those choices visible. Replacing the whole group with `<ForwardMessageDialogActions />` costs a click just to discover what the dialog offers.
 
-Keep a small composition inline while it reads clearly. Extract `ForwardMessageComposer` when recipient picking, formatting and input controls obscure the dialog. Those details belong together. A wrapper that only renames existing markup earns little.
+Keep a small composition inline while it reads clearly. Extract `ForwardMessageComposer` when recipient picking, formatting and input controls obscure the dialog. Readability alone can justify this component, even with one caller and no new state or behaviour. Adding a formatting option belongs in the composer. Removing Save Draft belongs in the dialog.
+
+### Keep related changes easy to see
+
+Keep a table’s headings and plain cells together so a reader can move a column in one place. Splitting them into `DocumentsTableHeader` and `DocumentsTableRow` makes that edit span files. Nesting, repeated markup and element counts can prompt a closer look. They cannot decide where to split.
+
+When a title becomes editable, give the interaction a name. Focus, validation, Enter and Escape belong together in `EditableDocumentTitle`. The table still shows which value belongs under each heading.
+
+```vue
+<Table>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Document</TableHead>
+      <TableHead>Author</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow v-for="doc in documents" :key="doc.id">
+      <TableCell><EditableDocumentTitle :document="doc" /></TableCell>
+      <TableCell>{{ doc.author.name }}</TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
 
 ### Scope state to the interaction
 
@@ -124,6 +164,27 @@ This counterexample makes the primitive responsible for each new arrangement.
 ```
 
 **Specific actions can own fixed presentation.** When every Forward action needs the same wording, icon and behaviour, `ForwardButton` can compose them internally using the flexible `Button`. Keep the choice to include it in the dialog.
+
+### Compose dialog regions explicitly
+
+Prefer compound parts over named slots even when every dialog follows the same layout. The parts can own the styling and spacing. The caller shows which regions exist and what goes in them.
+
+```vue
+<DialogContent>
+  <DialogHeader>
+    <DialogTitle>Forward message</DialogTitle>
+  </DialogHeader>
+  <ForwardMessageComposer />
+  <MessagePreview :message="message" />
+  <DialogFooter>
+    <CopyMessageLink />
+    <SaveDraftButton />
+    <ForwardButton />
+  </DialogFooter>
+</DialogContent>
+```
+
+With `<template #footer>`, the caller supplies the actions and the frame decides where to render them. An explicit `<DialogFooter>` keeps placement visible too. A reader can see which actions follow the preview without opening the frame.
 
 ### Does the author need a component?
 

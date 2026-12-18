@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Use one set of decisions about ownership, composition and readability across frontend skills."
 created_at: 2026-12-18T03:25:01Z
-updated_at: 2026-12-18T03:53:48Z
+updated_at: 2026-12-18T04:13:13Z
 ---
 
 # Align UI generation and review
@@ -26,4 +26,4 @@ A mandatory state library, a universal prop count, a new Vue rule set, changes t
 
 - [ ] The same Save and forwarding examples receive consistent advice during generation and review.
 - [ ] An accepted example and a counterexample explain each disputed rule.
-- [ ] Hand check: Eric confirms the choices for extraction, shared state and caller-supplied content.
+- [x] Hand check: Eric confirms the choices for extraction, shared state and caller-supplied content.

@@ -8,7 +8,9 @@ Work in `~/Development/claude-skills`. The product is **kit**, used across Eric�
 
 ### Where we left off
 
-**Next priority — discuss the [composition examples](features/frontend-guidance/tasks/settle-composition-examples.md) with Eric.** Start with wrappers and encapsulation in the forwarding dialog. Take one decision at a time. Record each verdict with a counterexample before editing generation or review guidance. Leave analysis tooling for its own feature.
+**Frontend guidance — [all five decisions confirmed](features/frontend-guidance/tasks/settle-composition-examples.md#discussion).** Readability alone can justify [`ForwardMessageComposer`](../plugins/kit/references/frontend-engineering.md#let-each-file-explain-its-own-decisions) while the dialog keeps its actions visible. [Judge forwarding by responsibility](../plugins/kit/references/frontend-engineering.md#judge-forwarding-by-responsibility). Prefer [compound parts over named slots](../plugins/kit/references/frontend-engineering.md#compose-dialog-regions-explicitly) even for a fixed dialog layout. Keep a button and shortcut wired to the same local Save action. [Scope shared controls to their editor](../plugins/kit/references/frontend-engineering.md#share-a-draft-across-independently-placed-parts). [Keep table columns easy to reorder](../plugins/kit/references/frontend-engineering.md#keep-related-changes-easy-to-see) and extract inline editing when it earns its own name.
+
+**Next — [align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md).** Walk the same examples through both sets of instructions. Leave analysis tooling for its own feature.
 
 **Landing retries fixed on the local branch `guard-landing-retries` in `f71c1c4`.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature review and integration into `master` are pending.
 
@@ -25,7 +27,7 @@ The goal is readable code that stays easy to change. The landing fix protects th
 | Priority | Feature | Tasks in suggested order | Evidence to keep |
 |---|---|---|---|
 | 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · `f71c1c4` | [14 script and 40 plugin tests passed](#landing-retry-results). |
-| 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Decide examples with Eric](features/frontend-guidance/tasks/settle-composition-examples.md) · discussion in progress · [Align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md) | The same design survives generation and review for the same reasons. |
+| 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Examples confirmed](features/frontend-guidance/tasks/settle-composition-examples.md) · [Align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md) | The same design survives generation and review for the same reasons. |
 | 3 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
 | 4 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Compare tools](features/frontend-diagnostics/tasks/assign-frontend-checks.md) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | Useful findings, false positives, misses and cost on both composer trees. |
 | 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
@@ -45,7 +47,7 @@ To work through one feature at a time with a review after each batch, use its co
 
 ### Prompt for a fresh session
 
-> Read this handoff, the frontend engineering standard and the frontend guidance feature and task. Use the skills in this checkout. Compare the UI skill, TSX rules and composition review with concrete examples. Show one unresolved choice at a time and wait for Eric’s verdict before recording it. Keep downstream projects and installed skills untouched. Make no paid model calls or pushes.
+> Read this handoff, the frontend engineering standard and the requested feature and task. Use the skills in this checkout. Preserve confirmed decisions and bring new choices to Eric one at a time with concrete examples. Keep downstream projects and installed skills untouched. Make no paid model calls or pushes.
 
 ### Verify enforcement
 
