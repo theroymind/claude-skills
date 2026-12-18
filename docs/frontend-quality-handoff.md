@@ -4,13 +4,13 @@
 
 ## Start here
 
-**Resume in `~/Development/claude-skills` on local `master`.** Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` before editing. Eric asked to work directly on `master`. The fast-forward to `a8e1af9` included both task branches. Preserve the worktrees at `guard-landing-retries` (`4f546e2`) and `align-ui-and-review` (`a8e1af9`). Neither contains the later alignment edits. Nothing was pushed.
+**Resume in `~/Development/claude-skills` on local `master`.** Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` before editing. Work directly on `master`. The clean, fully merged `guard-landing-retries` and `align-ui-and-review` worktrees were removed at Eric’s request. Their local branches remain. Only the main worktree is needed. Nothing was pushed.
 
 The product is **kit**, used across Eric’s personal and professional projects. Keep the standard portable and examples safe to share. Use skills and scripts from this checkout. Leave installed skills and downstream projects untouched.
 
 ### Where we left off
 
-**Diagnostics comparison complete locally.** [assign-frontend-checks](features/frontend-diagnostics/tasks/assign-frontend-checks.md) started from `387d23a`. Find the commit with `git log -1 --oneline --grep='^Ticket: assign-frontend-checks$'`. [Read the measurements](features/frontend-diagnostics/comparison.md) and [discuss the recommendation](#decisions-to-discuss-with-eric) before implementing replacements. All 21 script and 40 plugin tests passed.
+**Diagnostics comparison complete in `f9ab8fb`.** [assign-frontend-checks](features/frontend-diagnostics/tasks/assign-frontend-checks.md) added [reproducible fixtures and measurements](features/frontend-diagnostics/comparison.md) and mapped [all 17 checks](../plugins/kit/templates/oxlint/README.md#scan-coverage). All 21 script and 40 plugin tests passed. The scanner, lint rules, configuration and gates are unchanged. The TypeScript probe knew which function was the component. It resolved an imported flag but did not trace props or determine ownership.
 
 **Frontend guidance — [all five decisions confirmed](features/frontend-guidance/tasks/settle-composition-examples.md#discussion).** Readability alone can justify [`ForwardMessageComposer`](../plugins/kit/references/frontend-engineering.md#let-each-file-explain-its-own-decisions) while the dialog keeps its actions visible. [Judge forwarding by responsibility](../plugins/kit/references/frontend-engineering.md#judge-forwarding-by-responsibility). Prefer [compound parts over named slots](../plugins/kit/references/frontend-engineering.md#compose-dialog-regions-explicitly) even for a fixed dialog layout. Keep a button and shortcut wired to the same local Save action. [Scope shared controls to their editor](../plugins/kit/references/frontend-engineering.md#share-a-draft-across-independently-placed-parts). [Keep table columns easy to reorder](../plugins/kit/references/frontend-engineering.md#keep-related-changes-easy-to-see) and extract inline editing when it earns its own name.
 
@@ -18,11 +18,18 @@ The product is **kit**, used across Eric’s personal and professional projects.
 
 **Landing retries fixed in `f71c1c4` and integrated locally.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature reviews for landing retries and frontend guidance remain pending.
 
-**Current priority.** [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) comes first among open features. Discuss the tool comparison with Eric before replacing the scanner or implementing a prop tracer. The editor fixture, installation audit and model comparison remain deferred.
+**Current priority.** [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) comes first among open features. The editor fixture, installation audit and model comparison remain deferred.
 
 Both composer trees passed typecheck. The original report still needs a checkout, command and first diagnostic. The shipped Oxlint template uses no type-aware rules. Running the project compiler separately still depends on the project or agent. Scan candidates remain advisory.
 
 The [frontend engineering standard](../plugins/kit/references/frontend-engineering.md) takes precedence when either unfinished composer fixture differs. No paid model calls were made.
+
+### Next steps
+
+1. **Discuss the [three open choices](#decisions-to-discuss-with-eric).** Recommend a smaller shell fallback, Oxlint for local syntax and proven typed rules, and a separate advisory TypeScript experiment for cross-file questions. Decide which project checks should block delivery and how to run them reliably. The comparison is complete. No scanner rewrite or tracer has started.
+2. **Start with [reduce-declaration-noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md).** Compare files with equal declaration counts but different responsibilities. Remeasure both composer trees against 99 candidates before and 91 after, including 30 and 90 declaration counts respectively. Keep the broadcast setter, distinct signals on the same line, project diagnostics and exit status. Check the fallback without kit-lint or TypeScript.
+3. **Then calibrate lint.** Use the [conflicts](#composition-lint-audit) and [effect comparison](features/frontend-diagnostics/comparison.md#effects) to test narrower rules. Trial `typescript/no-floating-promises` and `typescript/no-unsafe-type-assertion` separately from project typecheck. Record proposed changes to defaults in the task notes before adopting them.
+4. **If agreed, prototype and validate [prop traces](#proposed-experiment--trace-forwarded-props).** Compare legitimate `onClose` delegation with `currentUserId` used for edit eligibility. Keep integration pending Eric’s judgment of the evidence and cost.
 
 ### Roadmap
 
@@ -32,7 +39,7 @@ The goal is readable code that stays easy to change. The landing fix protects th
 |---|---|---|---|
 | 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · `f71c1c4` | [14 script and 40 plugin tests passed](#landing-retry-results). |
 | 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Examples confirmed](features/frontend-guidance/tasks/settle-composition-examples.md) · `4f546e2` · [UI and review aligned](features/frontend-guidance/tasks/align-ui-and-review.md) · `3b9d266` | [Manual walkthrough](#generation-and-review-walkthrough) and [lint audit](#composition-lint-audit). |
-| 3 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Comparison complete](features/frontend-diagnostics/comparison.md) · [Discuss architecture](#decisions-to-discuss-with-eric) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | [17 checks](../plugins/kit/templates/oxlint/README.md#scan-coverage), false positives, misses and cost on both composer trees. |
+| 3 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Comparison complete](features/frontend-diagnostics/comparison.md) · `f9ab8fb` · [Discuss architecture](#decisions-to-discuss-with-eric) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Calibrate lint](#next-steps) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | [17 checks](../plugins/kit/templates/oxlint/README.md#scan-coverage), false positives, misses and cost on both composer trees. |
 | 4 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
 | 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
 | 6 | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) | [Agree on inputs and cost](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare results](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Change one factor at a time and report held-out results separately. |
@@ -41,11 +48,11 @@ Keep the roadmap and task notes current. Link each finished feature to its resul
 
 ### Prompt for a fresh session
 
-> Continue the frontend quality initiative on local `master` in `~/Development/claude-skills`. Check Git state first. Read `docs/frontend-quality-handoff.md`, `plugins/kit/references/frontend-engineering.md` and the feature and task for the requested work. Use this checkout’s skills and scripts.
+> Continue the frontend quality initiative directly on local `master` in `~/Development/claude-skills`. Check Git state first. Use this checkout’s skills and scripts. Read `docs/frontend-quality-handoff.md`, `plugins/kit/references/frontend-engineering.md`, the feature, comparison and tasks in `docs/features/frontend-diagnostics/`, and the coverage inventory in `plugins/kit/templates/oxlint/README.md`.
 >
-> Landing retries and UI alignment are complete locally. Preserve the five confirmed decisions. Start with a brief plan, explain meaningful changes and bring new architectural choices to me with concrete examples. Distinguish verified results from proposals. Keep the roadmap and handoff current.
+> The comparison is complete in `f9ab8fb`. Start with a brief recommendation on the fallback, division of work between Oxlint and TypeScript, and which checks should block delivery. Discuss the open choices with me using concrete examples and alternatives. Preserve the five confirmed frontend decisions.
 >
-> Diagnostics now precede editor maintainability. The comparison is complete. Discuss the recommended split, fallback and blocking policy before a scanner rewrite or prop tracer. Keep the editor fixture deferred. Leave installed skills, downstream projects and both task worktrees untouched. Make no paid model calls. Commit locally without pushing.
+> Once we agree, implement and verify `reduce-declaration-noise` first. Compare both composer trees and protect the no-dependency fallback. Follow the staged recommendations, handle routine work autonomously and bring new architectural choices to me. Keep the roadmap, tasks and handoff current. Commit locally without pushing. Leave the editor fixture, installed skills and downstream projects untouched. Make no paid model calls.
 
 ### Generation and review walkthrough
 
