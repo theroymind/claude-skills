@@ -1,17 +1,18 @@
+import { isReactCall } from "./bindings.mjs";
+
 export default {
 	meta: {
 		type: "problem",
-		docs: { description: "A component shares state through a provider above its readers, not through a ref handle." },
+		docs: { description: "Keep action wiring explicit." },
 		schema: [],
 	},
 	create(context) {
 		return {
 			CallExpression(node) {
-				const callee = node.callee.type === "MemberExpression" ? node.callee.property : node.callee;
-				if (callee.type !== "Identifier" || callee.name !== "useImperativeHandle") return;
+				if (!isReactCall(context, node, "useImperativeHandle")) return;
 				context.report({
 					node,
-					message: "`useImperativeHandle` lets a caller drive this component's state. Lift the state to a provider above both, and expose named actions through context.",
+					message: "`useImperativeHandle` lets a caller drive this component's state. Wire the action directly for one owner. Use a scoped provider when independently placed parts need to coordinate.",
 				});
 			},
 		};

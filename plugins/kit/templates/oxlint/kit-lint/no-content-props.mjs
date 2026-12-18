@@ -1,4 +1,4 @@
-import { isAllowed, isComponentFile, propName, propType } from "./props.mjs";
+import { componentProps } from "./props.mjs";
 
 const CONTENT_NAME = /^(render[A-Z]\w*|[a-z]\w*(Content|Items|Slot))$/;
 const NODE_TYPES = new Set(["ReactNode", "ReactElement", "Element"]);
@@ -18,17 +18,13 @@ export default {
 		schema: [],
 	},
 	create(context) {
-		if (!isComponentFile(context)) return {};
-		return {
-			TSPropertySignature(member) {
-				const name = propName(member);
-				if (!name || name === "children" || isAllowed(context, name)) return;
-				if (!CONTENT_NAME.test(name) && !isNodeType(propType(member))) return;
-				context.report({
-					node: member,
-					message: `\`${name}\` passes content through a prop. The caller composes it as children or a part.`,
-				});
-			},
-		};
+		return componentProps(context, (member, name, type) => {
+			if (name === "children") return;
+			if (!CONTENT_NAME.test(name) && !isNodeType(type)) return;
+			context.report({
+				node: member,
+				message: `\`${name}\` passes content through a prop. The caller composes it as children or a part.`,
+			});
+		});
 	},
 };

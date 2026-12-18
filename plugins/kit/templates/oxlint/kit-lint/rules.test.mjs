@@ -12,37 +12,57 @@ const tester = new RuleTester({ cwd, languageOptions: { parserOptions: { lang: "
 const component = path.join(cwd, "src/Thing.tsx");
 const run = (name, tests) => tester.run(name, plugin.rules[name], tests);
 
+for (const rule of ["no-text-props", "no-content-props", "no-flag-props"]) {
+	const fields = "{ title: string; lineItems: Row[]; showPrices: boolean }";
+	const inline = `const Panel = (props: ${fields}) => <div/>;`;
+	run(rule, {
+		valid: [
+			{ filename: component, code: `type Props = ${fields}; function Panel(p: { data: Props }) { return <div/>; }` },
+			{ filename: component, code: `function format(data: ${fields}) { return data.title; }` },
+			{ filename: component, code: `type Input = ${fields}; function Panel<Input>(p: Input) { return <div/>; }` },
+			{ filename: component, code: `import { forwardRef } from 'other'; const Panel = forwardRef<Ref, ${fields}>(render);` },
+			{ filename: component, code: inline, settings: { kit: { allowProps: ["title", "lineItems", "showPrices"] } } },
+		],
+		invalid: [
+			{ filename: component, code: inline, errors: 1 },
+			{ filename: component, code: `import { forwardRef as wrap } from 'react'; type Input = Other & ${fields};
+				const Panel = wrap<Ref, Input>((props, ref) => <div/>);`, errors: 1 },
+		],
+	});
+}
+
 run("no-text-props", {
 	valid: [
-		{ filename: component, code: "type Props = { children: React.ReactNode; 'aria-label': string };" },
-		{ filename: component, code: "type Props = { title: Movie };" },
+		{ filename: component, code: "type Props = { children: React.ReactNode; 'aria-label': string }; function Panel(props: Props) { return <div/>; }" },
+		{ filename: component, code: "type Props = { title: Movie }; function Panel(props: Props) { return <div/>; }" },
 		{ filename: path.join(cwd, "src/api.ts"), code: "type User = { title: string };" },
-		{ filename: component, code: "type Props = { label: string };", settings: { kit: { allowProps: ["label"] } } },
+		{ filename: component, code: "type Props = { label: string }; function Panel(props: Props) { return <div/>; }", settings: { kit: { allowProps: ["label"] } } },
 	],
 	invalid: [
-		{ filename: component, code: "type Props = { title?: string };", errors: 1 },
-		{ filename: component, code: "interface Props { label: string; description: string }", errors: 2 },
+		{ filename: component, code: "type Props = { title?: string }; function Panel(props: Props) { return <div/>; }", errors: 1 },
+		{ filename: component, code: "interface Props { label: string; description: string } function Panel(props: Props) { return <div/>; }", errors: 2 },
 	],
 });
 
 run("no-content-props", {
-	valid: [{ filename: component, code: "type Props = { children: ReactNode; onSelect: () => void; items: Row[] };" }],
+	valid: [{ filename: component, code: "type Props = { children: ReactNode; onSelect: () => void; items: Row[] }; function Panel(props: Props) { return <div/>; }" }],
 	invalid: [
 		{
 			filename: component,
-			code: "type Props = { renderFooter: () => ReactNode; headerContent?: React.ReactNode; toolbarItems: Item[]; icon: JSX.Element };",
+			code: "type Props = { renderFooter: () => ReactNode; headerContent?: React.ReactNode; toolbarItems: Item[]; icon: JSX.Element }; function Panel(props: Props) { return <div/>; }",
 			errors: 4,
 		},
 	],
 });
 
 run("no-flag-props", {
-	valid: [{ filename: component, code: "type Props = { isOpen: boolean; showFrom: Date };" }],
-	invalid: [{ filename: component, code: "type Props = { showTitle?: boolean; hideToolbar: boolean };", errors: 2 }],
+	valid: [{ filename: component, code: "type Props = { isOpen: boolean; showFrom: Date }; function Panel(props: Props) { return <div/>; }" }],
+	invalid: [{ filename: component, code: "type Props = { showTitle?: boolean; hideToolbar: boolean }; function Panel(props: Props) { return <div/>; }", errors: 2 }],
 });
 
 run("no-raw-colour", {
 	valid: [
+		{ filename: component, code: "const link = <a href={'#abc'} />;" },
 		{ filename: component, code: "const tag = '#general'; const color = 'var(--danger)';" },
 		{ filename: path.join(cwd, "src/theme/tokens.ts"), code: "const danger = '#e01e5a';", settings: { kit: { themeFiles: ["src/theme/**"] } } },
 	],
@@ -69,6 +89,8 @@ run("ui-boundary", {
 		{ filename: primitive, code: "import { getUser } from '../api';" },
 	],
 	invalid: [
+		{ filename: primitive, settings: { kit: { ui: { files: ["src/ui/**"], forbiddenImports: ["src/**/*Context"] } } },
+			code: "import { Dialog } from './DialogContext';", errors: 1 },
 		{
 			filename: primitive,
 			settings: ui,
@@ -78,17 +100,30 @@ run("ui-boundary", {
 	],
 });
 
+const hooks = "import React, { useEffect, useState } from 'react'; ";
+const state = hooks + "const [, setText] = useState(''); ";
 run("no-derived-state", {
 	valid: [
-		"useEffect(() => { const saved = localStorage.getItem(key); if (saved) setText(saved); }, [key]);",
-		"useEffect(() => { setStatus('loading'); load(id).then(setData); }, [id]);",
-		"useEffect(() => { const timer = setInterval(tick, 1000); return () => clearInterval(timer); }, []);",
-		"useEffect(() => { setReady(true); }, []);",
+		state + "useEffect(() => { const saved = localStorage.getItem(key); if (saved) setText(saved); }, [key]);",
+		state + "useEffect(() => setText(localStorage.getItem(key)), [key]);",
+		state + "useEffect(() => { setText('loading'); fetch(id).then(setText); }, [id]);",
+		state + "useEffect(() => setText(fetch(id)), [id]);",
+		state + "useEffect(() => setText(Date.now() - start), [start]);",
+		hooks + "const [setText, change] = useState(); useEffect(() => setText(value), [value]);",
+		"import { useState, useEffect } from 'other'; const [, setText] = useState(); useEffect(() => setText(value), [value]);",
+		state + "useEffect(() => setText(value), []);",
+		state + "function helper(setText) { useEffect(() => setText(value), [value]); }",
+		state + "function helper(useEffect) { useEffect(() => setText(value), [value]); }",
+		hooks + "function helper(useState) { const [, setText] = useState(); useEffect(() => setText(value), [value]); }",
+		state + "other.useEffect(() => setText(value), [value]);",
+		state + "useEffect(() => setFocus(field), [field]);",
 	],
 	invalid: [
-		{ code: "useEffect(() => { setIsEmpty(text.trim() === ''); }, [text]);", errors: 1 },
-		{ code: "useEffect(() => { if (initialText !== undefined) setText(initialText); }, [initialText]);", errors: 1 },
-		{ code: "React.useEffect(() => setCount(items.length), [items]);", errors: 1 },
+		{ code: state + "useEffect(() => { if (initialText !== undefined) setText(initialText); }, [initialText]);", errors: 1 },
+		{ code: hooks + "const [, change] = React.useState(); React.useEffect(() => change(items.length), [items]);", errors: 1 },
+		{ code: `import { useEffect as effect, useState as state } from 'react';
+			const [, change] = state(true);
+			effect(() => change(text.trim() === '' && attachments.length === 0), [text, attachments]);`, errors: 1 },
 	],
 });
 
@@ -122,9 +157,14 @@ run("layers", {
 });
 
 run("no-imperative-handle", {
-	valid: [{ filename: component, code: "const value = useContext(SessionContext);" }],
+	valid: [
+		"import { useImperativeHandle } from 'other'; useImperativeHandle(ref, init);",
+		"import React from 'react'; function f(React) { React.useImperativeHandle(ref, init); }",
+		"import { useImperativeHandle as expose } from 'react'; function f(expose) { expose(ref, init); }",
+		"other.useImperativeHandle(ref, init);",
+	],
 	invalid: [
-		{ filename: component, code: "useImperativeHandle(ref, () => ({ finish }));", errors: 1 },
-		{ filename: component, code: "React.useImperativeHandle(ref, () => ({ reset }), []);", errors: 1 },
+		{ code: "import { useImperativeHandle as expose } from 'react'; expose(ref, init);", errors: 1 },
+		{ code: "import * as R from 'react'; R.useImperativeHandle(ref, init);", errors: 1 },
 	],
 });

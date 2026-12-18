@@ -12,7 +12,7 @@ Needs oxlint 1.97 or later (JS plugins are alpha upstream and not covered by sem
 4. Edit the settings block at the top of `.oxlintrc.json` (below).
 5. Run it. Fix what it finds, or turn a rule off with a comment saying why.
 
-Run the project's type checker separately. With Oxlint 1.98.0, none of the six enabled built-ins requires type information. The ten kit rules inspect syntax, paths and settings. For example, `kit/no-flag-props` reads a literal `boolean` annotation. It does not resolve a type alias. Plain `oxlint` can pass a string assigned to a number.
+Run the project's type checker separately. With Oxlint 1.98.0, none of the six enabled built-ins requires type information. The ten kit rules inspect syntax, paths and settings. For example, `kit/no-flag-props` reads a literal `boolean` annotation. It cannot tell that a field typed as `Visible` is boolean. Plain `oxlint` can pass a string assigned to a number.
 
 ## Adapt
 
@@ -36,10 +36,10 @@ oxlint's default `correctness` category is off, so only the rules listed in `rul
 | Rule | Source | Catches |
 |---|---|---|
 | `react/no-multi-comp` | built-in | Several components in one file, a primitive's parts included. |
-| `kit/no-text-props` | custom | `title`, `label`, `description` and similar typed `string` in a `.tsx` file. `aria-label` passed through is fine. |
+| `kit/no-text-props` | custom | `title`, `label`, `description` and similar typed `string` on component inputs. `aria-label` passed through is fine. |
 | `kit/no-content-props` | custom | `renderX`, `xContent`, `xItems`, `xSlot`, or a `ReactNode`/`JSX.Element` prop other than `children`. |
 | `kit/no-flag-props` | custom | `show*`/`hide*` booleans. |
-| `kit/no-raw-colour` | custom | A string literal that is exactly a hex colour. |
+| `kit/no-raw-colour` | custom | Hex literals outside theme files, except direct JSX `href` strings and braced string literals. |
 | `kit/no-inline-spacing` | custom | `margin*`, `padding*`, `gap` with a fixed value in `style={{…}}`. Computed values are left alone. |
 | `jsx-a11y/no-static-element-interactions`, `click-events-have-key-events` | built-in | `onClick` on a `div`, `span` or similar. |
 | `react/no-array-index-key` | built-in | Array index as `key`. |
@@ -47,10 +47,12 @@ oxlint's default `correctness` category is off, so only the rules listed in `rul
 | `kit/no-enum` | custom | `enum` and `const enum`. |
 | `kit/ui-boundary` | custom | A UI primitive importing data access or app state. |
 | `kit/layers` | custom | An import from a layer above, such as a module importing a page, or from a sibling folder of an isolated layer, such as one page importing another. |
-| `kit/no-imperative-handle` | custom | `useImperativeHandle`: a caller driving a component's state through a ref. |
-| `kit/no-derived-state` | custom | An effect with dependencies whose body only calls `setX(...)`, optionally behind `if`. Effects that also fetch, read storage or subscribe are left to review. |
+| `kit/no-imperative-handle` | custom | Calls to React’s `useImperativeHandle`, including aliased imports. |
+| `kit/no-derived-state` | custom | React effects with a nonempty dependency array that only call local React state setters with simple values, optionally behind `if`. |
 
-The three prop rules visit identifier property signatures throughout JSX component files. A contract data type in TSX can trip all three. Check the component boundary before changing an API. Moving the type to `.ts` silences the rules even when a component imports it.
+The prop rules inspect the first parameter of capitalized functions and variable-bound functions with a direct JSX return in JSX or TSX files. They also check React `forwardRef<Ref, Props>` and inline render parameters. They follow local interfaces, aliases, intersections and unions to direct identifier fields once per rule. Nested data such as `contract.title` stays clear. Imported types, inherited fields, inferred props, other wrappers and indirect returns can escape detection.
+
+React checks use lexical bindings for named, default and namespace imports from `react`. The effect rule recognizes the second binding of a destructured `useState` result regardless of spelling. It accepts simple reads, operators, conditionals and `.trim()`. It skips other calls, including storage, fetch and clock reads. A property read can still hide work. Review ambiguous effects and wrappers separately.
 
 ## Scan coverage
 
@@ -73,7 +75,7 @@ The default scan emits 16 signals. For the seventeenth, run `KIT_SCAN_DECLARATIO
 | `several-components` | Partial | **Block** multiple components recognized by `react/no-multi-comp` under the one-component rule. **Advise** on unrecognized array returns such as `choices.map(...)` until component detection is reliable. Extraction itself is a reader decision. | Capitalized top-level functions and selected const forms can include helpers. |
 | `index-key` | Partial | Use `react/no-array-index-key`. **Block** proven index keys under an explicit ban. Extend local scope analysis to bind `Array.from(rows, (row, i) => …)`. **Advise** when list stability matters. | `key={i}`, `idx` or `index` alone misses renamed parameters and can name a real ID. |
 | `click-on-static` | Partial | **Block** violations of `jsx-a11y/no-static-element-interactions` and `jsx-a11y/click-events-have-key-events`. A clickable `li` with a key handler can pass. **Advise** on custom controls and test focus, Enter and Space. | Selected tags with `onClick` and no `role`. Attribute text cannot verify keyboard behaviour. |
-| `raw-colour` | Partial | Keep `kit/no-raw-colour` for valid hex literals with `themeFiles`. **Block** confirmed colour use outside tokens. **Advise** on ambiguous strings such as `href="#abc"`. | Quoted 3–8 hex digits include invalid lengths and allowed theme tokens. |
+| `raw-colour` | Partial | Keep `kit/no-raw-colour` for valid hex literals with `themeFiles`. **Block** confirmed colour use outside tokens. Direct JSX `href="#abc"` passes. Review ambiguous strings stored in variables. | Quoted 3–8 hex digits include invalid lengths and allowed theme tokens. |
 | `inline-style` | Partial | **Block** fixed spacing with `kit/no-inline-spacing` under the token policy. **Advise** on other object styles only with a reason. Computed indentation can be intentional. | `style={{` includes computed values and misses split syntax and references. |
 | `declarations` | Missing | **Advise** on named, apparently independent exports and their local references from a file AST. Suppress routine totals by default. An export group cannot prove multiple concepts. | Opt-in shell inventory matches column-one declarations. It can miss split declarations, destructuring and re-exports. Comments, strings and shadowed names can look like uses. It cannot resolve bindings or external callers. |
 
@@ -83,21 +85,21 @@ All eight are **advisory** at the architectural level. Local syntax can identify
 
 | Scan check | Lint now | Recommended evidence and limit | Fallback without kit-lint |
 |---|---|---|---|
-| `text-prop` | Partial | Narrow `kit/no-text-props` to component inputs. Inspect string unions locally, resolve imported aliases with the checker. Confirm caller copy versus native attributes or domain data. | Name plus `: string` also finds `title: string \| null` and unrelated records. |
-| `content-prop` | Partial | Narrow `kit/no-content-props` to inputs and inspect local unions. Resolve node aliases and uses for ambiguous names. Prefer explicit compound parts for a footer. `lineItems` may be business data. | Suffixes, `renderX` and node text including `icon: ReactNode \| null`. No component role. |
-| `shape-flag` | Partial | Restrict `kit/no-flag-props` to component inputs. Check direct `show*` and `hide*` syntax first. Resolve aliases with the checker and inspect conditional JSX. A boolean alone cannot prove placement. | Spelling also covers `with*` and `no*`. Misses aliases and compact or multiline annotations. |
+| `text-prop` | Partial | Use `kit/no-text-props` on component inputs. Inspect string unions locally and resolve imported aliases with the checker. Confirm caller copy versus native attributes or domain data. | Name plus `: string` also finds `title: string \| null` and unrelated records. |
+| `content-prop` | Partial | Use `kit/no-content-props` on inputs and inspect union-valued fields. Resolve node aliases and uses for ambiguous names. Prefer explicit compound parts for a footer. `lineItems` may be business data. | Suffixes, `renderX` and node text including `icon: ReactNode \| null`. No component role. |
+| `shape-flag` | Partial | Use `kit/no-flag-props` for direct `show*` and `hide*` boolean inputs. Resolve aliases with the checker and inspect conditional JSX. A boolean alone cannot prove placement. | Spelling also covers `with*` and `no*`. Misses aliases and compact or multiline annotations. |
 | `mode-prop` | Missing | A local AST can find literal unions and reads. Resolve aliased discriminants with the checker. Distinguish a surface switch from an ordinary tagged value. | Selected single-quoted `mode` or `kind` unions. No links to use sites. |
-| `ref-handle` | Partial | Bind React imports, including aliases, in `kit/no-imperative-handle`. A project graph can relate a handle to `ref.current?.save()`. Review direct wiring versus shared actions. | The name also occurs on aliased imports. A caller alone can be invisible. |
+| `ref-handle` | Partial | `kit/no-imperative-handle` checks React bindings, including aliases. A project graph can relate a handle to `ref.current?.save()`. Review direct wiring versus shared actions. | The name also occurs on aliased imports. A caller alone can be invisible. |
 | `mirror-callback` | Missing | Find boolean callback signatures locally. Resolve JSX arguments and setter bindings across callers. Compare `onEmptyChange={setIsNoteEmpty}` with a notification that stores nothing. | Narrow `on…Change` signature text. No evidence of a state copy. |
 | `setter-in-context` | Missing | Bind the setter returned by `useState` to the actual provider value in one file first. Follow imported values or aliases by symbol where possible. Review the action contract. | `createContext` and setter-like text in one file. A `set…` action may enforce a rule. |
 | `repeated-switch` | Missing | Group comparisons and switch sites by resolved binding or proven shared origin. Local scope can distinguish shadowed names. Across files require symbol and value links. Repetition alone may be correct. | Three matching lines on bare `mode` or `kind` across supplied paths trigger it, even for unrelated bindings. It misses actual `switch` syntax. |
 
-### Conflicts to resolve before expanding gates
+### Review limits
 
-- The component rules above currently reject `Contract.title`, `lineItems` and `showPrices` in TSX. Keep existing failures visible. Calibrate narrower rules against both data and real props before relying on these defaults.
-- The handle diagnostic always recommends a provider. A local button and shortcut can share an action directly. Independently placed parts may need a scoped provider.
-- `kit/ui-boundary` and `kit/layers` have no scan fallback. **Block** explicit forbidden dependencies and configured layer edges. **Advise** on ambiguous globs. `./DialogContext` can be local state even though the default pattern rejects it. Check alias configuration and inspect indirect imports separately.
-- `kit/no-derived-state` also has no scan equivalent. **Advise** until the call resolves to a React setter and the effect can be classified. `setFocus(field)` may only focus the DOM. The [effect comparison](../../../../docs/features/frontend-diagnostics/comparison.md#effects) found gaps in both built-in alternatives.
+- A contract record only triggers prop checks when used directly as a component input. Check ownership before changing an API.
+- Wire a local action directly. Consider a scoped provider when independently placed parts need to coordinate.
+- `kit/ui-boundary` and `kit/layers` have no scan fallback. **Block** explicit forbidden dependencies and configured layer edges. The default permits local `./DialogContext`. Add project app context paths to `ui.forbiddenImports` where needed. Check alias configuration and indirect imports separately.
+- `kit/no-derived-state` also has no scan equivalent. **Advise** on ambiguous effects outside the local rule. The [effect comparison](../../../../docs/features/frontend-diagnostics/comparison.md#effects) found gaps in both built-in alternatives. See [calibration results](../../../../docs/features/frontend-diagnostics/tasks/calibrate-frontend-lint.md) for updated local counts.
 
 [check-frontend.sh](../../scripts/check-frontend.sh) runs the full scan on paths before `--` and preserves the optional command's output and status. A missing command, broken config, skipped pass and completed pass with zero findings need distinct reports. Check file counts and diagnostics. Group duplicate evidence by cause.
 

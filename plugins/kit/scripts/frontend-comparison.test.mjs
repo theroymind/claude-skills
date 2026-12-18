@@ -72,7 +72,7 @@ test("compare shape-flag, kit/no-flag-props and TypeScript with the six design v
 	}
 	// Pin today's misses and false positives independently of the design verdicts.
 	assert.deepEqual(hits.scan, ["Spaced.tsx", "Comment.tsx", "Data.tsx"]);
-	assert.deepEqual(hits.lint, ["Spaced.tsx", "Compact.tsx", "Split.tsx", "Data.tsx"]);
+	assert.deepEqual(hits.lint, ["Spaced.tsx", "Compact.tsx", "Split.tsx"]);
 	assert.deepEqual(hits.member, ["Spaced.tsx", "Compact.tsx", "Split.tsx", "Alias.tsx", "Data.tsx"]);
 	assert.deepEqual(hits.booleanProp, files.filter((file) => cases[file].verdict === "flag"));
 });
@@ -152,10 +152,10 @@ const id = input as unknown as string;`,
 		"mirror-callback", "mode-prop", "non-null", "raw-colour", "ref-handle", "repeated-switch",
 		"setter-in-context", "several-components", "shape-flag", "text-prop",
 	]));
-	assert.deepEqual(diagnostics.map((d) => d.code).sort(), ["kit(no-enum)", "typescript(no-non-null-assertion)"]);
+	assert.deepEqual(diagnostics.map((d) => d.code).sort(), ["kit(no-enum)", "kit(no-imperative-handle)", "typescript(no-non-null-assertion)"]);
 });
 
-test("the template rejects data and local dialog state, prescribes a provider and misses ownership problems", (t) => {
+test("local data, fragments and dialog state pass while colours, data imports and React handles fail", (t) => {
 	const contract = "type Contract = { title: string; lineItems: LineItem[]; showPrices: boolean };";
 	const dialog = "export const Dialog = createContext({ open() {} });";
 	const trigger = `import { Dialog } from "./DialogContext";
@@ -168,7 +168,9 @@ export function Trigger() { return <button onClick={useContext(Dialog).open}>Ope
 		"ui/DialogControls.ts": dialog,
 		"ui/Trigger.tsx": trigger,
 		"ui/Renamed.tsx": trigger.replace("DialogContext", "DialogControls"),
-		"Handle.tsx": "useImperativeHandle(ref, () => ({save}));",
+		"ui/Data.tsx": 'import { load } from "../api";',
+		"Colour.tsx": 'export const ink = "#abc";',
+		"Handle.tsx": "import { useImperativeHandle } from 'react'; useImperativeHandle(ref, () => ({save}));",
 		"Caller.tsx": "const save = () => draftRef.current?.save();",
 		"Approval.tsx": "export function Editor({requiresApproval}: {requiresApproval: boolean}) { return requiresApproval && <Approval/>; }",
 		"Bundle.tsx": "export function Layout({config}) { return <Button onClick={config.onSave} disabled={!config.canSave}/>; }",
@@ -176,14 +178,11 @@ export function Trigger() { return <button onClick={useContext(Dialog).open}>Ope
 		"Actions.tsx": "export function Dialog() { return <DialogFooter><ForwardMessageDialogActions/></DialogFooter>; }",
 	});
 	assert.deepEqual(diagnostics.map((d) => `${d.filename} ${d.code}`).sort(), [
-		"src/Anchor.tsx kit(no-raw-colour)",
-		"src/Contract.tsx kit(no-content-props)",
-		"src/Contract.tsx kit(no-flag-props)",
-		"src/Contract.tsx kit(no-text-props)",
+		"src/Colour.tsx kit(no-raw-colour)",
 		"src/Handle.tsx kit(no-imperative-handle)",
-		"src/ui/Trigger.tsx kit(ui-boundary)",
+		"src/ui/Data.tsx kit(ui-boundary)",
 	]);
-	assert.match(diagnostics.find((d) => d.code === "kit(no-imperative-handle)").message, /provider/);
+	assert.match(diagnostics.find((d) => d.code === "kit(no-imperative-handle)").message, /direct.*scoped provider/i);
 });
 
 test("compare the kit effect heuristic with both React rules on derived values and external effects", (t) => {
@@ -205,7 +204,7 @@ export function Panel({ field }) {
   useEffect(() => { setStatus('loading'); fetch(field).then(setStatus); }, [field]);`),
 	}, "-D", "react/no-deriving-state-in-effects", "-D", "react/set-state-in-effect");
 	const files = (rule) => diagnostics.filter((d) => d.code === rule).map((d) => d.filename).sort();
-	assert.deepEqual(files("kit(no-derived-state)"), ["src/Copy.tsx", "src/Focus.tsx"]);
+	assert.deepEqual(files("kit(no-derived-state)"), ["src/Copy.tsx", "src/Rename.tsx"]);
 	assert.deepEqual(files("react(no-deriving-state-in-effects)"), ["src/Copy.tsx", "src/Rename.tsx"]);
 	assert.deepEqual(files("react(set-state-in-effect)"), ["src/Copy.tsx", "src/Fetch.tsx", "src/Rename.tsx", "src/Storage.tsx"]);
 });

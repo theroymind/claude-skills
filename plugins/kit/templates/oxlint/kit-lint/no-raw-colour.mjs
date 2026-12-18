@@ -19,6 +19,8 @@ export default {
 		return {
 			Literal(node) {
 				if (typeof node.value !== "string" || !HEX.test(node.value)) return;
+				const attribute = node.parent.type === "JSXExpressionContainer" ? node.parent.parent : node.parent;
+				if (attribute.type === "JSXAttribute" && attribute.name.name === "href") return;
 				context.report({ node, message: `Raw colour \`${node.value}\`. Use a theme token.` });
 			},
 		};

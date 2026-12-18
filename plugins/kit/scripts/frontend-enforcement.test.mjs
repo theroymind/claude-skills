@@ -11,7 +11,7 @@ const clean = "export default () => <>Save</>;";
 const cases = [
 	{ name: "string assigned to number", source: badType, typeError: "TS2322" },
 	{ name: "explicit any", source: "export const count: any = 1;", rule: "typescript(no-explicit-any)", candidate: "any" },
-	{ name: "flag prop", source: "export type Props = { showToolbar: boolean };", rule: "kit(no-flag-props)", candidate: "shape-flag" },
+	{ name: "flag prop", source: "export function Draft({ showToolbar }: { showToolbar: boolean }) { return showToolbar ? <>Toolbar</> : null; }", rule: "kit(no-flag-props)", candidate: "shape-flag" },
 	{ name: "missing lint config", source: clean, missingConfig: "missing.json" },
 	{ name: "clean implementation", source: clean },
 ];

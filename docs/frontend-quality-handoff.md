@@ -28,9 +28,11 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 **[Declaration noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md#verification).** The default scan went from 99 to 69 candidates across 30 files before the rewrite and from 91 to 1 across 90 files after. All 30 and 90 routine totals disappeared. Every other candidate matched byte for byte, including the broadcast setter at line 9. `KIT_SCAN_DECLARATIONS=1` adds names and local text mentions on request. The 13 wrapper and comparison tests passed. The five command and hook bodies also passed in plain temporary directories. The worktree-dependent landing tests were excluded throughout this run to honour the no-worktree constraint.
 
+**[Local lint calibration](features/frontend-diagnostics/tasks/calibrate-frontend-lint.md).** Oxlint went from 68 to 66 errors before and stayed at zero after. Two reports fell away, the label on an item record and a clock-dependent effect. Review that effect for stale values. Actual toolbar flags and the derived emptiness copy still fail. Local dialog contexts now pass, so projects must identify app context paths outside the explicit restrictions. All 75 plugin tests, 13 script tests and five standalone command checks passed. No severity changed.
+
 ### Next steps
 
-Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, calibrate local lint against the paired examples. The tracer is a standalone experiment. Eric decides on integration after reviewing both trees.
+Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, measure each typed rule independently. Eric decides on integration after reviewing both trees.
 
 ### Roadmap
 

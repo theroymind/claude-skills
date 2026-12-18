@@ -10,7 +10,7 @@
 				"files": ["src/ui/**"],
 				// What they must not import: data access and app state. Relative imports are resolved
 				// to a path from the project root (without extension); packages and aliases match as written.
-				"forbiddenImports": ["src/api", "src/api/**", "src/**/state/**", "src/**/*Store", "src/**/*Context", "zustand", "@tanstack/*"]
+				"forbiddenImports": ["src/api", "src/api/**", "src/**/state/**", "src/**/*Store", "zustand", "@tanstack/*"]
 			},
 			// Source layers, top first. A file imports from its own layer or one below it. In a layer
 			// marked `isolated`, the folders directly under its root don't import each other.

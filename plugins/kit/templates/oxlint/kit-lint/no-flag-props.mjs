@@ -1,4 +1,4 @@
-import { isAllowed, isComponentFile, propName, propType } from "./props.mjs";
+import { componentProps } from "./props.mjs";
 
 const FLAG_NAME = /^(show|hide)[A-Z]/;
 
@@ -9,17 +9,13 @@ export default {
 		schema: [],
 	},
 	create(context) {
-		if (!isComponentFile(context)) return {};
-		return {
-			TSPropertySignature(member) {
-				const name = propName(member);
-				if (!FLAG_NAME.test(name ?? "") || isAllowed(context, name)) return;
-				if (propType(member)?.type !== "TSBooleanKeyword") return;
-				context.report({
-					node: member,
-					message: `\`${name}\` shows or hides a region. The caller renders or omits that part itself.`,
-				});
-			},
-		};
+		return componentProps(context, (member, name, type) => {
+			if (!FLAG_NAME.test(name)) return;
+			if (type?.type !== "TSBooleanKeyword") return;
+			context.report({
+				node: member,
+				message: `\`${name}\` shows or hides a region. The caller renders or omits that part itself.`,
+			});
+		});
 	},
 };

@@ -1,4 +1,4 @@
-import { isAllowed, isComponentFile, propName, propType } from "./props.mjs";
+import { componentProps } from "./props.mjs";
 
 const TEXT_PROPS = new Set(["title", "label", "description", "heading", "subtitle", "caption", "hint", "helperText", "emptyText"]);
 
@@ -9,17 +9,13 @@ export default {
 		schema: [],
 	},
 	create(context) {
-		if (!isComponentFile(context)) return {};
-		return {
-			TSPropertySignature(member) {
-				const name = propName(member);
-				if (!TEXT_PROPS.has(name) || isAllowed(context, name)) return;
-				if (propType(member)?.type !== "TSStringKeyword") return;
-				context.report({
-					node: member,
-					message: `\`${name}\` is copy passed as a prop. The caller writes it as children, or as a native attribute such as aria-label.`,
-				});
-			},
-		};
+		return componentProps(context, (member, name, type) => {
+			if (!TEXT_PROPS.has(name)) return;
+			if (type?.type !== "TSStringKeyword") return;
+			context.report({
+				node: member,
+				message: `\`${name}\` is copy passed as a prop. The caller writes it as children, or as a native attribute such as aria-label.`,
+			});
+		});
 	},
 };
