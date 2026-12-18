@@ -1,9 +1,9 @@
 ---
 type: feature
-status: todo
+status: in_progress
 summary: "Explain differences between checkout, installation and project configuration without changing them."
 created_at: 2026-12-18T03:26:47Z
-updated_at: 2026-12-18T03:26:47Z
+updated_at: 2026-12-18T18:00:06Z
 ---
 
 # Identify which kit instructions and checks are active
