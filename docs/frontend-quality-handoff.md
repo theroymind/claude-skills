@@ -4,7 +4,7 @@
 
 ## Start here
 
-**Next up is [Build the comparison in a fresh domain](features/frontend-generation/tasks/build-unfamiliar-comparison.md).** Start with a small React request absent from both guidance versions. Give one rule multiple callers and a second action that could bypass it. Prepare isolated inputs, independent and progressive edits and offline browser checks. Pair the case in Vue. Keep the domain, prompts and solutions out of this handoff.
+**Next up is [Freeze the comparison plan](features/frontend-generation/tasks/freeze-generation-comparison.md).** The paired blind case landed at `70207c1`. Fix the input fingerprints, model, tools, budget, run count, retry limits and handling of blocked steps. Set the React decision rule and the Vue regression that would block adoption before collecting results. Keep the domain, prompts and solutions out of this handoff.
 
 **Stage 3a is complete.** Eric’s [six decisions](features/frontend-generation/composition-decisions.md) are settled. Use `d9f531e` for the original current-kit condition and `f36f155` for revised guidance. The [offline rehearsal](../plugins/kit/evals/results-summaries/frontend-generation/rehearsal/SUMMARY.md) landed at `9e0f4d9`. Weaving informed the guidance. Exclude all weaving material from comparison. Leave `claude-analysis.md` and `codex-analysis.md` alone.
 
@@ -20,7 +20,7 @@ Preserve the local merge `69af66e` and existing commit IDs. The commit workflow�
 | 2 · Revise guidance blind | 2/2 | [Revise guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) | Both guidance commits, made before the unfamiliar case exists. |
 | 3 · Rehearse on weaving | 3/3 | [React case](features/frontend-generation/tasks/build-react-transfer-case.md) · [Pilot](features/frontend-generation/tasks/pilot-transfer-case.md) · [Vue counterpart](features/frontend-generation/tasks/pair-vue-transfer-case.md) | Original pilot, assisted reading and paired browser checks. |
 | 3a · Apply the walkthrough | 2/2 | [Guidance](features/frontend-generation/tasks/apply-composition-decisions.md) · [Rehearsal](features/frontend-generation/tasks/rehearse-composition-changes.md) | Guidance at `f36f155`. Paired offline results at `9e0f4d9`. |
-| 3b · Prepare a blind comparison | 0/2 | [New domain](features/frontend-generation/tasks/build-unfamiliar-comparison.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) | Guidance committed before the new case. Frozen inputs, run count and decision rule. |
+| 3b · Prepare a blind comparison | 1/2 | [New domain](features/frontend-generation/tasks/build-unfamiliar-comparison.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) | Paired case and offline isolation at `70207c1`. The protocol freeze remains open. |
 | 4 · Run and compare | 0/2 | [Run three conditions](features/frontend-generation/tasks/run-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs in React, then Vue. Keep initial output separate from review fixes. |
 | 5 · Adjust diagnostics | 1/3 | [Apply audit to template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
 | Later · Compare models | Deferred | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) · [Plan](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Hold guidance fixed. Confirm cases and cost separately. |
@@ -44,6 +44,8 @@ Preserve the local merge `69af66e` and existing commit IDs. The commit workflow�
 **Composition guidance at `f36f155`.** The [manual walkthrough](features/frontend-generation/tasks/apply-composition-decisions.md#verification) traces the earlier and new examples through generation and review. The [standard](../plugins/kit/references/frontend-engineering.md#sketch-the-caller) separates what the caller shows, which rules stay consistent, which parts vary and who needs one instance. The copied-rule links and both rule selection paths passed.
 
 **Offline rehearsal at `9e0f4d9`.** The [record](features/frontend-generation/tasks/rehearse-composition-changes.md#verification) covers six independent and five progressive edits. Each framework passed 12 working snapshots and 207 orders plus two requests while the first response was held. Both rejected all 19 planted defects. The unchanged pilot again passed 48 orders and its controls. Source diffs were compared with the fixture author’s predictions. A fresh reader, live isolation checks and any adoption verdict await the blind comparison.
+
+**Blind case at `70207c1`.** The [offline checks](features/frontend-generation/tasks/build-unfamiliar-comparison.md#verification) matched across React and Vue. Each passed 10 working snapshots and 302 requests and rejected 20 compiled defects. All 22 staged assignments denied access to the private files tested. To reproduce without model calls, follow the [host setup and replay commands](../plugins/kit/evals/sources/frontend-blind/README.md#reproduce-offline). Keep the host checkout inaccessible to participants. Recheck access and tool execution in the actual harness. No live builder, reader or maintainer has seen the case in a comparison run.
 
 **React and Vue.** React is the current priority. It gets the case, the pilot and the runs first, and its results decide adoption. Vue uses the same request, follow-ups and browser checks. A Vue regression named in the frozen plan blocks adoption.
 
@@ -76,11 +78,11 @@ Preserve the local merge `69af66e` and existing commit IDs. The commit workflow�
 ### Prompt for a fresh session
 
 ```text
-Build the unfamiliar comparison case in ~/Development/claude-skills on local master. Check git status --short --branch, git worktree list, git log -5 --oneline and git diff first.
+Freeze the frontend comparison plan in ~/Development/claude-skills on local master. Check git status --short --branch, git worktree list, git log -5 --oneline and git diff first.
 
-Read “Start here” in docs/frontend-quality-handoff.md. Under docs/features/frontend-generation/ read tasks/build-unfamiliar-comparison.md, composition-benchmark.md and the linked rehearsal results. The walkthrough is settled. The original current-kit condition is d9f531e and revised guidance is f36f155. Preserve both. Exclude all weaving material from the comparison.
+Read “Start here” in docs/frontend-quality-handoff.md. Under docs/features/frontend-generation/ read tasks/freeze-generation-comparison.md and the verification record in tasks/build-unfamiliar-comparison.md. Follow the links to the host instructions and the pilot protocol defects. Keep current kit at d9f531e, revised guidance at f36f155 and the paired case at 70207c1. Exclude all weaving results and inputs.
 
-Prepare React first, then Vue. Verify the same observable behaviour, unaffected callers and negative controls offline. Check that builders and maintainers can access only their assigned inputs. Record isolation limits, update the task and handoff, and leave the protocol freeze and comparison runs for later.
+Freeze the inputs, grading criteria, run settings, retry and failure policy, snapshot selection, React decision rule and Vue veto. Rehearse assignment isolation offline, including the condition without kit. Record any remaining live checks. Update the task and handoff. Leave comparison runs for Stage 4.
 
 Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. Preserve unrelated edits and local history, including merge 69af66e. Stage intended paths only and use plain local Git commits. No rebase, pushes, new worktrees, paid runs, installed skill changes or downstream edits.
 ```
