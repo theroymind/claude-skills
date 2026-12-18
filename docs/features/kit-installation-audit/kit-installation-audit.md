@@ -1,9 +1,9 @@
 ---
 type: feature
-status: in_progress
+status: completed
 summary: "Explain differences between checkout, installation and project configuration without changing them."
 created_at: 2026-12-18T03:26:47Z
-updated_at: 2026-12-18T18:00:06Z
+updated_at: 2026-12-18T18:10:17Z
 ---
 
 # Identify which kit instructions and checks are active
@@ -24,7 +24,7 @@ Reinstallation, automatic synchronization, writes to downstream projects, publis
 
 ## Acceptance criteria
 
-- [ ] A repeatable comparison identifies a stale skill and a differing project rule.
-- [ ] The report distinguishes lint, typecheck and the advisory scan.
-- [ ] A documented local override survives the comparison unchanged.
-- [ ] The report identifies any version or command that could not be verified.
+- [x] A repeatable comparison identifies a stale skill and a differing project rule.
+- [x] The report distinguishes lint, typecheck and the advisory scan.
+- [x] A documented local override survives the comparison unchanged.
+- [x] The report identifies any version or command that could not be verified.

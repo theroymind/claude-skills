@@ -3,11 +3,11 @@ type: task
 status: completed
 feature: kit-installation-audit
 scope: medium
-review: pending
+review: done
 depends_on: []
 summary: "Rehearse version drift and rule overrides in disposable projects, then record the active checks."
 created_at: 2026-12-18T03:26:47Z
-updated_at: 2026-12-18T18:04:02Z
+updated_at: 2026-12-18T18:10:17Z
 ---
 
 # Compare source, installed skills and project copies

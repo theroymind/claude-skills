@@ -14,6 +14,16 @@ Git blob IDs below show ten digits of each full comparison. The session listed C
 
 Claude's four files match its recorded commit. Codex UI, review and TSX match `a9d4970`, but TS matches `7df21e0` and differs at `a9d4970`. The exact Codex build revision remains unknown. Neither pair includes the `678f282` revision to scan guidance.
 
+For TS, TSX and JSX, the instructions differ even where the command names match.
+
+| Pair | UI | Review |
+|---|---|---|
+| Codex | Run `scan.sh` when project lint lacks kit coverage | Run `scan.sh` on the changed files or module |
+| Claude | Run `check-frontend.sh` and append available project lint | Run the wrapper and append lint when the project loads `kit-lint` |
+| Checkout | Run `check-frontend.sh` and append available read-only project lint | Do the same even without `kit-lint` |
+
+Claude's wrapper calls the shell scan. The [checkout wrapper](../../../plugins/kit/scripts/check-frontend.sh) calls [scan.mjs](../../../plugins/kit/scripts/scan.mjs), which uses Oxlint. Only the checkout wrapper ran in this audit.
+
 ## Rule selection
 
 [UI](../../../plugins/kit/skills/ui/SKILL.md) before writing and [review](../../../plugins/kit/skills/review/SKILL.md) for changed files both match **every** kit rule's `paths` first. For each match read the same filename under `.claude/rules/kit/` if present, otherwise use that skill's bundled rule. The historical skill pairs agree on this selection. [Setup](../../../plugins/kit/skills/setup/SKILL.md) offers copies by extension and asks before replacement. Its extension count cannot predict overlapping matches.
@@ -32,14 +42,16 @@ These are predictions from the instructions and tested globs. The React rule can
 
 ## Check evidence
 
-Only `mixed/src/count.ts` was a compiler and lint input. The other paths above were glob probes. The fixture adopted the [template](../../../plugins/kit/templates/oxlint/README.md) and a two-step verification script. Node 26.15.0 and npm 11.21.3 used scratch tools on PATH.
+Only `mixed/src/count.ts` was a compiler and lint input. The other paths above were glob probes. The fixture adopted the [template](../../../plugins/kit/templates/oxlint/README.md) and a two-step verification script. The original run used Node 26.15.0 and npm 11.21.3. A replay on Node 26.15.1 with the same npm version confirmed the results below.
 
 | Invocation | Observed result |
 |---|---|
-| Checkout advisory scan alone | 0, one file, zero exclusions or candidates |
+| Checkout advisory scan alone | Oxlint 1.98.0 returned no candidates across one file with zero exclusions. The wrapper exited 0 |
 | Independent project lint with JSON output | Oxlint 1.98.0 returned 0, one file, 16 rules, no diagnostics |
 | npm run verify | TypeScript 5.9.3 returned TS2322 at count.ts(1,14) for string assigned to number. Verification exited 2 and skipped chained lint |
 | Scan with Node hidden | 127, unavailable |
+
+In separate replays, hiding `tsc` left scan and lint working but verification exited 127. Hiding Oxlint left the scan incomplete and lint unavailable. TypeScript still caught TS2322. In a synthetic parent project, logging wrappers confirmed that each version probe reached the same executable as its check.
 
 The wrapper returns the appended command's status when chained. Run separately to retain both statuses. Typed lint, build and tests were unconfigured and unrun in these fixtures. No downstream command or CI result was verified.
 
@@ -47,12 +59,19 @@ Both comparisons passed. All 12 source and installation blob IDs and all 22 synt
 
 ## Repeat from the checkout root
 
-Use a fresh Bash session with the versions above. Set `codex` privately to the kit root identified by the session skill listing and `claude` to the registry entry's install root after checking scope, version and commit. Use a nonexistent directory for an unavailable root. Keep raw output private. Compare each four-line group in table order against the printed revisions in loop order. For new differences look up candidate revisions with `git log -- plugins/kit/skills/ui/SKILL.md` or the corresponding file and compare full IDs. Recheck the skills and frontmatter if they change. The probe handles the current quoted glob lists only.
+Use a fresh Bash session, the Git history referenced below and the tool versions above. Put the compiler and Oxlint on PATH from an isolated scratch install. Keep the fixture outside other projects. Set `codex` privately to the kit root identified by the session skill listing and `claude` to the registry entry's install root after checking scope, version and commit. Leave either unset when unavailable.
+
+Compare each four-line group in table order against the printed revisions in loop order. To rehearse a stale installation without either cache, set `codex` to a disposable copy of `a9d4970:plugins/kit` extracted with `git archive`. Label this as synthetic. For new differences look up candidate revisions with `git log -- plugins/kit/skills/ui/SKILL.md` or the corresponding file and compare full IDs. Recheck the skills and frontmatter if they change. The probe handles the current quoted glob lists only.
+
+Read each command's exit and diagnostics. The replay continues after a failed probe so the final comparisons can still run. The npm scripts report the tools they resolve. The scan probe follows the scanner's project package lookup and PATH fallback separately. Keep raw logs private. Share only revision and content IDs, rule origin and rationale, confirmed reads if any, versions, coverage, outcomes and gaps.
 
 ```bash
 set -euo pipefail
-kit="$PWD/plugins/kit"
+checkout=$PWD
+kit="$checkout/plugins/kit"
 work=$(mktemp -d)
+codex=${codex:-"$work/no-codex"}
+claude=${claude:-"$work/no-claude"}
 git rev-parse HEAD
 git status --short plugins/kit
 files=(skills/ui/SKILL.md skills/review/SKILL.md rules/ts.md rules/tsx.md)
@@ -87,6 +106,8 @@ echo 'export const count: number = "two"' > src/count.ts
 echo '{"include":["src"],"compilerOptions":{"types":[]}}' > tsconfig.json
 cat > package.json <<'JSON'
 {"scripts":{
+  "compiler-version":"tsc -v",
+  "lint-version":"oxlint -V",
   "typecheck":"tsc --noEmit -p ./tsconfig.json",
   "lint":"(test -f .oxlintrc.json || oxlint -c .oxlintrc.json) && oxlint src",
   "verify":"npm run typecheck && npm run lint"
@@ -99,7 +120,12 @@ snapshot() {
   done
 }
 snapshot > inputs
-node - "$kit" <<'JS'
+run() {
+  local code=0
+  "$@" || code=$?
+  echo "exit $code"
+}
+run node - "$kit" <<'JS'
 const fs = require('node:fs')
 const {matchesGlob} = require('node:path')
 for (const rule of ['ts.md', 'tsx.md']) {
@@ -119,15 +145,23 @@ for (const rule of ['ts.md', 'tsx.md']) {
 JS
 tail -1 "custom/$rules/tsx.md" | cmp - custom/CLAUDE.md
 cd mixed
-node -v
-npm -v
-tsc -v
-oxlint -V
-run() {
-  code=0
-  "$@" || code=$?
-  echo "exit $code"
+run node -v
+run npm -v
+run npm run compiler-version
+run npm run lint-version
+echo 'Advisory scan engine'
+run node - <<'JS'
+const {dirname, join} = require('node:path')
+const {execFileSync} = require('node:child_process')
+let pkg
+try {
+  pkg = require.resolve('oxlint/package.json')
+} catch (error) {
+  if (error.code !== 'MODULE_NOT_FOUND') throw error
 }
+const args = pkg ? [join(dirname(pkg), 'bin/oxlint'), '-V'] : ['-V']
+execFileSync(pkg ? process.execPath : 'oxlint', args, {stdio: 'inherit'})
+JS
 run bash "$kit/scripts/check-frontend.sh" src
 run npm run lint -- --format=json
 run npm run verify
@@ -135,7 +169,7 @@ run env PATH="$work/empty" "$BASH" "$kit/scripts/check-frontend.sh" src
 cd ..
 snapshot > after-inputs
 cmp inputs after-inputs
-inventory > after
+(cd "$checkout" && inventory) > after
 cmp before after
 wc -l inputs before
 ```
