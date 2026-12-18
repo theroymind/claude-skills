@@ -7,7 +7,7 @@ review: none
 depends_on: []
 summary: "Compare concrete alternatives before changing the instructions."
 created_at: 2026-12-18T03:25:01Z
-updated_at: 2026-12-18T04:13:13Z
+updated_at: 2026-12-18T04:27:47Z
 ---
 
 # Decide the composition examples with Eric
@@ -18,11 +18,11 @@ Show the current guidance beside short pairs of examples drawn from the standard
 
 ## Discussion
 
-**1. Confirmed — wrappers and encapsulation.** Eric agreed that readability alone can justify a meaningful composition, even with one caller and no new state or behaviour. Keep [`ForwardMessageComposer`](../../../../plugins/kit/references/frontend-engineering.md#let-each-file-explain-its-own-decisions) so formatting changes stay together. Keep the action list visible in the dialog so removing Save Draft is a local edit. A wrapper such as `ForwardMessageDialogActions` would hide that choice. Apply this principle across frameworks when aligning generation and review.
+**1. Confirmed — wrappers and encapsulation.** Eric agreed that readability alone can justify a meaningful composition, even with one caller and no new state or behaviour. Keep [`ForwardMessageComposer`](../../../../plugins/kit/references/frontend-engineering.md#let-each-file-explain-its-own-decisions) so formatting changes stay together. Keep the action list visible in the dialog so removing Save Draft is a local edit. A wrapper such as `ForwardMessageDialogActions` would hide that choice. This principle applies across frameworks.
 
-**2. Confirmed — prop forwarding.** Eric agreed to [judge forwarding by responsibility](../../../../plugins/kit/references/frontend-engineering.md#judge-forwarding-by-responsibility) across frameworks. Keep `onClose` on [`ThreadPanel`](../../../../plugins/kit/evals/sources/composer/after/src/thread/ThreadPanel.tsx) even though it delegates the button. Move the use of `currentUserId` for edit eligibility to the owner of message editing. Path length can guide inspection. Replace the [three-component threshold](../../../../plugins/kit/rules/tsx.md#where-state-lives) when aligning the skills.
+**2. Confirmed — prop forwarding.** Eric agreed to [judge forwarding by responsibility](../../../../plugins/kit/references/frontend-engineering.md#judge-forwarding-by-responsibility) across frameworks. Keep `onClose` on [`ThreadPanel`](../../../../plugins/kit/evals/sources/composer/after/src/thread/ThreadPanel.tsx) even though it delegates the button. Move the use of `currentUserId` for edit eligibility to the owner of message editing. Path length can guide inspection. The [TSX rules](../../../../plugins/kit/rules/tsx.md#where-state-lives) now use ownership in place of the three-component threshold.
 
-**3. Confirmed — named slots and compound components.** Eric prefers [explicit compound parts](../../../../plugins/kit/references/frontend-engineering.md#compose-dialog-regions-explicitly) even for a fixed dialog layout. Keep `DialogFooter` and its actions visible at the call site. When aligning the [UI skill](../../../../plugins/kit/skills/ui/SKILL.md#composition) and [TSX rules](../../../../plugins/kit/rules/tsx.md#components), account for the [template lint rule](../../../../plugins/kit/templates/oxlint/kit-lint/no-content-props.mjs) that flags a TSX `footer: ReactNode` prop by default.
+**3. Confirmed — named slots and compound components.** Eric prefers [explicit compound parts](../../../../plugins/kit/references/frontend-engineering.md#compose-dialog-regions-explicitly) even for a fixed dialog layout. Keep `DialogFooter` and its actions visible at the call site. The [UI skill](../../../../plugins/kit/skills/ui/SKILL.md#composition) and [TSX rules](../../../../plugins/kit/rules/tsx.md#components) now agree. The [lint audit](../../../frontend-quality-handoff.md#composition-lint-audit) confirmed that the template flags a TSX `footer: ReactNode` prop and accepts an explicit footer with children.
 
 **4. Confirmed — direct wiring and shared state.** Eric agreed to keep a button and a keyboard shortcut wired to the same local [Save action](../../../../plugins/kit/references/frontend-engineering.md#start-with-explicit-behaviour). Independently placed controls can [share the nearest draft](../../../../plugins/kit/references/frontend-engineering.md#share-a-draft-across-independently-placed-parts) through a provider scoped to one editor. Structural composition alone needs no provider.
 
