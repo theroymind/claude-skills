@@ -14,6 +14,22 @@ Needs oxlint 1.97 or later (JS plugins are alpha upstream and not covered by sem
 
 Run the project's type checker separately. With Oxlint 1.98.0, none of the six enabled built-ins requires type information. The ten kit rules inspect syntax, paths and settings. For example, `kit/no-flag-props` reads a literal `boolean` annotation. It cannot tell that a field typed as `Visible` is boolean. Plain `oxlint` can pass a string assigned to a number.
 
+## Optional typed lint
+
+Run the [isolated controls](../../scripts/typed-lint.mjs) from the kit checkout with Node 22+ and npm. This experiment sits outside the ordinary script test glob. It needs the helper even when you only want to test setup failure.
+
+```sh
+npm exec --yes --package=oxlint@1.98.0 --package=oxlint-tsgolint@7.0.2008 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/typed-lint.mjs
+```
+
+To adopt the [trial severities](../../../../docs/features/frontend-diagnostics/typed-lint.md) in a TypeScript project with this template, run `npm install -D --save-exact oxlint@1.98.0 oxlint-tsgolint@7.0.2008`. Add this entry under `scripts` and run `npm run lint:typed` alongside the project's own typecheck.
+
+```json
+"lint:typed": "oxlint --type-aware -D typescript/no-floating-promises -W typescript/no-unsafe-type-assertion src"
+```
+
+Adjust `src` to match the project. Keep both the mode and rule flags. Either alone can exit successfully with the planted failures present. Check file coverage and verify a known failure before relying on this command. A missing helper is a setup failure. Review deliberate `void` calls for rejection handling and check runtime invariants before exempting assertions.
+
 ## Adapt
 
 Everything a project changes is in `settings.kit`. The rules read it; don't edit the rules.

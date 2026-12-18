@@ -30,9 +30,11 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 **[Local lint calibration](features/frontend-diagnostics/tasks/calibrate-frontend-lint.md).** Oxlint went from 68 to 66 errors before and stayed at zero after. Two reports fell away, the label on an item record and a clock-dependent effect. Review that effect for stale values. Actual toolbar flags and the derived emptiness copy still fail. Local dialog contexts now pass, so projects must identify app context paths outside the explicit restrictions. All 75 plugin tests, 13 script tests and five standalone command checks passed. No severity changed.
 
+**[Typed trial](features/frontend-diagnostics/typed-lint.md).** Keep both rules opt-in. In adopting projects, use errors for floating promises and warnings for unsafe assertions. The first rule added five reports before and none after. Three sends already catch request failures. Explicit `void` still lets a rejection escape. The second added two and three reports respectively. Check the JSON boundaries and DOM invariant. Combined median overhead was 18 and 15 ms. Project typecheck passed independently. Both typed controls passed, including the missing helper case.
+
 ### Next steps
 
-Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, measure each typed rule independently. Eric decides on integration after reviewing both trees.
+Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, exercise project-owned verification and prototype the standalone TSX tracer. Eric decides on integration after reviewing both trees.
 
 ### Roadmap
 
