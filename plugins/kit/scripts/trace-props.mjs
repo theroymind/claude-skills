@@ -37,6 +37,38 @@ function analyze(config, changed) {
 		const file = node.getSourceFile();
 		return name(file) + ":" + (file.getLineAndCharacterOfPosition(node.getStart()).line + 1);
 	};
+	const column = node => node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).character + 1;
+	const location = node => ({ at: at(node), column: column(node) });
+	function excerpt(node) {
+		const text = node.getText().replace(/\s+/g, " ");
+		return text.length > 96 ? text.slice(0, 95) + "…" : text;
+	}
+	// Lexical context only. The left operand isn't guarded by its own result.
+	function guards(node, fn) {
+		const result = [];
+		while (node !== fn) {
+			const parent = node.parent;
+			if (ts.isConditionalExpression(parent) && node !== parent.condition) {
+				const test = parent.condition;
+				result.push({ ...location(test), text: excerpt(test), when: node === parent.whenTrue ? "truthy" : "falsy" });
+			}
+			if (ts.isBinaryExpression(parent) && node === parent.right) {
+				const when = { "&&": "truthy", "||": "falsy", "??": "nullish" }[parent.operatorToken.getText()];
+				if (when) result.push({ ...location(parent.left), text: excerpt(parent.left), when });
+			}
+			node = parent;
+		}
+		return result.reverse();
+	}
+	function expression(node) {
+		while (ts.isPropertyAccessExpression(node.parent) || ts.isCallExpression(node.parent)
+			|| ts.isElementAccessExpression(node.parent) || ts.isPrefixUnaryExpression(node.parent)
+			|| (ts.isBinaryExpression(node.parent) && !["&&", "||", "??"].includes(node.parent.operatorToken.getText()))) {
+			if (node.parent.getWidth() > 96) break;
+			node = node.parent;
+		}
+		return excerpt(node);
+	}
 	function symbol(node) {
 		const sym = checker.getSymbolAtLocation(node);
 		return sym?.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
@@ -71,7 +103,7 @@ function analyze(config, changed) {
 	const inputs = [];
 	function input(component, prop) {
 		if (!component.inputs.has(prop)) {
-			const binding = { component, prop, reads: [], possibleReads: [], edges: [], parents: [], incoming: false };
+			const binding = { component, prop, reads: [], possibleReads: [], uses: [], edges: [], parents: [], incoming: false };
 			component.inputs.set(prop, binding);
 			inputs.push(binding);
 		}
@@ -192,11 +224,12 @@ function analyze(config, changed) {
 				if (native) {
 					if (!source) return;
 					const read = at(node) + " " + prop;
+					source.uses.push({ node, target: tag.text + "." + prop, possible });
 					if (possible) source.possibleReads.push({ read, reason: possible });
 					else source.reads.push(read);
 					return;
 				}
-				const edge = { node, to: (target?.name ?? tag.getText()) + "." + prop, possible };
+				const edge = { node, attrs, caller: component, to: (target?.name ?? tag.getText()) + "." + prop, possible };
 				if (target) {
 					edge.dest = input(target, prop);
 					edge.dest.incoming = true;
@@ -283,6 +316,8 @@ function analyze(config, changed) {
 					let parent = node.parent;
 					while (parent !== fn && !ts.isJsxAttribute(parent)) parent = parent.parent;
 					source.reads.push(at(node) + (parent === fn ? "" : " " + parent.name.getText()));
+					const target = parent === fn ? undefined : parent.parent.parent.tagName.getText() + "." + parent.name.getText();
+					source.uses.push({ node, target });
 				}
 			}
 		});
@@ -311,8 +346,7 @@ function analyze(config, changed) {
 			incomplete.add(`Traversal truncated at ${at(node)} (budget of ${limit} steps and reads)`);
 			return;
 		}
-		const column = node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).character + 1;
-		const step = { at: at(node), column, to, reads: dest?.reads ?? [] };
+		const step = { ...location(node), to, reads: dest?.reads ?? [], edge };
 		if (possible) {
 			step.possible = possible;
 			step.reads = [];
@@ -324,7 +358,10 @@ function analyze(config, changed) {
 		const next = [...path, step];
 		if (dest) reached.add(dest);
 		const cycle = dest && seen.has(dest);
-		if (cycle) incomplete.add(`${at(node)} cycle at ${to}`);
+		if (cycle) {
+			step.unknown = "cycle";
+			incomplete.add(`${at(node)} cycle at ${to}`);
+		}
 		if (cycle || !dest?.edges.length) {
 			if (!relevant) return;
 			if (next.length < 2) return;
@@ -350,19 +387,132 @@ function analyze(config, changed) {
 	for (const source of inputs) if (!source.incoming && source.edges.length) fromInput(source);
 	// A closed cycle may have no external caller.
 	for (const source of inputs) if (!reached.has(source) && source.edges.length) fromInput(source);
+
+	// Prefix steps are shared. Intern only evidence retained by the filter and budget.
+	const sites = [];
+	const bindings = [];
+	const siteIds = new Map();
+	for (const path of paths) for (const step of path) {
+		if (!step.edge) continue;
+		const { attrs, caller, dest } = step.edge;
+		delete step.edge;
+		if (attrs && !siteIds.has(attrs)) {
+			siteIds.set(attrs, sites.length);
+			sites.push({
+				...location(attrs.parent), caller: caller.name, declaration: location(caller.fn),
+				guards: guards(attrs, caller.fn),
+				args: attrs.properties.map(arg => ({
+					...location(arg), text: excerpt(arg), name: arg.name?.getText(),
+					literal: ts.isJsxAttribute(arg) && (!arg.initializer || ts.isStringLiteral(arg.initializer)),
+				})),
+			});
+		}
+		if (attrs) step.site = siteIds.get(attrs);
+		if (!dest) continue;
+		if (dest.id === undefined) {
+			const { fn } = dest.component;
+			dest.id = bindings.length;
+			bindings.push({
+				...location(fn), to: step.to,
+				uses: dest.uses.map(({ node, target, possible }) => ({
+					...location(node), target, possible, text: expression(node), guards: guards(node, fn),
+				})),
+			});
+		}
+		step.binding = dest.id;
+	}
 	return {
 		check: "forwarded-props", config, typescript: ts.version, analyzed,
 		exclude: parsed.raw.exclude ?? [],
 		ignored: sources.filter(file => !files.has(file)).map(name).sort(),
-		incomplete: [...incomplete].sort(), paths,
+		incomplete: [...incomplete].sort(), paths, sites, bindings,
 		question: "Could the owner place this control directly, or does it belong to a shared interaction?",
 	};
 }
 
+function review({ incomplete, paths, sites, bindings }) {
+	const groups = new Map();
+	for (const path of paths) {
+		const key = JSON.stringify(path.map(step => [
+			step.binding ?? [step.to, step.site], Boolean(step.possible), step.unknown,
+		]));
+		if (!groups.has(key)) groups.set(key, []);
+		groups.get(key).push(path);
+	}
+	const lines = [`Paths ${paths.length} · Groups ${groups.size} · Source evidence only. Guards do not prove reachability.`];
+	if (incomplete.length) {
+		lines.unshift(`Coverage incomplete (${incomplete.length} project diagnostics)`);
+		lines.push(...incomplete.filter(issue => /truncated|excluded, missing or unsupported/.test(issue)));
+	}
+	lines.push("Omit --review for JSON with every path, site, binding and diagnostic.");
+	const where = item => item.at + ":" + item.column;
+	const context = item => item.guards.map(g => ` [${g.when} ${g.text} @ ${where(g)}]`).join("");
+	const usesOf = step => bindings[step.binding]?.uses ?? [];
+	const guardsOf = path => JSON.stringify(path.map(step => sites[step.site]?.guards));
+	lines.push("", "Consumers (one use per group)");
+	for (const [path] of groups.values()) {
+		const last = path.at(-1);
+		const uses = usesOf(last);
+		const [use] = uses;
+		const status = last.unknown ? "unresolved" : last.possible || use?.possible ? "possible" : "confirmed";
+		const place = (use ?? last).at.split("/").at(-1);
+		const summary = last.unknown ?? use?.target ?? use?.text;
+		lines.push(`${last.to} · ${status} · ${place} ${summary}${uses.length > 1 ? " +" + (uses.length - 1) : ""}`);
+	}
+	lines.push("", "Details");
+	function transfer(step) {
+		const site = sites[step.site];
+		if (!site) return step.to + " @ " + where(step);
+		// Sibling arguments give context only, never infer a guard's value.
+		const names = new Set(usesOf(step).flatMap(use => use.guards.flatMap(g => g.text.match(/[\w$]+/g) ?? [])));
+		const siblings = site.args.filter(arg => arg.literal || names.has(arg.name)).slice(0, 4);
+		const args = site.args.filter(arg => where(arg) === where(step) || siblings.includes(arg));
+		const reason = step.possible ? " (possible, " + step.possible + ")" : "";
+		return `${site.caller} @ ${where(step)} ${args.map(arg => arg.text).join(" ")}${context(site)}${reason}`;
+	}
+	for (const variants of groups.values()) {
+		const [path] = variants;
+		const last = path.at(-1);
+		const status = last.unknown ? "unresolved, " + last.unknown : last.possible ? "possible" : "confirmed transfer";
+		lines.push("", `${last.to} (${status})`);
+		for (const step of path.toReversed()) {
+			const uses = usesOf(step);
+			const sample = uses.slice(0, 4);
+			if (uses.length > 4) {
+				const different = uses.find(use => use.possible !== uses[0].possible || context(use) !== context(uses[0]));
+				if (different && !sample.includes(different)) sample[3] = different;
+			}
+			for (const use of sample) {
+				const reason = step.possible ?? use.possible;
+				const label = reason ? "possible, " + reason : "confirmed";
+				const text = use.target ? use.target + " " + use.text : use.text;
+				lines.push(`  ${step.to} ${label} @ ${where(use)} ${text}${context(use)}`);
+			}
+			if (uses.length > 4) lines.push(`  +${uses.length - 4} uses in JSON`);
+		}
+		lines.push(`  ${variants.length} × ${path.map(step => step.to).join(" → ")}`);
+		for (const step of path) lines.push("    " + transfer(step));
+		if (variants.length > 1) {
+			const first = guardsOf(path);
+			const guarded = variants.find(other => guardsOf(other) !== first);
+			lines.push(guarded ? "  Render guards vary. Example differences" : "  Another path differs at");
+			for (const [i, step] of (guarded ?? variants[1]).entries()) {
+				if (step.site !== path[i].site || where(step) !== where(path[i])) lines.push("    " + transfer(step));
+			}
+		}
+		if (variants.length > 2) lines.push(`  +${variants.length - 2} paths in JSON`);
+	}
+	return lines.join("\n");
+}
+
 try {
-	const [config, ...changed] = process.argv.slice(2);
-	if (!config) throw new Error("Usage: node trace-props.mjs tsconfig.json [changed.tsx ...]");
-	console.log(JSON.stringify(analyze(resolve(config), changed), null, 2));
+	const args = process.argv.slice(2);
+	const human = args[0] === "--review";
+	if (human) args.shift();
+	const [config, ...changed] = args;
+	if (!config) throw new Error("Usage: node trace-props.mjs [--review] tsconfig.json [changed.tsx ...]");
+	const report = analyze(resolve(config), changed);
+	console.log(human ? review(report) : JSON.stringify(report, null, 2));
 } catch (error) {
 	console.error(error.message);
 	process.exitCode = 1;

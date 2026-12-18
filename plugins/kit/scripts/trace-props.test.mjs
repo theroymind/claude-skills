@@ -16,8 +16,15 @@ function fixture(t) {
 }
 
 function run(cwd, ...files) {
-	return spawnSync(process.execPath, [join(import.meta.dirname, "trace-props.mjs"), "tsconfig.json", ...files],
+	const args = files[0] === "--review" ? [files.shift()] : [];
+	return spawnSync(process.execPath, [join(import.meta.dirname, "trace-props.mjs"), ...args, "tsconfig.json", ...files],
 		{ cwd, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
+}
+
+function review(cwd, ...files) {
+	const result = run(cwd, "--review", ...files);
+	assert.equal(result.status, 0, result.stderr);
+	return result.stdout;
 }
 
 function trace(cwd, ...files) {
@@ -34,7 +41,7 @@ test("middle filter preserves callers, aliases and separate local reads", t => {
 	assert.deepEqual(report.incomplete, []);
 	assert.deepEqual(report.analyzed, ["App.tsx", "Direct.tsx", "List.tsx", "Workspace.tsx"]);
 	assert.deepEqual(report.exclude, ["Ignored.tsx"]);
-	assert.deepEqual(report.paths, [
+	assert.deepEqual(report.paths.map(path => path.map(({ site: _site, binding: _binding, ...step }) => step)), [
 		[
 			{ at: "App.tsx:5", column: 18, to: "Workspace.onToggleMute", reads: [] },
 			{ at: "Workspace.tsx:9", column: 5, to: "Row.onMute", reads: ["List.tsx:3 onClick"] },
@@ -45,6 +52,71 @@ test("middle filter preserves callers, aliases and separate local reads", t => {
 		],
 	]);
 	assert.deepEqual(trace(cwd, "Direct.tsx").paths, []);
+	assert.match(review(cwd, "Workspace.tsx"), /Workspace.tsx:8.*currentUserId === "me"/);
+});
+
+test("review keeps paired render variants and lexical guards on transfers and uses", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Shelf.tsx"), `
+function Shop() { return open ? <Shelf buy={one}/> : <Shelf gift buy={two}/> }
+function Shelf({buy, gift}) { return ready && <Card free={gift} order={buy}/> }
+function Card({free, order}) { return !busy && !free && <button onClick={() => order(id)}/> }
+`);
+	const { paths: all, sites, bindings } = trace(cwd, "Shelf.tsx");
+	const paths = all.filter(([step]) => step.to === "Shelf.buy");
+	assert.equal(paths.length, 2);
+	assert.deepEqual(paths.map(([step]) => sites[step.site].guards[0].when), ["truthy", "falsy"]);
+	assert.notEqual(paths[0][0].column, paths[1][0].column);
+	const last = paths[0][1];
+	assert.equal(sites[last.site].guards[0].text, "ready");
+	const [use] = bindings[last.binding].uses;
+	assert.equal(use.guards[0].text, "!busy && !free");
+	assert.ok(use.guards[0].column > 0);
+	const output = review(cwd, "Shelf.tsx", "Missing.tsx");
+	assert.equal(output, review(cwd, "Shelf.tsx", "Missing.tsx"));
+	assert.match(output, /incomplete.*Missing.tsx/is);
+	assert.match(output, /Shop.*buy=\{one\}.*truthy.*open/);
+	assert.match(output, /Shop.*gift.*buy=\{two\}.*falsy.*open/);
+	assert.match(output, /free=\{gift\}/);
+	assert.match(output, /order\(id\).*truthy.*!busy && !free/);
+});
+
+test("consumer index precedes details and a late guarded render stays visible", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Grid.tsx"), `
+function Start() { return <>${"<Tile id={value}/>".repeat(20)}{rare && <Tile id={special}/>}</> }
+function Tile({id}) { return <Cell item={id}/> }
+function Cell({item}) { return <>{item === active}</> }
+`);
+	const output = review(cwd, "Grid.tsx");
+	assert.match(output.split("Details")[0], /Cell.item.*confirmed.*Grid.tsx:4.*item === active/);
+	assert.match(output, /guards vary/);
+	assert.match(output, /truthy rare/);
+	assert.ok(output.length < 1500);
+});
+
+test("same-line native reads retain distinct columns and late guards", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Keys.tsx"), `
+function Row({save}) { return <Keys press={save}/> }
+function Keys({press}) { return <>${"<button onClick={press}/>".repeat(8)}{fallback ?? <button onClick={press}/>}</> }
+`);
+	const { paths, bindings } = trace(cwd, "Keys.tsx");
+	const uses = bindings[paths[0][1].binding].uses;
+	assert.equal(new Set(uses.map(use => use.column)).size, 9);
+	assert.match(review(cwd, "Keys.tsx"), /nullish fallback/);
+});
+
+test("same spelling in different scopes keeps separate consumers", t => {
+	const cwd = fixture(t);
+	for (const name of ["A", "B"]) writeFileSync(join(cwd, name + ".tsx"), `
+export function Start() { return <Relay send={act}/> }
+function Relay({send}) { return <End click={send}/> }
+function End({click}) { return hidden || <button onClick={click}/> }
+`);
+	const output = review(cwd, "A.tsx", "B.tsx");
+	assert.equal(output.match(/button.onClick.*falsy.*hidden/g)?.length, 2);
+	assert.doesNotMatch(output, /Workspace/);
 });
 
 test("partial output retains known hops and is stable", t => {
@@ -114,6 +186,7 @@ function End(props) { return <><button {...props} {...dynamic} />
 	assert.equal(routes[0][2].possibleReads.length, 2);
 	assert.deepEqual(routes[1][2].reads, ["Order.tsx:9 onClick"]);
 	assert.match(routes[1][2].possibleReads[0].reason, /Order.tsx:8/);
+	assert.match(review(cwd, "Order.tsx"), /possible.*spread may override/);
 });
 
 test("aliases preserve shorthand identity and unsupported spreads keep the known prefix", t => {
@@ -273,6 +346,10 @@ test("repeated renders retain complete paths within a budget and skip unrelated 
 	assert.ok(paths.length > 0 && paths.length < 1024);
 	assert.ok(paths.every(path => path.length === 11 && path.at(-1).reads[0] === "Cascade.tsx:12"));
 	assert.equal(new Set(paths.map(path => JSON.stringify(path))).size, paths.length);
+	const output = review(cwd, "Cascade.tsx");
+	assert.match(output, /truncated/);
+	assert.match(output, /JSON/);
+	assert.ok(output.length < 3000);
 	const filtered = trace(cwd, "List.tsx");
 	assert.deepEqual(filtered.paths.map(path => path.map(step => step.at)), [
 		["App.tsx:5", "Workspace.tsx:9"],

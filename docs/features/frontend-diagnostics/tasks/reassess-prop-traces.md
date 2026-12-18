@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: in_progress
 feature: frontend-diagnostics
 scope: medium
 review: none
 depends_on: [group-prop-routes]
 summary: "Measure reviewer value against 6b969b1 and seek a separate integration decision."
 created_at: 2026-12-18T05:40:30Z
-updated_at: 2026-12-18T05:42:21Z
+updated_at: 2026-12-18T05:50:40Z
 ---
 
 # Judge the revised evidence
