@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { check, copyOxlintWithoutHelper, project } from "./frontend-fixture.mjs";
+import { check, copyOxlintWithoutHelper, project, requireRules } from "./frontend-fixture.mjs";
 
 const composer = "MessageComposer.tsx";
 
@@ -13,12 +13,14 @@ function composerProject(t) {
 	return cwd;
 }
 
-test("kit-lint keeps rule violations and the scan reports onEmptyChange once", (t) => {
-	const { scan, status, lint } = check(composerProject(t), composer, "--", "oxlint", "-f", "json", composer);
+test("strict project lint keeps rule violations and the scan reports onEmptyChange once", (t) => {
+	const cwd = composerProject(t);
+	requireRules(cwd, "kit/no-flag-props", "react/no-array-index-key");
+	const { scan, status, lint } = check(cwd, composer, "--", "oxlint", "-f", "json", composer);
 	assert.equal(status, 1, lint);
 	const { diagnostics } = JSON.parse(lint);
-	assert.ok(diagnostics.some(({ code }) => code === "kit(no-flag-props)"));
-	assert.ok(diagnostics.some(({ code }) => code === "react(no-array-index-key)"));
+	assert.ok(diagnostics.some(({ code, severity }) => severity === "error" && code === "kit(no-flag-props)"));
+	assert.ok(diagnostics.some(({ code, severity }) => severity === "error" && code === "react(no-array-index-key)"));
 	assert.deepEqual(scan.match(/^.*: mirror-callback:/gm), ["MessageComposer.tsx:42: mirror-callback:"]);
 	assert.match(scan, /: repeated-switch:/);
 });

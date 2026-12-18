@@ -119,6 +119,50 @@ export function theme() { return "dark"; }`);
 	}
 });
 
+test("the template blocks mouse-only divs and explicit any", t => {
+	const { diagnostics } = compare(t, {
+		"Action.tsx": "export const action = <div onClick={save}>Save</div>;",
+		"Name.ts": "export const name = (data: any) => data.name.trim();",
+	});
+	assert.deepEqual(diagnostics.map(d => [d.code, d.severity]).sort(), [
+		["jsx-a11y(click-events-have-key-events)", "error"],
+		["jsx-a11y(no-static-element-interactions)", "error"],
+		["typescript(no-explicit-any)", "error"],
+	]);
+});
+
+test("project errors can block every advisory or disabled template case", t => {
+	const sources = {
+		"Rows.tsx": "export const list = rows.map((row, i) => <input key={i} defaultValue={row}/>);",
+		"Name.ts": "export const name = (input: string | null) => input!.trim();",
+		"Invoice.tsx": `export function Invoice(p: {title: string; lineItems: number[]; showNegative: boolean}) {
+			const total = p.lineItems.reduce((a, b) => a + b, 0);
+			return <p>{p.title}{p.showNegative ? total : Math.abs(total)}</p>;
+		}`,
+		"Focus.ts": "import {useImperativeHandle} from 'react'; useImperativeHandle(ref, () => ({focus}));",
+		"Draft.ts": "import {useState, useEffect} from 'react'; const [, edit] = useState(name); useEffect(() => edit(name), [name]);",
+		"Dialog.tsx": "export function Body(){return <div/>} export function Footer(){return <footer/>}",
+		"Link.tsx": 'const hash = "#abc"; export const link = <a href={hash} style={{gap: "var(--space-2)"}}>Go</a>;',
+		"Status.ts": 'export enum Status { Paid = "paid" }',
+		"ui/User.ts": 'import type {User} from "../api";',
+		"modules/load.ts": 'export {page} from "../pages/home";',
+	};
+	const warnings = [
+		"react/no-array-index-key", "typescript/no-non-null-assertion",
+		"kit/no-text-props", "kit/no-content-props", "kit/no-flag-props",
+		"kit/no-imperative-handle", "kit/no-derived-state",
+	];
+	const strict = [...warnings, "react/no-multi-comp", "kit/no-raw-colour", "kit/no-inline-spacing",
+		"kit/no-enum", "kit/ui-boundary", "kit/layers"];
+	const defaults = compare(t, sources);
+	const projectRules = compare(t, sources, ...strict);
+	assert.equal(projectRules.scan, defaults.scan);
+	for (const [result, rules, severity] of [[defaults, warnings, "warning"], [projectRules, strict, "error"]]) {
+		assert.deepEqual(result.diagnostics.map(d => [d.code, d.severity]).sort(),
+			rules.map(rule => [rule.replace("/", "(") + ")", severity]).sort());
+	}
+});
+
 test("all 16 advisory signals work without a project config and stay separate from project policy", (t) => {
 	const sources = {
 		"List.tsx": `import { useImperativeHandle as expose } from "react";
@@ -150,7 +194,8 @@ enum State { Idle }
 const name = draft!.name;
 const id = input as unknown as string;`,
 	};
-	const { cwd, scan, diagnostics } = compare(t, sources);
+	const { cwd, scan, diagnostics } = compare(t, sources,
+		"kit/no-enum", "kit/no-inline-spacing", "react/no-multi-comp");
 	const bare = project(t, false);
 	cpSync(join(cwd, "src"), join(bare, "src"), { recursive: true });
 	const fallback = check(bare, "src");
@@ -172,7 +217,7 @@ const id = input as unknown as string;`,
 	]);
 });
 
-test("local data, fragments and dialog state pass while colours, data imports and React handles fail", (t) => {
+test("under strict project rules, local data, fragments and dialog state pass while colours, data imports and React handles fail", (t) => {
 	const contract = "type Contract = { title: string; lineItems: LineItem[]; showPrices: boolean };";
 	const dialog = "export const Dialog = createContext({ open() {} });";
 	const trigger = `import { Dialog } from "./DialogContext";
@@ -193,7 +238,7 @@ export function Trigger() { return <button onClick={useContext(Dialog).open}>Ope
 		"Bundle.tsx": "export function Layout({config}) { return <Button onClick={config.onSave} disabled={!config.canSave}/>; }",
 		"Panel.tsx": "export function Panel({currentUserId, onClose}) { return <Messages currentUserId={currentUserId} onClose={onClose}/>; }",
 		"Actions.tsx": "export function Dialog() { return <DialogFooter><ForwardMessageDialogActions/></DialogFooter>; }",
-	});
+	}, "kit/no-raw-colour", "kit/ui-boundary", "kit/no-imperative-handle");
 	assert.deepEqual(diagnostics.map((d) => `${d.filename} ${d.code}`).sort(), [
 		"src/Colour.tsx kit(no-raw-colour)",
 		"src/Handle.tsx kit(no-imperative-handle)",
@@ -219,7 +264,7 @@ export function Panel({ field }) {
   useEffect(() => { const saved = localStorage.getItem(field); if (saved) setText(saved); }, [field]);`),
 		"Fetch.tsx": effect(`const [status, setStatus] = useState('');
   useEffect(() => { setStatus('loading'); fetch(field).then(setStatus); }, [field]);`),
-	}, "-D", "react/no-deriving-state-in-effects", "-D", "react/set-state-in-effect");
+	}, "react/no-deriving-state-in-effects", "react/set-state-in-effect");
 	const files = (rule) => diagnostics.filter((d) => d.code === rule).map((d) => d.filename).sort();
 	assert.deepEqual(files("kit(no-derived-state)"), ["src/Copy.tsx", "src/Rename.tsx"]);
 	assert.deepEqual(files("react(no-deriving-state-in-effects)"), ["src/Copy.tsx", "src/Rename.tsx"]);

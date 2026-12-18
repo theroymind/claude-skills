@@ -3,15 +3,16 @@ import { spawnSync } from "node:child_process";
 import { existsSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { check, project } from "./frontend-fixture.mjs";
+import { check, project, requireRules } from "./frontend-fixture.mjs";
 
 const file = "Draft.tsx";
 const badType = 'export const count: number = "1";';
 const clean = "export default () => <>Save</>;";
+const flag = { source: "export function Draft({ showToolbar }: { showToolbar: boolean }) { return showToolbar ? <>Toolbar</> : null; }", rule: "kit(no-flag-props)", candidate: "shape-flag" };
 const cases = [
 	{ name: "string assigned to number", source: badType, typeError: "TS2322" },
 	{ name: "explicit any", source: "export const count: any = 1;", rule: "typescript(no-explicit-any)", candidate: "any" },
-	{ name: "flag prop", source: "export function Draft({ showToolbar }: { showToolbar: boolean }) { return showToolbar ? <>Toolbar</> : null; }", rule: "kit(no-flag-props)", candidate: "shape-flag" },
+	{ name: "project forbids flag props", strictFlags: true, ...flag },
 	{ name: "missing lint config", source: clean, missingConfig: "missing.json" },
 	{ name: "clean implementation", source: clean },
 ];
@@ -31,8 +32,9 @@ function run(cwd, expected, ...command) {
 	return stdout + stderr;
 }
 
-function task(t, { source, missingConfig }) {
+function task(t, { source, missingConfig, strictFlags }) {
 	const repo = realpathSync(project(t));
+	if (strictFlags) requireRules(repo, "kit/no-flag-props");
 	const tree = join(repo, ".claude/worktrees/task");
 	const scripts = { typecheck: "tsc --noEmit", lint: missingConfig ? `oxlint -c ${missingConfig}` : "oxlint" };
 	const compilerOptions = { strict: true, jsx: "preserve", types: [], skipLibCheck: true };
@@ -55,12 +57,12 @@ exec bash "$CHECK_FRONTEND" Draft.tsx -- npm run --silent lint -- -f json Draft.
 
 const lint = ["npm", "run", "--silent", "lint", "--", "-f", "json", file];
 
-function verifyCommands(tree, { typeError, rule, missingConfig, candidate }) {
+function verifyCommands(tree, { typeError, rule, missingConfig, candidate, severity = "error" }) {
 	const types = run(tree, typeError ? 2 : 0, "npm", "run", "--silent", "typecheck", "--", "--listFiles");
 	assert.ok(types.split("\n").includes(join(tree, file)), types);
 	if (typeError) assert.match(types, /Draft\.tsx\(1,14\): error TS2322: Type 'string' is not assignable to type 'number'/);
 
-	const status = rule || missingConfig ? 1 : 0;
+	const status = missingConfig || (rule && severity === "error") ? 1 : 0;
 	const direct = run(tree, status, ...lint);
 	const combined = check(tree, file, "--", ...lint);
 	assert.equal(combined.status, status, combined.lint);
@@ -73,13 +75,18 @@ function verifyCommands(tree, { typeError, rule, missingConfig, candidate }) {
 		assert.equal(combined.lint, direct);
 		return;
 	}
-	for (const output of [direct, combined.lint]) {
-		const { number_of_files, diagnostics } = JSON.parse(output);
-		assert.equal(number_of_files, 1);
-		const errors = diagnostics.map(({ code, filename, severity }) => [code, filename, severity]);
-		assert.deepEqual(errors, rule ? [[rule, file, "error"]] : []);
-	}
+	const { number_of_files, diagnostics } = JSON.parse(direct);
+	assert.equal(number_of_files, 1);
+	const wrapped = JSON.parse(combined.lint);
+	assert.equal(wrapped.number_of_files, 1);
+	assert.deepEqual(wrapped.diagnostics, diagnostics);
+	assert.deepEqual(diagnostics.map(d => [d.code, d.filename, d.severity]), rule ? [[rule, file, severity]] : []);
 }
+
+test("the default flag warning survives the wrapper with status zero", t => {
+	const { tree } = task(t, flag);
+	verifyCommands(tree, { ...flag, severity: "warning" });
+});
 
 const landScript = join(import.meta.dirname, "land.sh");
 const land = ["sh", landScript, "task"];

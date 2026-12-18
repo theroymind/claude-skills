@@ -1,9 +1,9 @@
 ---
 type: feature
-status: todo
+status: in_progress
 summary: "Use the portability audit and observed reviews to simplify optional lint defaults without weakening project checks."
 created_at: 2026-12-18T17:38:10Z
-updated_at: 2026-12-18T17:43:07Z
+updated_at: 2026-12-18T19:04:29Z
 ---
 
 # Simplify frontend diagnostics
@@ -24,8 +24,8 @@ New detectors, Vue tooling, routine prop tracing, mandatory typed lint and furth
 
 ## Acceptance criteria
 
-- [ ] The decision record explains each template rule’s severity or removal.
+- [x] The decision record explains each template rule’s severity or removal.
 - [ ] Regression tests distinguish retired signals from retained evidence.
 - [ ] Project lint preserves its diagnostics and exit status when the advisory scan fails.
-- [ ] Adoption instructions preserve existing required checks and deliberate exceptions.
+- [x] Adoption instructions preserve existing required checks and deliberate exceptions.
 - [ ] The report identifies which diagnostics changed a review decision and where evidence is missing.

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, renameSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { check, copyOxlintWithoutHelper, project } from "./frontend-fixture.mjs";
+import { check, copyOxlintWithoutHelper, project, requireRules } from "./frontend-fixture.mjs";
 
 const guide = readFileSync(join(import.meta.dirname, "../templates/oxlint/README.md"), "utf8");
 const [plain, javascript, typed] = [...guide.matchAll(/```json\n([\s\S]*?)\n```/g)].map(match => JSON.parse(match[1]).scripts);
@@ -55,9 +55,15 @@ test("advisory evidence survives a passing gate", t => {
 	assert.match(scan, /count.tsx:2: any: Double assertion through unknown/);
 });
 
+test("an enum blocks verification only when the project forbids it", t => {
+	const cwd = fixture(t, clean + "\nexport enum State { Ready }");
+	assert.match(verify(cwd).lint, /node count.test.js/);
+	requireRules(cwd, "kit/no-enum");
+	assert.match(verify(cwd, 1).lint, /kit\(no-enum\)/);
+});
+
 for (const [name, source, diagnostic, status] of [
 	["compiler", "export const count: string = 1;", /TS2322/, 2],
-	["lint", clean + "\nexport enum State { Ready }", /kit\(no-enum\)/, 1],
 	["test assertion", "export const count = 2;", /ERR_ASSERTION/, 1],
 ]) {
 	test(name + " blocks verification", t => {

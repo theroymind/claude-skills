@@ -1,18 +1,17 @@
 # oxlint template
 
-Lint config that enforces the code-quality rules in kit's `rules/tsx.md` and `rules/ts.md` that a pattern can decide, so review spends its reading on judgement. Built-in oxlint rules where they exist; the rest are a small JS plugin in `kit-lint/`.
+Optional starting point for project lint. The [rule decisions](../../../../docs/features/frontend-lint-defaults/rule-decisions.md) explain the three errors, seven warnings and six disabled rules. Project policy determines what blocks delivery.
 
 Needs oxlint 1.97 or later (JS plugins are alpha upstream and not covered by semver) and Node 22 or later.
 
 ## Adopt
 
-1. Copy `.oxlintrc.json` and `kit-lint/` to the project root.
-2. `npm install -D oxlint`.
-3. Copy the `lint` script from [Project verification](#project-verification). Adjust the paths to cover your project.
-4. Edit the settings block at the top of `.oxlintrc.json` (below).
-5. Run it. Fix what it finds, or turn a rule off with a comment saying why.
+1. For a new setup, copy `.oxlintrc.json` and `kit-lint/` to the project root and add Oxlint with the project's package manager.
+2. For existing lint, merge only the plugins, rules and settings you choose. Preserve existing severities, enabled categories, nested overrides, ignores and deliberate exceptions. Copying the template's disabled category or rules over a project config can silently drop checks.
+3. Adapt paths and exemptions in `settings.kit`. Enable import restrictions only after mapping the project's layers, aliases and UI boundaries. Set a rule to `"error"` in the project config to require it.
+4. Keep existing lint commands, warning limits and required checks. Use [Project verification](#project-verification) to fill gaps. Check file coverage and confirm known violations still block and deliberate exceptions still pass.
 
-Run the project's type checker separately. With Oxlint 1.98.0, none of the six enabled built-ins requires type information. The ten kit rules inspect syntax, paths and settings. For example, `kit/no-flag-props` reads a literal `boolean` annotation. It cannot tell that a field typed as `Visible` is boolean. Plain `oxlint` can pass a string assigned to a number.
+Run the project's type checker separately. With Oxlint 1.98.0, none of the five enabled built-ins requires type information. The ten kit rules inspect syntax, paths and settings. For example, `kit/no-flag-props` reads a literal `boolean` annotation. It cannot tell that a field typed as `Visible` is boolean. Plain `oxlint` can pass a string assigned to a number.
 
 ## Project verification
 
@@ -69,7 +68,7 @@ Adjust `src` to match the project. Keep both the mode and rule flags. Either alo
 
 ## Adapt
 
-Everything a project changes is in `settings.kit`. The rules read it; don't edit the rules.
+Choose severities in `rules` and adapt these settings in `settings.kit`.
 
 | Setting | What it decides |
 |---|---|
@@ -83,9 +82,11 @@ Everything a project changes is in `settings.kit`. The rules read it; don't edit
 
 Globs are relative to the directory oxlint runs in. A rule that doesn't fit the project at all is turned off in `rules`, with the reason beside it.
 
-oxlint's default `correctness` category is off, so only the rules listed in `rules` run. To add more of oxlint's rules, list them there or turn a category back on.
+In this standalone template, oxlint's default `correctness` category is off, so only the rules listed in `rules` run. To add more of oxlint's rules, list them there or turn a category back on.
 
 ## Rules
+
+Warnings leave plain Oxlint at status zero unless the project imposes a warning limit. Check actual use before acting. A numeric `lineItems` array can be data, a handle can expose only focus, and a draft can intentionally reset on a prop change.
 
 | Rule | Source | Catches |
 |---|---|---|
