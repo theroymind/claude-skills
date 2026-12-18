@@ -4,8 +4,9 @@ Extra items `review` walks when change touches browser UI code: React, Vue, Angu
 
 ## Correct
 
-Follow the [interaction checks](../../../references/frontend-engineering.md#verify-the-interaction) through each entry point. Trace pending writes, late responses, failed and empty loads, teardown and keyboard access. Check [instance isolation](../../../references/frontend-engineering.md#share-a-draft-across-independently-placed-parts) with two instances open.
+Follow the [interaction checks](../../../references/frontend-engineering.md#verify-the-interaction) through each entry point. Try a second click while pending. Check the requested number of writes and the failure path before recommending a lock or feedback. Trace late responses, failed and empty loads, teardown and keyboard access. Check [instance isolation](../../../references/frontend-engineering.md#share-a-draft-across-independently-placed-parts) with two instances open.
 
+- **Bulk actions.** Add a [member](../../../references/frontend-engineering.md#coordinate-a-collection). Trace its preview, total and outgoing request. Does the batch respect eligibility outside the visual provider?
 - **Mirrored state.** Value that already lives in props or inputs, fetched data or URL, copied into local state (`useState`, `ref`, component field, signal) and kept in sync by effect, watcher or `ngOnChanges`. Copy is stale for one render after every change, and refetch overwrites what user typed. Propose deriving it where it's read: render body, `computed`, `computed()` signal or pipe. When user edits it, hold only draft and reset it from source's identity.
 - **Unknown data.** Look upstream for defaults such as `0` or `[]` that erase request status before the view can display it.
 - **Reload as refresh.** Page reload or full navigation standing in for refetch. It throws away user's other state and is only as fast as whole app's boot. Propose refetching query, or writing result into client cache or store.

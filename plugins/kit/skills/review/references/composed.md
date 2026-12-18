@@ -11,12 +11,12 @@ Ask what the caller should be able to change. A *case* selects behaviour or styl
 - **Reaching out.** Function that fetches its own dependencies (global, singleton, service locator, clock, filesystem) can't be composed with different one. Propose taking them as parameters.
 - **Pure core, effects at edge.** Logic that interleaves computation with I/O, time or randomness can be neither tested in isolation nor reused. Propose separating decision from act.
 - **Long functions.** Function that does sequence of distinct things reads as script. Each thing is part with name. Smell is comment that introduces each section.
-- **Odd one out.** New entry beside existing ones (`case`, map or registry entry, route, union member) that doesn't follow their shape: other parameters, other naming, different length. Neighbours are the pattern. Read them, not only hunk, and propose matching new entry to them.
+- **Odd one out.** New entry beside existing ones (`case`, map or registry entry, route, union member) that doesn't follow their shape: other parameters, other naming, different length. Check whether the entry owns a different rule before proposing a match.
 
 ## UI composition
 
-Read the [frontend engineering standard](../../../references/frontend-engineering.md) and applicable project rules and exceptions. Compare the caller before and after the proposed fix against the same next edit.
+Read the [frontend engineering standard](../../../references/frontend-engineering.md) and applicable project rules and exceptions. Use the [caller sketch](../../../references/frontend-engineering.md#sketch-the-caller) to distinguish useful specialization from duplicated rules. Similar short layouts can preserve independent choices.
 
 - Can the caller choose [content](../../../references/frontend-engineering.md#separate-behaviour-from-presentation) and place [regions](../../../references/frontend-engineering.md#compose-dialog-regions-explicitly)? Does a [field](../../../references/frontend-engineering.md#does-the-author-need-a-component) need a separate part?
 - What does a [wrapper](../../../references/frontend-engineering.md#let-each-file-explain-its-own-decisions) clarify or hide? Follow project file conventions. Where placement is open, name the [edit](../../../references/frontend-engineering.md#keep-related-changes-easy-to-see) the split simplifies.
-- Trace [forwarded inputs](../../../references/frontend-engineering.md#judge-forwarding-by-responsibility) and [shared actions](../../../references/frontend-engineering.md#start-with-explicit-behaviour). Would the fix add needless context, duplicate state or couple independent instances?
+- Trace [forwarded inputs](../../../references/frontend-engineering.md#judge-forwarding-by-responsibility) and [shared actions](../../../references/frontend-engineering.md#start-with-explicit-behaviour). Does each part need the same instance? Would the fix add needless context, duplicate state or couple independent instances?

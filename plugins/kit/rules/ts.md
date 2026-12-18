@@ -16,13 +16,13 @@ Follow the project's `CLAUDE.md`, lint rules and formatter. Use this guidance wh
 
 ## Closed sets
 
-- **No `enum`.** Use `as const` object and derive union from it: `type Status = (typeof STATUS)[keyof typeof STATUS]`. Numeric enums map both ways, and `const enum` behaves differently under bundlers.
+- **Name domain values.** Follow the project’s convention for enums or `as const` objects. For an object, derive the union with `type Status = (typeof STATUS)[keyof typeof STATUS]`.
 - **Discriminated unions for values of several types.** Switch on tag, with `never` check in `default` branch. New member then fails to compile until every switch handles it.
 
 ## Promises
 
 - **Handle rejected promises.** Handle failure where the app can respond, or propagate it to a caller that will. If a callback's result is ignored, handle rejection in the callback unless the operation already does. `void` only discards the result.
-- **Clear in-flight flag in `finally`.** Flag cleared after `try/catch` works only while `catch` swallows. First rethrow or early return leaves it set forever.
+- **When a write needs an in-flight guard**, clear it in `finally` so a rethrow or early return still allows retry.
 
 ## Files
 

@@ -36,9 +36,9 @@ Use kit’s [frontend engineering standard](../references/frontend-engineering.m
 
 ## Where state lives
 
-- Start with local state or a hook for [direct wiring](../references/frontend-engineering.md#start-with-explicit-behaviour). Check [prop responsibility](../references/frontend-engineering.md#judge-forwarding-by-responsibility) before introducing context.
+- Start with local state or a custom hook and [direct wiring](../references/frontend-engineering.md#start-with-explicit-behaviour). Pass a [working instance](../references/frontend-engineering.md#sketch-the-caller) as a named prop when it makes the dependency clearer. Check [prop responsibility](../references/frontend-engineering.md#judge-forwarding-by-responsibility) before introducing context.
 - For [shared behaviour](../references/frontend-engineering.md#share-a-draft-across-independently-placed-parts), lift state above readers. Avoid `useImperativeHandle` for state access and callbacks that mirror child state. Consider a store with selectors if frequent context updates are costly.
-- Providers can implement the same interface with different [workflow rules](../references/frontend-engineering.md#give-business-rules-a-home).
+- Calling the same custom hook twice creates separate local state. When [batch actions](../references/frontend-engineering.md#coordinate-a-collection) and descendants share a draft, pass the [specialized instance](../references/frontend-engineering.md#give-business-rules-a-home) through context if needed.
 - **Context exposes actions, not setters.** Value is state plus named actions (`addRow`, `clear`). Raw setter (`setIsLoading`) lets any consumer break what owner keeps true.
 
 ## Async UI

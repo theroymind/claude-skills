@@ -17,7 +17,7 @@ Read each selected rule from `.claude/rules/kit/` when present, otherwise from k
 
 ## Composition
 
-Sketch the caller before choosing the API. Show what the caller can change and who owns each rule. Name the next likely edit and where you expect to make it.
+[Sketch the caller](../../references/frontend-engineering.md#sketch-the-caller) before choosing the API. Show its decisions and which details belong inside each part. Name the next likely edit and where you expect to make it.
 
 - Put styling cases in variants. Let callers place [regions](../../references/frontend-engineering.md#compose-dialog-regions-explicitly) and loop over parts directly.
 
@@ -51,6 +51,7 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 
 ## State
 
+- When [coordinating a collection](../../references/frontend-engineering.md#coordinate-a-collection), check placement, totals and actions against the same new member.
 - Choose [direct or shared wiring](../../references/frontend-engineering.md#start-with-explicit-behaviour) and [locate workflow rules](../../references/frontend-engineering.md#give-business-rules-a-home).
 - **View reads state and emits intents.** Component never writes model or prop it was given. It emits event or command, or binds two-way through framework's model mechanism.
 - **Derive, don't sync.** Value computable from other state is derived value (`computed`, getter). Watcher or effect that writes state to keep it in step is derived value in disguise.

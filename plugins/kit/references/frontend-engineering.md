@@ -4,17 +4,52 @@
 
 The consumer is the code that assembles a screen, dialog or other interaction. Read it to see the choices it owns. Open the owner of an action to understand its rules.
 
-Every abstraction should earn the extra click. Ask what the reader gains by opening another file.
+Make those responsibilities apparent where they belong. Encapsulate detail that distracts from them. Before extracting a component, compare what the parent reveals before and after. What does the reader gain by opening the new component?
 
 Project requirements, file conventions and documented exceptions take precedence over these cross-framework defaults. The [composer decision log](../evals/sources/composer/log.md#decisions) records earlier verdicts. Both composer trees are works in progress.
 
 ## Verify the interaction
 
 - Distinguish loading and failure from a successful load with no results. Show an empty state for collections that can be empty. Keep unknown values unknown so a failed load cannot become a zero total or a blank record the user can save.
-- When several inputs determine what appears, isolate the decision in a pure function returning a named outcome. The state owner gathers inputs and actions. The view maps the outcome to content. Keep simple conditions inline.
-- Guard every write in the action. Reject invalid or duplicate submissions, disable the controls while invalid or pending and allow retry after failure. Try a second entry point while the first request is pending.
+- Keep simple conditions inline. When several inputs make a display decision hard to follow, a pure function returning a named outcome lets you test it independently.
+- Enforce eligibility in the action, including when a shortcut or bulk operation calls it. For a single submission, block duplicates while pending, reflect that in the controls and allow retry after failure. For one request per click, two clicks while the first is pending must send two requests.
+- Handle rejections and unsuccessful responses through the project’s failure path. Add status UI, counters, locks or response tracking only for a requirement, project convention or concrete failure they address.
 - Change inputs before a request finishes. Cancel obsolete work or ignore late results and errors so they cannot replace current state. On teardown release listeners, timers, subscriptions and animation loops. Remount and check that each event fires once.
 - Use native controls with accessible names and visible focus. Reach and operate them by keyboard. Label fields, name icon buttons by action and expose current state to assistive technology.
+
+## Sketch the caller
+
+Ask these questions together. One edit can change several answers.
+
+- **What does the caller own?** A [dialog](#let-each-file-explain-its-own-decisions) shows its actions. A workspace shows which editors it opens, their order and what it coordinates. Expanding every editor toolbar would bury the lineup. A single `WorkspaceEditors` wrapper would hide it.
+- **What must agree?** Keep state, derived values and named actions together. Let preview and submission use one calculation. Return quantities a second surface can sum directly. Format labels in the view and keep presentation state there. A short calculation can stay inline until sharing or independent testing helps.
+- **What varies?** If one editor moves Save, two short layouts can be clear. Keep siblings at a similar level of detail, such as `ContractEditor` beside `DocumentEditor`. Consider [parts](#compose-dialog-regions-explicitly) as soon as callers need to arrange controls. A placement flag makes the shared editor track every layout.
+- **Who needs the same instance?** A caller can construct a draft near its presentation and pass `<ContractEditor draft={contractDraft} />`. A named dependency shows what works together. Spreading its fields or passing a bag of setup options makes the reader reconstruct it. Decide [how parts access the draft](#share-a-draft-across-independently-placed-parts) separately from layout.
+
+Predict [where the next edit belongs](#judge-the-design-by-the-next-change). A hook or composable can give behaviour a name. Simple state can stay local.
+
+### Coordinate a collection
+
+When Save All and a total arrive, give them one source of membership. For example, build a collection of working drafts and give it to both operations.
+
+```tsx
+const drafts = {
+  contract: useContractDraft(contract),
+  notes: useDocumentDraft(notes),
+}
+const batch = useBatch(drafts)
+
+return (
+  <Workspace>
+    <SaveAll batch={batch} />
+    <ContractEditor draft={drafts.contract} />
+    <DocumentEditor draft={drafts.notes} />
+    <Totals batch={batch} />
+  </Workspace>
+)
+```
+
+Adding a draft should include it in both operations without updating a second list. Placement stays explicit. A short loop suits uniform rows. Check that the new member appears once, counts once and saves once. Decide whether hidden drafts participate independently of mounting. Registering children on mount silently makes visibility decide membership.
 
 ## Start with explicit behaviour
 
@@ -70,12 +105,14 @@ Use path length to find code worth reading. No fixed number of intermediaries es
 
 ## Give business rules a home
 
-Reuse justifies sharing wiring. A business rule can deserve an owner on its first use.
+Specialize what varies. Share a rule across the workflows that use it. Name a particular setup when construction gets hard to scan, behaviour differs or callers must build it consistently. Other setups can stay direct. A helper that merely hides the lineup adds a lookup.
 
-When contracts require approval, let `ContractDraftProvider` supply the same draft interface as `DocumentDraftProvider`. Both can build on the same hook. The contract provider supplies its approval rule and save operation. Keep approval status and requests available to contract parts alone.
+For example, `useContractDraft` can build on ordinary draft behaviour and enforce approval in its save action. Both Save and [Save All](#coordinate-a-collection) must honour it, even outside the provider. Specify whether a blocked member stops the batch or is skipped.
+
+Inside `ContractEditor`, a provider can distribute the incoming draft to parts. Creating a second draft here would disconnect them from the batch. Keep approval specific to contracts.
 
 ```tsx
-<ContractDraftProvider contract={contract}>
+<ContractDraftProvider draft={draft}>
   <Draft.Fields />
   <Contract.ApprovalStatus />
   <Contract.RequestApproval />
@@ -83,7 +120,7 @@ When contracts require approval, let `ContractDraftProvider` supply the same dra
 </ContractDraftProvider>
 ```
 
-Every contract editor gets the rule without remembering to pass it. A new contract requirement has a clear home. Adding `requiresApproval` to the general editor would make it responsible for understanding contracts.
+One approval control can take the draft directly. Split status and request when they move independently. Name parts for the capability’s owner. If several workflows share approval, its parts can belong to that interaction. Adding `requiresApproval` to the general editor would make it responsible for understanding contracts.
 
 ## Let each file explain its own decisions
 
