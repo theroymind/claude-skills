@@ -4,13 +4,13 @@
 
 ## Start here
 
-**Next up is [Refresh Kit in Codex](features/frontend-generation/tasks/refresh-codex-kit.md).** The local `theroymind` marketplace points here. The installed Codex skills differ from `f36f155` and the cached plugin lacks the frontend standard. Refresh from this checkout and verify the nine guidance files. A matching installation establishes availability. Check actual reads in the next project session.
+**Next up is [one real UI change](features/frontend-generation/tasks/observe-frontend-change.md).** Use a fresh Codex session in the project for work Eric already plans to do. Keep the original diff and normal check results there. Capture what Eric would keep, change or reject, then what review caught or made harder. A few anonymous lines are enough. Leave the [benchmark in draft](features/frontend-generation/composition-benchmark.md#when-to-resume) unless a specific question warrants the cost.
 
-**Then [observe one real UI change](features/frontend-generation/tasks/observe-frontend-change.md).** Use a fresh Codex session for work Eric already plans to do. Keep the original diff and normal check results in that project. Capture what Eric would keep, change or reject, then what review caught or made harder. A few anonymous lines are enough. Leave the [benchmark in draft](features/frontend-generation/composition-benchmark.md#when-to-resume) unless a specific question warrants the cost.
+**[Codex refresh verified](features/frontend-generation/tasks/refresh-codex-kit.md#verification).** Kit is enabled from the local checkout. All nine installed guidance files match `f36f155`. Check actual reads and project overrides in the next project session.
 
 **Stage 3a is complete.** Eric’s [six decisions](features/frontend-generation/composition-decisions.md) are settled. Use `d9f531e` for the original current-kit condition and `f36f155` for revised guidance. The [offline rehearsal](../plugins/kit/evals/results-summaries/frontend-generation/rehearsal/SUMMARY.md) landed at `9e0f4d9`. Weaving informed the guidance. Exclude all weaving material from comparison. Leave `claude-analysis.md` and `codex-analysis.md` alone.
 
-Work directly on local `master` in `~/Development/claude-skills`. Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` first. Use this checkout’s skills and scripts. Follow the [Herdr instructions](../plugins/kit/references/herdr.md) when delegating. Limit the refresh to Codex. Leave Claude Code and project rule copies alone. No new worktrees, pushes, paid evaluations or downstream edits from this checkout.
+For updates to this record, work directly on local `master` in `~/Development/claude-skills`. Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` first. Use this checkout’s skills and scripts. Follow the [Herdr instructions](../plugins/kit/references/herdr.md) when delegating. Leave installed skills and project rule copies alone. No new worktrees, pushes, paid evaluations or downstream edits from this checkout.
 
 Preserve the local merge `69af66e` and existing commit IDs. The commit workflow’s rebase previously rewrote them. Avoid automatic pull/rebase on this branch. For local checkpoints, stage only the intended paths and use a plain Git commit.
 
@@ -22,13 +22,13 @@ Preserve the local merge `69af66e` and existing commit IDs. The commit workflow�
 | 2 · Revise guidance blind | 2/2 | [Revise guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) | Both guidance commits, made before the unfamiliar case exists. |
 | 3 · Rehearse on weaving | 3/3 | [React case](features/frontend-generation/tasks/build-react-transfer-case.md) · [Pilot](features/frontend-generation/tasks/pilot-transfer-case.md) · [Vue counterpart](features/frontend-generation/tasks/pair-vue-transfer-case.md) | Original pilot, assisted reading and paired browser checks. |
 | 3a · Apply the walkthrough | 2/2 | [Guidance](features/frontend-generation/tasks/apply-composition-decisions.md) · [Rehearsal](features/frontend-generation/tasks/rehearse-composition-changes.md) | Guidance at `f36f155`. Paired offline results at `9e0f4d9`. |
-| Now · Try Kit on real work | 0/2 | [Refresh Codex](features/frontend-generation/tasks/refresh-codex-kit.md) · [Observe one change](features/frontend-generation/tasks/observe-frontend-change.md) | Verify installed guidance, then distinguish the initial implementation from review feedback and repairs. |
+| Now · Try Kit on real work | 1/2 | [Refresh Codex](features/frontend-generation/tasks/refresh-codex-kit.md) · [Observe one change](features/frontend-generation/tasks/observe-frontend-change.md) | All nine Codex files match `f36f155`. Assess the initial implementation separately from review feedback and repairs. |
 | 3b · Prepare a blind comparison | 1/2 · Deferred | [New domain](features/frontend-generation/tasks/build-unfamiliar-comparison.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) | Paired case and offline isolation at `70207c1`. Defer grader work and the freeze. |
 | 4 · Run and compare | 0/2 · Deferred | [Run three conditions](features/frontend-generation/tasks/run-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs in React, then Vue. Keep initial output separate from review fixes. |
 | 5 · Adjust diagnostics | 1/3 | [Apply audit to template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
 | Later · Compare models | Deferred | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) · [Plan](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Hold guidance fixed. Confirm cases and cost separately. |
 
-**Installation audit complete.** The [audit](features/kit-installation-audit/audit.md) in `94d1ea2` and `48fbeae` found older UI and review skills in both installations. Codex’s exact build and Claude’s active selection remain unknown. Record available instructions separately from confirmed reads. Both skills prefer a project rule even when stale. A documented override survived unchanged. Only TypeScript caught the planted assignment error (`TS2322`).
+**Original installation audit.** The [audit](features/kit-installation-audit/audit.md) in `94d1ea2` and `48fbeae` found older UI and review skills in both installations before the Codex refresh. Claude’s active selection remains unknown. Both skills prefer a project rule even when stale. A documented override survived unchanged. Only TypeScript caught the planted assignment error (`TS2322`).
 
 **Recipe checks.** The [page tests](../plugins/kit/evals/build-ui-new-surface/README.md) landed in `6bc18cb`. The [build verdict and saved results](../plugins/kit/evals/results-summaries/2026-12-18-recipe/SUMMARY.md) require three completed, passing tests. Find that commit with `git show ':/Ticket: grade-frontend-builds'`. Working passed. Empty and disconnected pages failed despite 8/8 source checks. Missing test evidence gives an incomplete result. The controls establish no builder reads or follow-up results.
 
@@ -78,16 +78,12 @@ Preserve the local merge `69af66e` and existing commit IDs. The commit workflow�
 
 **Paused.** Keep the composer suites as regression tests. Pause the [standalone hook, list identity and malformed data experiments](features/frontend-diagnostics/portability-audit.md#highest-value-gaps). Exercise those risks through relevant interactions. Hold scan defaults fixed during the comparison. The template can change because no comparison project uses it.
 
-### Prompt for a fresh session
+### Prompt for the next project session
+
+Append this to the actual UI request in a fresh Codex session in that project.
 
 ```text
-Refresh Kit in Codex from ~/Development/claude-skills on local master. Check git status --short --branch, git worktree list, git log -5 --oneline and git diff first.
-
-Read “Start here” in docs/frontend-quality-handoff.md and docs/features/frontend-generation/tasks/refresh-codex-kit.md. Follow the local Codex instructions in README.md. Check the marketplace path before refreshing. Compare all nine installed guidance files with f36f155 and report any differences.
-
-Update the task and handoff with the evidence. Leave actual use for Eric’s next planned UI change in a fresh Codex session in that project. Keep the benchmark deferred.
-
-Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. Preserve unrelated edits and local history, including merge 69af66e. Stage intended paths only and use plain local Git commits. No rebase, pushes, new worktrees, paid runs, Claude Code changes or downstream edits.
+Use installed Kit and follow this project’s conventions. Keep the initial diff or commit and the usual check results available before review. Briefly note which skills and project rules you read and any gaps. Report review findings and any repairs separately. Keep all code and traces in this project.
 ```
 
 ### Existing decisions and background

@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Try revised Kit on one real UI change and assess the initial implementation and review separately."
 created_at: 2026-12-18T17:38:10Z
-updated_at: 2026-12-18T23:16:14Z
+updated_at: 2026-12-18T23:21:25Z
 ---
 
 # Make generated UI easier to change
@@ -32,7 +32,7 @@ Benchmark preparation or runs, duplicate implementations, model comparisons, lin
 - [x] The pilot record states whether the React case exposed a structural mistake in either condition.
 - [x] Generation and review agree on the composition examples and their exceptions.
 - [x] The rehearsal catches an omitted member and a bulk action that bypasses eligibility.
-- [ ] The installed Codex guidance matches the revised checkout.
+- [x] The [installed Codex guidance](tasks/refresh-codex-kit.md#verification) matches the revised checkout.
 - [ ] The trial record distinguishes available instructions from confirmed reads and identifies gaps.
 - [ ] The initial implementation and its check results remain identifiable after review.
 - [ ] A brief account separates review findings from fixes Eric kept or declined.
