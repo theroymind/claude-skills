@@ -23,7 +23,7 @@ function fixture(t, source, scripts = plain) {
 		type: "module",
 		scripts: {
 			lint: "node --check src/count.js",
-			build: js ? "cp -R src dist" : "tsc --outDir dist",
+			build: js ? "cp -R src dist" : "tsc --noCheck --jsx react-jsx --target es2022 --outDir dist src/count.tsx",
 			test: "node count.test.js",
 			...scripts,
 		},
@@ -56,7 +56,7 @@ test("advisory evidence survives a passing gate", t => {
 });
 
 for (const [name, source, diagnostic, status] of [
-	["compiler", 'export const count: number = "1";', /TS2322/, 2],
+	["compiler", "export const count: string = 1;", /TS2322/, 2],
 	["lint", clean + "\nexport enum State { Ready }", /kit\(no-enum\)/, 1],
 	["test assertion", "export const count = 2;", /ERR_ASSERTION/, 1],
 ]) {
@@ -65,17 +65,44 @@ for (const [name, source, diagnostic, status] of [
 	});
 }
 
+test("missing local tsconfig fails even with a valid parent project", t => {
+	const parent = project(t, false);
+	writeFileSync(join(parent, "base.ts"), "export const base = 0;");
+	writeFileSync(join(parent, "tsconfig.json"), '{"files":["base.ts"]}');
+	const cwd = join(parent, "app");
+	renameSync(fixture(t, clean), cwd);
+	renameSync(join(cwd, "tsconfig.json"), join(cwd, "unused.json"));
+	assert.match(verify(cwd, 1).lint, /TS5058.*tsconfig.json/);
+});
+
 test("build cannot write its output", t => {
 	const cwd = fixture(t, clean);
 	writeFileSync(join(cwd, "dist"), "");
 	assert.match(verify(cwd, 2).lint, /TS5033/);
 });
 
-test("missing config fails setup", t => {
-	const cwd = fixture(t, clean);
-	renameSync(join(cwd, ".oxlintrc.json"), join(cwd, "unused.json"));
-	assert.match(verify(cwd, 1).lint, /Failed to parse config .*NotFound/);
-});
+for (const command of ["lint", "lint:typed"]) {
+	test(command + " discovers nested rules and covers both files", t => {
+		const cwd = fixture(t, clean, { ...plain, ...typed });
+		const dir = join(cwd, "src/feature");
+		mkdirSync(dir);
+		writeFileSync(join(dir, ".oxlintrc.json"), '{"extends":["../../.oxlintrc.json"],"rules":{"no-debugger":"error"}}');
+		writeFileSync(join(dir, "log.ts"), "export function show() { debugger; }");
+		const result = check(cwd, "src", "--", "npm", "run", "--silent", command, "--", "-f", "json");
+		assert.equal(result.status, 1, result.lint);
+		const report = JSON.parse(result.lint);
+		assert.equal(report.number_of_files, 2);
+		assert.deepEqual(report.diagnostics.map(d => d.code), ["eslint(no-debugger)"]);
+	});
+
+	test(command + " fails setup without root config", t => {
+		const cwd = fixture(t, clean, { ...plain, ...typed });
+		renameSync(join(cwd, ".oxlintrc.json"), join(cwd, "unused.json"));
+		const result = check(cwd, "src", "--", "npm", "run", "--silent", command);
+		assert.equal(result.status, 1, result.lint);
+		assert.match(result.lint, /Failed to parse config .*NotFound/);
+	});
+}
 
 test("JavaScript verification runs without kit-lint or TypeScript", t => {
 	const cwd = fixture(t, clean, javascript);

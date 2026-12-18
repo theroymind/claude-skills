@@ -7,7 +7,7 @@ review: pending
 depends_on: [evaluate-typed-lint]
 summary: "Give adopting projects one required command for local checks, retries and CI."
 created_at: 2026-12-18T05:00:13Z
-updated_at: 2026-12-18T05:14:42Z
+updated_at: 2026-12-18T05:31:01Z
 ---
 
 # Make frontend verification reproducible
@@ -49,3 +49,10 @@ Passed 10 verification fixtures, 13 scan and comparison tests and 2 typed contro
 - JavaScript lint, build and tests passed without kit-lint or a project compiler. The scan had no eligible files. This gives no TSX coverage.
 
 Reviewed command forwarding and pending retries in `land.sh` by inspection. No worktree, hook or hosted CI run. Required CI and command selection remain project responsibilities. A successful chain alone cannot establish coverage of excluded files or checks after an earlier failure.
+
+### Project configuration checks after review
+
+Rerun the commands above with the pinned tools and a POSIX shell. All 14 verification fixtures, 2 typed controls and 13 scan and comparison tests passed without skips, including both missing-helper checks. The fixtures read the package scripts from the template.
+
+- With a valid parent config selecting only `base.ts`, removing the package config previously let verification exit 0. Explicit `-p ./tsconfig.json` now gives TS5058 (1). The fixture build transpiles a named input with `--noCheck`. The compiler probe exports numeric 1 with a string annotation, so only typecheck blocks it with TS2322 (2). Removing `npm run typecheck &&` from the example in a disposable copy made the compiler regression test fail as expected (verify exited 0).
+- Run `npm run lint -- -f json` and `npm run lint:typed -- -f json` in the nested fixture. Both counted two files before and after. Previously both exited 0 with no diagnostics. Both now report `eslint(no-debugger)` (1) from the nested config. Each command still reports Oxlint’s `NotFound` (1) without the root config. The typed script runs separately in this test because a plain lint failure stops the verification chain.

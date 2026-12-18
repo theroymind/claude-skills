@@ -8,7 +8,7 @@ Needs oxlint 1.97 or later (JS plugins are alpha upstream and not covered by sem
 
 1. Copy `.oxlintrc.json` and `kit-lint/` to the project root.
 2. `npm install -D oxlint`.
-3. Add `"lint": "oxlint -c .oxlintrc.json src"` under `scripts`. Adjust the paths to cover your project. Naming the config makes its absence fail.
+3. Copy the `lint` script from [Project verification](#project-verification). Adjust the paths to cover your project.
 4. Edit the settings block at the top of `.oxlintrc.json` (below).
 5. Run it. Fix what it finds, or turn a rule off with a comment saying why.
 
@@ -21,12 +21,14 @@ When adopting this pattern, define one required command in the project. Merge th
 ```json
 {
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint -c .oxlintrc.json src",
+    "typecheck": "tsc --noEmit -p ./tsconfig.json",
+    "lint": "(test -f .oxlintrc.json || oxlint -c .oxlintrc.json) && oxlint src",
     "verify": "npm run typecheck && npm run lint && npm run build && npm test"
   }
 }
 ```
+
+Point `-p` at the package's config so a missing file fails even when a parent has a valid project. Both lint scripts use a POSIX shell. They name the root config only when it is missing so Oxlint reports the setup error. Leave `-c` off the source check so Oxlint discovers nested rules. In 1.98.0, passing `-c` skips those rules even when the file count looks right.
 
 For a JavaScript project with its own lint, build and tests, omit the inapplicable compiler step. Neither example requires kit-lint if you keep your own lint command.
 
@@ -57,7 +59,7 @@ To adopt the [trial severities](../../../../docs/features/frontend-diagnostics/t
 ```json
 {
   "scripts": {
-    "lint:typed": "oxlint -c .oxlintrc.json --type-aware -D typescript/no-floating-promises -W typescript/no-unsafe-type-assertion src",
+    "lint:typed": "(test -f .oxlintrc.json || oxlint -c .oxlintrc.json) && oxlint --type-aware -D typescript/no-floating-promises -W typescript/no-unsafe-type-assertion src",
     "verify": "npm run typecheck && npm run lint && npm run lint:typed && npm run build && npm test"
   }
 }
