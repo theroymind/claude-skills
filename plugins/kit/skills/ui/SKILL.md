@@ -13,7 +13,7 @@ Before choosing an API, read project instructions, the project UI skill and rele
 
 Apply the [frontend engineering standard](../../references/frontend-engineering.md) to UI first. For each file, follow every [kit rule](../../rules/) matching its `paths`, with one exception. Select [React](../../rules/tsx.md) for React components and hooks only, regardless of path. Check imports and calls (including custom hooks in `.ts` or `.js`) or the file's JSX runtime, which can supply React implicitly. A `use` prefix, JSX alone or React elsewhere in the project is insufficient.
 
-Read each selected rule from `.claude/rules/kit/` when present, otherwise from kit. Respect documented project overrides, including changes to scope. An old copy's broader globs alone don't establish intent. Flag stale conflicts and leave copies untouched.
+Read each selected rule from `.claude/rules/kit/` when present, otherwise from kit. Respect documented project overrides, including changes to scope. An old copy's broader globs alone don't establish intent. Flag stale conflicts and leave copies untouched. A copy keeps kit’s relative links, so resolve its links to the standard against kit’s [rules folder](../../rules/).
 
 ## Composition
 

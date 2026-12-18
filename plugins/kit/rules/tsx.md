@@ -25,7 +25,7 @@ Apply only to React components and hooks, including hooks without JSX. Other JSX
 
 ## Components
 
-Use kit’s [frontend engineering standard](../references/frontend-engineering.md) for portable decisions. In a project copy, find it under `references/frontend-engineering.md` in kit.
+Use kit’s [frontend engineering standard](../references/frontend-engineering.md) for portable decisions. Its links below resolve from kit’s `rules/` folder. In a project copy they resolve nowhere, so load `kit:ui` and follow its link to the standard. Each anchor names the section to read.
 
 - Follow project file conventions. Judge [extraction](../references/frontend-engineering.md#let-each-file-explain-its-own-decisions) by what the reader gains.
 - Use `children` for [caller content](../references/frontend-engineering.md#separate-behaviour-from-presentation) and [compound regions](../references/frontend-engineering.md#compose-dialog-regions-explicitly). Pass native attributes through, including `aria-label`, `aria-labelledby`, `placeholder` and `alt`.
