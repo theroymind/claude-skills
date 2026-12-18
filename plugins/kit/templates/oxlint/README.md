@@ -61,6 +61,8 @@ The three prop rules visit identifier property signatures throughout JSX compone
 - **Fallback** is what the existing shell scan can still show without kit-lint. Text can match comments and miss valid formatting. Keep independent project lint and typecheck where available.
 - **Without TypeScript** all current template syntax rules still work. Where a row calls for project types or symbols, leave those facts unknown. With neither dependency, use text and inspection. Never infer rule coverage just because lint ran.
 
+The default scan emits 16 signals. For the seventeenth, run `KIT_SCAN_DECLARATIONS=1 bash plugins/kit/scripts/check-frontend.sh src` from the checkout with your source path. Each matching declaration adds a candidate with its name, export modifier if present and lines mentioning that word in the file. Inspect those lines for shared responsibilities. No count warrants splitting a file.
+
 ### Local syntax and bindings
 
 | Scan check | Lint now | Recommended evidence and policy | Fallback without kit-lint |
@@ -73,7 +75,7 @@ The three prop rules visit identifier property signatures throughout JSX compone
 | `click-on-static` | Partial | **Block** violations of `jsx-a11y/no-static-element-interactions` and `jsx-a11y/click-events-have-key-events`. A clickable `li` with a key handler can pass. **Advise** on custom controls and test focus, Enter and Space. | Selected tags with `onClick` and no `role`. Attribute text cannot verify keyboard behaviour. |
 | `raw-colour` | Partial | Keep `kit/no-raw-colour` for valid hex literals with `themeFiles`. **Block** confirmed colour use outside tokens. **Advise** on ambiguous strings such as `href="#abc"`. | Quoted 3–8 hex digits include invalid lengths and allowed theme tokens. |
 | `inline-style` | Partial | **Block** fixed spacing with `kit/no-inline-spacing` under the token policy. **Advise** on other object styles only with a reason. Computed indentation can be intentional. | `style={{` includes computed values and misses split syntax and references. |
-| `declarations` | Missing | **Advise** on named, apparently independent exports and their local references from a file AST. Suppress routine totals by default. An export group cannot prove multiple concepts. | Top-level line counts are available for inspection. Give the reviewer the file when relationships are unknown. |
+| `declarations` | Missing | **Advise** on named, apparently independent exports and their local references from a file AST. Suppress routine totals by default. An export group cannot prove multiple concepts. | Opt-in shell inventory matches column-one declarations. It can miss split declarations, destructuring and re-exports. Comments, strings and shadowed names can look like uses. It cannot resolve bindings or external callers. |
 
 ### Component roles and project relationships
 

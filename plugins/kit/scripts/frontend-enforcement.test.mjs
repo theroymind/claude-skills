@@ -9,7 +9,7 @@ const file = "Draft.tsx";
 const badType = 'export const count: number = "1";';
 const clean = "export default () => <>Save</>;";
 const cases = [
-	{ name: "string assigned to number", source: badType, typeError: "TS2322", candidate: "declarations" },
+	{ name: "string assigned to number", source: badType, typeError: "TS2322" },
 	{ name: "explicit any", source: "export const count: any = 1;", rule: "typescript(no-explicit-any)", candidate: "any" },
 	{ name: "flag prop", source: "export type Props = { showToolbar: boolean };", rule: "kit(no-flag-props)", candidate: "shape-flag" },
 	{ name: "missing lint config", source: clean, missingConfig: "missing.json" },
@@ -207,6 +207,6 @@ test("a moved target lands a type error when the caller omits the gate", (t) => 
 test("a lint-only gate runs after rebase and lets the type error land", (t) => {
 	const output = landTypeError(t, { moved: true, gate: ["bash", env.CHECK_FRONTEND, file, "--", ...lint] });
 	assert.match(output, /running the gates on the rebased tree/);
-	assert.match(output, /Draft\.tsx:1: declarations:/);
+	assert.match(output, /scan: no candidates in 1 files?\b/);
 	assert.match(output, /"number_of_files":\s*1\b/);
 });

@@ -30,7 +30,7 @@ test("without kit-lint the full scan includes overlapping and scan-only checks o
 	assert.equal(lint, "");
 	assert.match(scan, /:1: text-prop:/);
 	assert.match(scan, /:1: mirror-callback:/);
-	assert.match(scan, /:1: declarations:/);
+	assert.match(scan, /scan: 2 candidates in 1 files?\b/);
 });
 
 test("passing lint leaves scan-only checks and partially covered flags visible", (t) => {

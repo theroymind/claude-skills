@@ -24,9 +24,13 @@ Both composer trees passed typecheck. The original report still needs a checkout
 
 The [frontend engineering standard](../plugins/kit/references/frontend-engineering.md) takes precedence when either unfinished composer fixture differs. No paid model calls were made.
 
+### Implementation results
+
+**[Declaration noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md#verification).** The default scan went from 99 to 69 candidates across 30 files before the rewrite and from 91 to 1 across 90 files after. All 30 and 90 routine totals disappeared. Every other candidate matched byte for byte, including the broadcast setter at line 9. `KIT_SCAN_DECLARATIONS=1` adds names and local text mentions on request. The 13 wrapper and comparison tests passed. The five command and hook bodies also passed in plain temporary directories. The worktree-dependent landing tests were excluded throughout this run to honour the no-worktree constraint.
+
 ### Next steps
 
-Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Start with declaration noise, retain the setter and separate checks on one line, and verify the dependency-free fallback. The tracer is a standalone experiment. Eric decides on integration after reviewing both trees.
+Follow the [agreed sequence](features/frontend-diagnostics/frontend-diagnostics.md#sequence). Next, calibrate local lint against the paired examples. The tracer is a standalone experiment. Eric decides on integration after reviewing both trees.
 
 ### Roadmap
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { cpSync, existsSync, realpathSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { cpSync, existsSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { delimiter, join } from "node:path";
 import { test } from "node:test";
@@ -93,7 +94,29 @@ test("imported props need the surrounding files, and unresolved imports leave th
 	assert.throws(() => probe(ts, [join(cwd, "src/Broken.tsx")]), /incomplete .*TS2307.*missing/);
 });
 
-test("all 17 scan signals survive without kit-lint, including deliberate exceptions and lint misses", (t) => {
+test("declaration inventory shows local mentions and independent exports only on request", (t) => {
+	const cwd = project(t, false);
+	writeFileSync(join(cwd, "Related.ts"), `type Draft = { text: string };
+const empty: Draft = { text: "" };
+export function reset() {
+  return empty;
+}`);
+	writeFileSync(join(cwd, "Separate.ts"), `export type Receipt = { id: string };
+export const endpoint = "/api";
+export function theme() { return "dark"; }`);
+	assert.match(check(cwd, ".").scan, /scan: no candidates in 2 files/);
+	const inventory = execFileSync("bash", [join(import.meta.dirname, "check-frontend.sh"), "."], {
+		cwd, encoding: "utf8", env: { PATH: "/bin:/usr/bin", KIT_SCAN_DECLARATIONS: "1" },
+	});
+	assert.match(inventory, /Related\.ts:1: declarations: type Draft, other mentions on lines 2$/m);
+	assert.match(inventory, /Related\.ts:2: declarations: const empty, other mentions on lines 4$/m);
+	assert.match(inventory, /Related\.ts:3: declarations: export function reset,/);
+	for (const name of ["type Receipt", "const endpoint", "function theme"]) {
+		assert.ok(inventory.includes(`: declarations: export ${name}, no other mentions`), inventory);
+	}
+});
+
+test("16 default scan signals survive without kit-lint, including deliberate exceptions and lint misses", (t) => {
 	const sources = {
 		"List.tsx": `import { useImperativeHandle as expose } from "react";
 type Props = {
@@ -125,7 +148,7 @@ const id = input as unknown as string;`,
 	assert.match(scan, /Unrelated\.ts:1: repeated-switch: .*3 across/);
 	const checks = new Set([...scan.matchAll(/^src\/.*?:\d+: ([\w-]+):/gm)].map((match) => match[1]));
 	assert.deepEqual(checks, new Set([
-		"any", "click-on-static", "content-prop", "declarations", "enum", "index-key", "inline-style",
+		"any", "click-on-static", "content-prop", "enum", "index-key", "inline-style",
 		"mirror-callback", "mode-prop", "non-null", "raw-colour", "ref-handle", "repeated-switch",
 		"setter-in-context", "several-components", "shape-flag", "text-prop",
 	]));

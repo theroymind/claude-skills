@@ -90,8 +90,30 @@ printf '%s\n' "$files" | while IFS= read -r file; do
 			'(^|[^A-Za-z0-9_])set[A-Z][A-Za-z0-9]*\??: |Dispatch<SetStateAction' "$file"
 	fi
 
-	grep -nE '^(export )?(default )?(declare )?(async )?(const|let|var|function|class|interface|type|enum) [A-Za-z_$]' "$file" 2>/dev/null |
-		awk -F: -v file="$file" 'NR == 1 { first = $1 } END { if (NR > 0) printf "%s:%s: declarations: file has %s top-level declarations; name the concepts they serve, one concept per file\n", file, first, NR }' || true
+	if [ "${KIT_SCAN_DECLARATIONS:-}" = 1 ]; then
+		# Index words even before their declarations. Skip the declaration prefix itself.
+		awk '
+			match($0, /^(export )?(default )?(declare )?(async )?(const enum|const|let|var|function|class|interface|type|enum) [A-Za-z_$][A-Za-z0-9_$]*/) {
+				label[NR] = substr($0, 1, RLENGTH)
+				$0 = substr($0, RLENGTH + 1)
+			}
+			{
+				n = split($0, words, /[^A-Za-z0-9_$]+/)
+				for (i = 1; i <= n; i++) {
+					name = words[i]
+					if (seen[name] == NR) continue
+					seen[name] = NR
+					mentions[name] = mentions[name] (mentions[name] ? ", " : "other mentions on lines ") NR
+				}
+			}
+			END {
+				for (line in label) {
+					name = label[line]
+					sub(/^.* /, "", name)
+					printf "%s:%d: declarations: %s, %s\n", FILENAME, line, label[line], (mentions[name] ? mentions[name] : "no other mentions")
+				}
+			}' "$file"
+	fi
 
 	hit enum "enum declaration" '^[[:space:]]*(export )?(declare )?(const )?enum [A-Za-z]' "$file"
 	hit non-null "non-null assertion" '[])A-Za-z0-9_]!([].,;)[]|$)' "$file"

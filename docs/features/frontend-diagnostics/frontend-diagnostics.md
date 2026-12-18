@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:00:28Z
+updated_at: 2026-12-18T05:03:24Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -35,7 +35,7 @@ Rewriting all scripts, imposing a Node dependency on Git workflows, mandatory pr
 ## Acceptance criteria
 
 - [x] Every existing scan check has a documented source of evidence and fallback.
-- [ ] The reworked composer produces fewer declaration candidates while planted problems remain visible.
+- [x] The reworked composer produces fewer declaration candidates while planted problems remain visible.
 - [ ] Local lint retains real failures while clearing the reproduced conflicts.
 - [ ] Each typed rule has measured benefits, costs, exceptions and a proposed severity.
 - [ ] An adopting project can enforce the same required checks locally and in CI.
