@@ -56,3 +56,26 @@ Node 26.15.1 and TypeScript 5.9.3. Four tests passed, fixture typecheck and whit
 - After, 72 TSX files. ChannelView:28 → ThreadPanel:13 → ThreadConversation:19 → IconButton.onClick. OpenChannel:20 → ChannelView:28 → ThreadPanel:13 → ThreadConversation:27 → MessageList:29 for currentUserId.
 
 Both close paths stop at IconButton’s rest spread (before line 12, after line 11). The native handler remains unknown. MessageList reads the ID in the edit condition. Unsupported wrappers and unresolved tags can truncate paths. These observations leave responsibility, usefulness and integration to review.
+
+## Review repair
+
+All five new regressions failed against `c49cdbb`. The commands above now pass with nine tests, TypeScript 5.9.3 and Node 26.15.1. Missing configured roots and invalid compiler options exit 1 with empty stdout. An ordinary unresolved import still exits 0 with known hops and incomplete coverage. Indexing const aliases before JSX restored the captured callback path. Sharing the named function and variable bindings left exactly two Workspace paths from App.
+
+File selection now skips branches that cannot reach the selection. Each path extension charges the resulting prefix’s steps and reads against 8,192 per run. Ten levels with two renders each retained 388 complete paths out of 1,024 and reported truncation. Selecting Direct.tsx alone returned zero paths without truncation. The budget bounds path expansion only. Later paths can be missing.
+
+Full JSON matched `c49cdbb` byte for byte on both composer trees (92 paths before and 87 after), both ThreadPanel selections (5 and 4) and the original Sidebar (18). To repeat with the setup above, run in Bash.
+
+```bash
+trial=$(mktemp -d "$scratch/trace.XXXXXX")
+git show c49cdbb:plugins/kit/scripts/trace-props.mjs > "$trial/original.mjs"
+compare_trace() {
+  node "$trial/original.mjs" "$@" > "$trial/original.json" &&
+  node "$kit/scripts/trace-props.mjs" "$@" > "$trial/current.json" &&
+  cmp "$trial/original.json" "$trial/current.json"
+}
+for tree in before after; do
+  compare_trace "$scratch/$tree/tsconfig.json" || break
+  compare_trace "$scratch/$tree/tsconfig.json" src/thread/ThreadPanel.tsx || break
+done
+compare_trace "$scratch/before/tsconfig.json" src/sidebar/Sidebar.tsx
+```

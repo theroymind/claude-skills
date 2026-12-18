@@ -19,6 +19,8 @@ function analyze(config, changed) {
 	if (parsed.projectReferences?.length) throw new Error("Unsupported project references. Select one leaf tsconfig.");
 	if (parsed.errors.length) throw new Error(parsed.errors.map(message).join("\n"));
 	const program = ts.createProgram(parsed.fileNames, parsed.options);
+	const errors = program.getOptionsDiagnostics().filter(d => d.category === ts.DiagnosticCategory.Error);
+	if (errors.length) throw new Error(errors.map(message).join("\n"));
 	const checker = program.getTypeChecker();
 	const sources = program.getSourceFiles().filter(file =>
 		!file.isDeclarationFile && !program.isSourceFileFromExternalLibrary(file));
@@ -40,7 +42,7 @@ function analyze(config, changed) {
 		return sym?.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
 	}
 	function walk(node, visit) {
-		visit(node);
+		if (visit(node) === false) return;
 		ts.forEachChild(node, child => walk(child, visit));
 	}
 
@@ -59,14 +61,17 @@ function analyze(config, changed) {
 			if (!fn || !(ts.isFunctionDeclaration(fn) || ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) return;
 			if (!fn.body || !node.name || !ts.isIdentifier(node.name) || !/^[A-Z]/.test(node.name.text)) return;
 			const id = symbol(node.name);
-			if (id) components.set(id, { fn, name: node.name.text, inputs: new Map() });
+			if (!id || components.has(id)) return;
+			const component = { fn, name: node.name.text, inputs: new Map() };
+			components.set(id, component);
+			if (ts.isFunctionExpression(fn) && fn.name) components.set(symbol(fn.name), component);
 		});
 	}
 
 	const inputs = [];
 	function input(component, prop) {
 		if (!component.inputs.has(prop)) {
-			const binding = { component, prop, reads: [], edges: [], incoming: false };
+			const binding = { component, prop, reads: [], edges: [], parents: [], incoming: false };
 			component.inputs.set(prop, binding);
 			inputs.push(binding);
 		}
@@ -74,7 +79,7 @@ function analyze(config, changed) {
 	}
 
 	const starts = [];
-	for (const component of components.values()) scan(component);
+	for (const component of new Set(components.values())) scan(component);
 
 	function scan(component) {
 		const { fn } = component;
@@ -107,22 +112,47 @@ function analyze(config, changed) {
 			} else incomplete.add(`${at(tag)} unresolved or unsupported ${tag.getText()}`);
 			if (source) {
 				source.edges.push(edge);
+				if (target) edge.dest.parents.push(source);
 				transfers.add(expr);
 			} else if (target) starts.push(edge);
 		}
 
 		// Nested callbacks can capture inputs. Nested components get their own scan.
-		function visit(node) {
-			if (node !== fn.body && (ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node))
-				&& node.name && components.has(symbol(node.name))) return;
-			if (ts.isVariableDeclaration(node) && node.initializer && ts.isIdentifier(node.name)
-				&& node.parent.flags & ts.NodeFlags.Const) {
-				const source = origin(node.initializer);
+		function walkBody(visit) {
+			walk(fn.body, node => {
+				if ((ts.isFunctionDeclaration(node) || ts.isVariableDeclaration(node))
+					&& node.name && components.has(symbol(node.name))) return false;
+				visit(node);
+			});
+		}
+
+		// A callback can capture a const declared later. Propagate aliases in binding order.
+		const aliases = new Map();
+		walkBody(node => {
+			if (!ts.isVariableDeclaration(node) || !node.initializer || !ts.isIdentifier(node.name)
+				|| !(node.parent.flags & ts.NodeFlags.Const)) return;
+			const expr = node.initializer;
+			if (ts.isIdentifier(expr)) {
+				const id = symbol(expr);
+				if (!aliases.has(id)) aliases.set(id, []);
+				aliases.get(id).push(node);
+			} else {
+				const source = origin(expr);
 				if (source) {
 					bindings.set(symbol(node.name), source);
-					transfers.add(node.initializer);
+					transfers.add(expr);
 				}
 			}
+		});
+		// Map iteration includes newly bound aliases.
+		for (const [id, source] of bindings) {
+			for (const alias of aliases.get(id) ?? []) {
+				bindings.set(symbol(alias.name), source);
+				transfers.add(alias.initializer);
+			}
+		}
+
+		walkBody(node => {
 			if (ts.isJsxSpreadAttribute(node)) {
 				component.spread = true;
 				incomplete.add(`${at(node)} unsupported spread`);
@@ -136,25 +166,41 @@ function analyze(config, changed) {
 					source.reads.push(at(node) + (parent === fn ? "" : " " + parent.name.getText()));
 				}
 			}
-			ts.forEachChild(node, visit);
-		}
-		visit(fn.body);
+		});
+	}
+
+	// Before touching a selected file, follow only inputs that can reach one.
+	const matches = node => selected.includes(name(node.getSourceFile()));
+	const upstream = new Set(selected.length ? inputs.filter(source => matches(source.component.fn)) : []);
+	for (const source of upstream) {
+		for (const parent of source.parents) upstream.add(parent);
 	}
 
 	const paths = [];
+	// Charge for each copied prefix, even if it never produces a path.
+	const limit = 8192;
+	let remaining = limit;
+
 	const reached = new Set();
-	function follow(edge, path, seen, touches) {
+	function follow(edge, path, seen, touches, readCount = 0) {
 		const { node, to, dest } = edge;
+		if (remaining < 0) return;
+		const relevant = !selected.length || touches || matches(node) || (dest && matches(dest.component.fn));
+		if (!relevant && !upstream.has(dest)) return;
+		readCount += dest?.reads.length ?? 0;
+		remaining -= path.length + 1 + readCount;
+		if (remaining < 0) {
+			incomplete.add(`Traversal truncated at ${at(node)} (budget of ${limit} steps and reads)`);
+			return;
+		}
 		const column = node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).character + 1;
 		const step = { at: at(node), column, to, reads: dest?.reads ?? [] };
 		const next = [...path, step];
-		const relevant = touches || selected.includes(name(node.getSourceFile()))
-			|| (dest && selected.includes(name(dest.component.fn.getSourceFile())));
 		if (dest) reached.add(dest);
 		const cycle = dest && seen.has(dest);
 		if (cycle) incomplete.add(`${at(node)} cycle at ${to}`);
 		if (cycle || !dest?.edges.length) {
-			if (selected.length && !relevant) return;
+			if (!relevant) return;
 			if (next.length < 2 && !(dest?.component.spread && !step.reads.length)) return;
 			if (!cycle && !step.reads.length) {
 				step.unknown = dest ? at(dest.component.fn) + " no observed read" : "unresolved component";
@@ -164,7 +210,10 @@ function analyze(config, changed) {
 			return;
 		}
 		seen.add(dest);
-		for (const child of dest.edges) follow(child, next, seen, relevant);
+		for (const child of dest.edges) {
+			if (remaining < 0) break;
+			follow(child, next, seen, relevant, readCount);
+		}
 		seen.delete(dest);
 	}
 	function fromInput(source) {

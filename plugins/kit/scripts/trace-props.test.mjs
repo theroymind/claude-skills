@@ -17,7 +17,7 @@ function fixture(t) {
 
 function run(cwd, ...files) {
 	return spawnSync(process.execPath, [join(import.meta.dirname, "trace-props.mjs"), "tsconfig.json", ...files],
-		{ cwd, encoding: "utf8" });
+		{ cwd, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 });
 }
 
 function trace(cwd, ...files) {
@@ -100,4 +100,71 @@ test("configuration and compiler failures cannot look clean", t => {
 	const refs = fixture(t);
 	writeFileSync(join(refs, "tsconfig.json"), '{"files":[],"references":[{"path":"./lib"}]}');
 	assert.match(run(refs).stderr, /project references/);
+});
+
+for (const [config, diagnostic] of [
+	[{ files: ["Direct.tsx", "Missing.tsx"] }, /Missing\.tsx/],
+	[{ compilerOptions: { jsx: "preserve", jsxFactory: "1" } }, /jsxFactory/],
+]) {
+	test(`rejects invalid project with ${diagnostic}`, t => {
+		const cwd = fixture(t);
+		writeFileSync(join(cwd, "tsconfig.json"), JSON.stringify(config));
+		const result = run(cwd);
+		assert.equal(result.status, 1);
+		assert.equal(result.stdout, "");
+		assert.match(result.stderr, diagnostic);
+	});
+}
+
+test("a render helper captures a later const through another alias", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Later.tsx"), `
+function Leaf({ onAction }) { return <button onClick={onAction} />; }
+function Later({ onSave }) {
+  function renderButton() {
+    const action = save;
+    return <Leaf onAction={action} />;
+  }
+  const save = onSave;
+  return renderButton();
+}
+function Caller() { return <Later onSave={() => {}} />; }
+`);
+	const { paths, incomplete } = trace(cwd, "Later.tsx");
+	assert.deepEqual(incomplete, []);
+	assert.deepEqual(paths.map(path => path.map(step => step.to)), [["Later.onSave", "Leaf.onAction"]]);
+	assert.deepEqual(paths[0][0].reads, []);
+	assert.deepEqual(paths[0][1].reads, ["Later.tsx:2 onClick"]);
+});
+
+test("a named function expression has one input per prop", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Named.tsx"), `
+function Leaf({ action }) { return <button onClick={action} />; }
+const Named = function Named({ save }) { return <Leaf action={save} />; };
+function Caller() { return <Named save={() => {}} />; }
+`);
+	const { paths } = trace(cwd, "Named.tsx");
+	assert.deepEqual(paths.map(path => path.map(step => step.at)), [["Named.tsx:4", "Named.tsx:3"]]);
+});
+
+test("repeated renders retain complete paths within a budget and skip unrelated branches", t => {
+	const cwd = fixture(t);
+	const levels = Array.from({ length: 10 }, (_, i) =>
+		`function L${i}({ v }) { return <><L${i + 1} v={v}/><L${i + 1} v={v}/></>; }`);
+	writeFileSync(join(cwd, "Cascade.tsx"), [
+		"function Entry() { return <L0 v='yes' />; }", ...levels,
+		"function L10({ v }) { return <>{v}</>; }",
+	].join("\n"));
+	const { paths, incomplete } = trace(cwd, "Cascade.tsx");
+	assert.match(incomplete.join("\n"), /truncated/);
+	assert.ok(paths.length > 0 && paths.length < 1024);
+	assert.ok(paths.every(path => path.length === 11 && path.at(-1).reads[0] === "Cascade.tsx:12"));
+	assert.equal(new Set(paths.map(path => JSON.stringify(path))).size, paths.length);
+	const filtered = trace(cwd, "List.tsx");
+	assert.deepEqual(filtered.paths.map(path => path.map(step => step.at)), [
+		["App.tsx:5", "Workspace.tsx:9"],
+		["App.tsx:5", "Workspace.tsx:10"],
+	]);
+	assert.deepEqual(filtered.incomplete, []);
 });
