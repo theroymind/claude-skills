@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T17:39:49Z
+updated_at: 2026-12-18T17:55:45Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -38,7 +38,7 @@ The [roadmap](../../frontend-quality-handoff.md#roadmap) puts generation and mai
 14. [Test asynchronous behaviour and shortcut cleanup](tasks/test-composer-async.md) in `dbe945a`. Sixteen tests caught eight isolated regressions and exposed three bugs in the rewrite. The [dependency comparison](tasks/test-composer-async.md#what-exhaustive-deps-adds) supports keeping lint separate from the behaviour tests.
 15. [Test accessible names and keyboard operation](tasks/test-composer-accessibility.md) in `6758efe`. Thirteen Chrome tests caught 14 isolated regressions. The rewrite now names both pickers and returns focus on Escape. The [Oxlint comparison](tasks/test-composer-accessibility.md#what-oxlint-found) identified a missed Tab stop and warnings on working controls.
 
-The [hook ordering, list identity and malformed data experiments](portability-audit.md#highest-value-gaps) are paused. Retain the composer regression tests and keep defaults stable during the generation comparison.
+The [hook ordering, list identity and malformed data experiments](portability-audit.md#highest-value-gaps) are paused. Retain the composer regression tests and keep scan defaults stable during the generation comparison.
 
 Keep the advisory command separate. The [original sample](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) includes a useful delegation and an unrelated edit rule crossing the same panel. Neither path length nor a prop count decides ownership.
 

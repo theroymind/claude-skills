@@ -4,20 +4,21 @@ status: completed
 feature: frontend-lint-defaults
 scope: medium
 review: pending
-depends_on: [assess-template-rules]
-summary: "Apply the recorded decisions and test both permissive and strict project policies."
+depends_on: [audit-frontend-diagnostics]
+summary: "Apply the audit’s rule recommendations, record deviations and test permissive and strict project policies."
 created_at: 2026-12-18T17:45:29Z
 updated_at: 2026-12-18T19:04:29Z
 ---
 
-# Revise the optional Oxlint template
+# Apply the audit to the optional Oxlint template
 
 ## Description
 
-Apply the documented rule decisions to the optional template. Use disposable projects to exercise the defaults and explicit project restrictions. Review severity changes because some verification tests rely on a project choosing stricter rules.
+Apply the portability audit’s recommendation for each of the 16 template rules and write it in the decision record. A deviation from the audit needs a failing example and a valid alternative. Use disposable projects to exercise the defaults and explicit project restrictions. Review severity changes because some verification tests rely on a project choosing stricter rules.
 
 ## Files
 
+- docs/features/frontend-lint-defaults/rule-decisions.md
 - plugins/kit/templates/oxlint/.oxlintrc.json
 - plugins/kit/templates/oxlint/kit-lint/rules.test.mjs
 - plugins/kit/scripts/frontend-comparison.test.mjs
@@ -27,12 +28,12 @@ Apply the documented rule decisions to the optional template. Use disposable pro
 
 ## Acceptance criteria
 
-- [x] The template matches the disposition recorded for every rule.
-- [x] Each valid alternative produces its recorded result under the new settings.
-- [x] Each failing example produces the documented result under the selected policy.
+- [x] The decision record gives all 16 template rules a severity or removal with a reason.
+- [x] Each deviation from the audit cites a failing example and a valid alternative.
+- [x] The template matches the recorded decision for every rule.
+- [x] Each cited example produces its recorded result under the new settings.
 - [x] An explicit project error still blocks the same example after the default changes.
 - [x] Adoption instructions preserve existing rules, required checks and local exceptions.
-- [x] Typed lint stays optional.
 - [x] All configuration changes stay inside the template and disposable test projects.
 
 ## Evidence

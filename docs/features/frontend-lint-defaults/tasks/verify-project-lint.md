@@ -7,7 +7,7 @@ review: pending
 depends_on: [retire-scan-guesses, revise-oxlint-template]
 summary: "Compare wrapper diagnostics and exit codes with direct lint after both changes."
 created_at: 2026-12-18T17:45:29Z
-updated_at: 2026-12-18T17:48:30Z
+updated_at: 2026-12-18T17:55:45Z
 ---
 
 # Verify independent project lint
@@ -32,3 +32,4 @@ Run the wrapper and standalone lint against the same disposable projects. Reuse 
 - [ ] A project without the optional template can still run its required checks.
 - [ ] Required compiler, test and build failures still block verification independently.
 - [ ] The report links each result to its command and records coverage gaps.
+- [ ] The decision record identifies which diagnostics changed a review decision and where evidence is missing.

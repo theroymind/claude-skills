@@ -4,7 +4,7 @@
 
 ## Start here
 
-**Planning complete.** Eric approved the [generation](features/frontend-generation/frontend-generation.md) and [lint defaults](features/frontend-lint-defaults/frontend-lint-defaults.md) specs in `1ab2285` and all 14 new tasks. The [roadmap](#roadmap) includes four existing tasks for a total of 18 across stages 1–5. Implementation and paid runs require separate instructions.
+**Plan revised.** Eric approved the [generation](features/frontend-generation/frontend-generation.md) and [lint defaults](features/frontend-lint-defaults/frontend-lint-defaults.md) specs in `1ab2285`. On 18 December he asked for five changes. React leads and Vue is paired. The guidance revision is written before the unfamiliar case exists. A pilot replaces the editor rehearsal. All three conditions run in one batch. The diagnostics stage applies the audit. The [roadmap](#roadmap) has 14 tasks across stages 1–5. Implementation and paid runs require separate instructions.
 
 Work directly on local `master` in `~/Development/claude-skills`. Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` first. Use this checkout’s skills and scripts. Follow the [Herdr instructions](../plugins/kit/references/herdr.md) when delegating. No new worktrees, pushes, paid evaluations or changes to installed skills or downstream projects.
 
@@ -13,10 +13,10 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 | Stage | Done | Tasks | Evidence to record |
 |---|---|---|---|
 | 1 · Verify inputs and scoring | 3/3 | [Audit results](features/kit-installation-audit/audit.md) · [Test recipe pages](features/frontend-generation/tasks/test-recipe-pages.md) · [Require working behaviour](features/frontend-generation/tasks/grade-frontend-builds.md) | Which rules ran and which broken samples failed. |
-| 2 · Rehearse with the editor | 0/3 | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test changes](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, diffs and Eric’s judgment on familiar changes. |
-| 3 · Establish a baseline | 1/4 | [Vue case](features/frontend-generation/tasks/build-vue-transfer-case.md) · [React case](features/frontend-generation/tasks/build-react-transfer-case.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) · [Record baseline](features/frontend-generation/tasks/measure-generation-baseline.md) | Current kit versus no kit in each framework, including failures. |
-| 4 · Simplify and compare | 2/4 | [Shorten guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) · [Repeat](features/frontend-generation/tasks/repeat-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs. Keep initial output separate from review fixes. |
-| 5 · Adjust diagnostics | 1/4 | [Assess defaults](features/frontend-lint-defaults/tasks/assess-template-rules.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Revise template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
+| 2 · Revise guidance blind | 2/2 | [Revise guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) | Both guidance commits, made before the unfamiliar case exists. |
+| 3 · Build and pilot the case | 3/4 | [React case](features/frontend-generation/tasks/build-react-transfer-case.md) · [Pilot](features/frontend-generation/tasks/pilot-transfer-case.md) · [Vue counterpart](features/frontend-generation/tasks/pair-vue-transfer-case.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) | Whether the case can expose a structural mistake. Eric’s reading of the pilot builds. Run count and decision rule. |
+| 4 · Run and compare | 0/2 | [Run three conditions](features/frontend-generation/tasks/run-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs in React, then Vue. Keep initial output separate from review fixes. |
+| 5 · Adjust diagnostics | 1/3 | [Apply audit to template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
 | Later · Compare models | Deferred | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) · [Plan](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Hold guidance fixed. Confirm cases and cost separately. |
 
 **Installation audit complete.** The [audit](features/kit-installation-audit/audit.md) in `94d1ea2` and `48fbeae` found older UI and review skills in both installations. Codex’s exact build and Claude’s active selection remain unknown. Record available instructions separately from confirmed reads. Both skills prefer a project rule even when stale. A documented override survived unchanged. Only TypeScript caught the planted assignment error (`TS2322`).
@@ -34,6 +34,8 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 **Vue counterpart.** The [paired replays](features/frontend-generation/tasks/pair-vue-transfer-case.md#verification) matched on 48 orders per framework. Both rejected a disconnected control, changes to unaffected stations and an incorrect request with a correct preview. The [Vue setup](../plugins/kit/evals/build-ui-transfer-vue/README.md) records the extra project checks and isolation limits. See `git show ':/Ticket: pair-vue-transfer-case'`.
 
 **Where to start.** Eric passed the [assisted reading](features/frontend-generation/tasks/pilot-transfer-case.md#guided-reading) for both builds at `23ebbd2`. The [comparison plan](features/frontend-generation/tasks/freeze-generation-comparison.md) is ready to freeze. Recheck isolation in the actual harness. The scan change waits for the comparison. Paid runs still need agreement on cases and cost.
+
+**React and Vue.** React is the current priority. It gets the case, the pilot and the runs first, and its results decide adoption. Vue uses the same request, follow-ups and browser checks. A Vue regression named in the frozen plan blocks adoption.
 
 **How to update progress.** Tick each task criterion as evidence arrives. When a task finishes, update the stage count here and link its result and commit. Record missing evidence and outstanding hand checks. Keep private traces and unseen requests out of the handoff.
 
@@ -59,16 +61,16 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 **Why the verdict changed.** At `85da5f8`, the [starting recipe scaffold](../plugins/kit/evals/build-ui-new-surface/scaffold.sh) passed all ten file regexes while both requested pages returned `null`. Those individual assertions accounted for 16 of 23 scored weight units. No full evaluation ran. The [meal planner](../plugins/kit/evals/build-ui-status-notice/case.yaml) has the same limitation. Keep its historical scores separate from executable evidence.
 
-**Paused.** Keep the composer suites as regression tests. Pause the [standalone hook, list identity and malformed data experiments](features/frontend-diagnostics/portability-audit.md#highest-value-gaps). Exercise those risks through relevant interactions. Hold the scan fixed during the comparison. The comparison projects do not use the optional template.
+**Paused.** Keep the composer suites as regression tests. Pause the [standalone hook, list identity and malformed data experiments](features/frontend-diagnostics/portability-audit.md#highest-value-gaps). Exercise those risks through relevant interactions. Hold scan defaults fixed during the comparison. The template can change because no comparison project uses it.
 
 ### Prompt for a fresh session
 
 ```text
 Continue kit’s frontend maintainability work in ~/Development/claude-skills on local master. Check Git status, worktrees and recent commits first.
 
-Read “Start here”, “Roadmap” and “Next steps” in docs/frontend-quality-handoff.md. Check the linked feature and task notes for status, dependencies and open decisions. Reuse the installation audit results and editor tasks. Resume the current planning or implementation step only within the user’s request.
+Read “Start here”, “Roadmap” and “Next steps” in docs/frontend-quality-handoff.md. Check the linked feature and task notes for status, dependencies and open decisions. Reuse the installation audit results. Resume the current planning or implementation step only within the user’s request.
 
-Measure the cost of an unfamiliar edit. Keep the editor rehearsal separate from the Vue and React comparison. Preserve the baseline before changing generation guidance. Keep project verification independent, typed lint optional and prop tracing standalone.
+Measure the cost of an unfamiliar edit. React leads and Vue is paired. Commit the guidance revision before the unfamiliar case exists. Keep the pilot separate from the comparison. Keep project verification independent, typed lint optional and prop tracing standalone.
 
 Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. No new worktrees, pushes, paid evaluations, installed skill changes or downstream edits.
 ```

@@ -5,7 +5,7 @@ feature: frontend-generation
 scope: medium
 review: pending
 depends_on: [simplify-ui-guidance]
-summary: "Check hook selection and project lint for Vue, React and plain JavaScript."
+summary: "Check rule selection and project lint for Vue, React and plain JavaScript."
 created_at: 2026-12-18T17:45:29Z
 updated_at: 2026-12-18T19:10:27Z
 ---
@@ -14,14 +14,14 @@ updated_at: 2026-12-18T19:10:27Z
 
 ## Description
 
-Apply the shared standard before choosing framework guidance for each file. A filename starting with `use` can identify a Vue composable or an unrelated utility. Review rule selection because direct UI work and review both load project overrides.
+Apply the shared standard before choosing framework guidance for each file. A filename starting with `use` can identify a Vue composable or an unrelated utility. Keep the rule selection controls outside the transfer case, which does not exist yet. Review rule selection because direct UI work and review both load project overrides.
 
 ## Files
 
 - plugins/kit/rules/tsx.md
 - plugins/kit/skills/ui/SKILL.md
 - plugins/kit/skills/review/SKILL.md
-- [Selection controls](../../../../plugins/kit/evals/sources/rule-selection/)
+- plugins/kit/evals/sources/rule-selection/
 
 ## Acceptance criteria
 
@@ -31,7 +31,7 @@ Apply the shared standard before choosing framework guidance for each file. A fi
 - [x] A deliberate project override keeps precedence.
 - [x] UI and review require available project lint for Vue and JavaScript even outside scan coverage.
 - [x] The same controls exercise direct UI work and review.
-- [x] The guidance change preserves the scanner and delivery gates at `d9f531e`. The optional template has its own revision.
+- [x] The scanner and delivery gates match the current kit condition.
 
 ## Evidence
 

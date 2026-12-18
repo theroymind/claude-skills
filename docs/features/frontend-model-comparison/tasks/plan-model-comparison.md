@@ -4,17 +4,17 @@ status: todo
 feature: frontend-model-comparison
 scope: small
 review: none
-depends_on: [assess-generated-editor]
+depends_on: [compare-generation-results]
 summary: "Prepare an offline comparison plan and get a decision before any model runs."
 created_at: 2026-12-18T03:26:47Z
-updated_at: 2026-12-18T03:26:47Z
+updated_at: 2026-12-18T17:55:45Z
 ---
 
 # Freeze the comparison and its budget
 
 ## Description
 
-Use the editor evidence and [installation audit](../../kit-installation-audit/audit.md) to define comparable runs. Include a held-out example and account for judge costs. This plan needs Eric’s decision and no code review. Do not invoke the model runner.
+Use the generation comparison and [installation audit](../../kit-installation-audit/audit.md) to define comparable runs. Include a held-out example and account for judge costs. This plan needs Eric’s decision and no code review. Do not invoke the model runner.
 
 ## Files
 

@@ -4,17 +4,17 @@ status: completed
 feature: frontend-generation
 scope: large
 review: pending
-depends_on: [measure-generation-baseline]
-summary: "Put portable behaviour in the standard and use project examples before designing a change."
+depends_on: []
+summary: "Put portable behaviour in the standard and use project examples, before the unfamiliar case exists."
 created_at: 2026-12-18T17:45:29Z
 updated_at: 2026-12-18T19:03:47Z
 ---
 
-# Shorten shared UI guidance
+# Revise shared UI guidance
 
 ## Description
 
-Use the pre-change checkout to consolidate ownership, composition and behaviour in the frontend engineering standard. Keep the hidden follow-up out of the examples. Review the shared guidance because build and review must agree on justified abstractions.
+Consolidate ownership, composition and behaviour in the frontend engineering standard. Work from problems already recorded: the same examples repeat across files, and only the React rule holds the behaviour requirements. Write the revision before the unfamiliar case exists, so no comparison result can shape it. Review the shared guidance because build and review must agree on justified abstractions.
 
 ## Files
 
@@ -33,8 +33,8 @@ Use the pre-change checkout to consolidate ownership, composition and behaviour 
 - [x] The standard covers failed loads, empty states, duplicate writes, stale responses, cleanup and accessible controls.
 - [x] Walkthroughs preserve the five decisions recorded in the frontend guidance feature.
 - [x] A simple interaction passes the walkthrough without a provider.
-- [x] Repeated examples link to one explanation without revealing the unfamiliar case.
-- [x] The comparison records the reduction in shared instructions from the baseline.
+- [x] Each repeated example links to one explanation.
+- [x] The task record names the last commit before the first guidance edit and the change in shared instruction length.
 
 ## Verification
 

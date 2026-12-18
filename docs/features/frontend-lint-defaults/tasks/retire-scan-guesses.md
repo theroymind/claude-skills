@@ -7,14 +7,14 @@ review: pending
 depends_on: [compare-generation-results, align-scan-review]
 summary: "Remove standalone mode alerts and extra flag guesses while keeping stronger evidence."
 created_at: 2026-12-18T17:45:29Z
-updated_at: 2026-12-18T17:48:30Z
+updated_at: 2026-12-18T17:55:45Z
 ---
 
 # Retire two scan heuristics
 
 ## Description
 
-Remove standalone mode alerts and the extra `with*` and `no*` prefix guesses from the advisory scan. Keep the independent rule for `show*` and `hide*` flags. Review overlapping rules because removing one detector can silence another.
+Remove standalone mode alerts and the extra `with*` and `no*` prefix guesses from the advisory scan. Keep the independent rule for `show*` and `hide*` flags. Wait for the generation comparison because UI runs the scan in every kit condition. Review overlapping rules because removing one detector can silence another.
 
 ## Files
 
