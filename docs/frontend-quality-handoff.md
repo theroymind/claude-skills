@@ -31,7 +31,9 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 **React pilot.** Both original builds and both follow-ups passed all 48 order checks in total. A deliberately duplicated calculation passed the original checks and failed after the change. Keep the case size and exclude both builds and the pilot prompt from comparison. See the [originals](../plugins/kit/evals/results-summaries/frontend-generation/pilot/README.md) and [evidence](../plugins/kit/evals/results-summaries/frontend-generation/pilot/SUMMARY.md) or run `git show 23ebbd2`.
 
-**Where to start.** Eric passed the [assisted reading](features/frontend-generation/tasks/pilot-transfer-case.md#guided-reading) for both builds at `23ebbd2`. The Vue counterpart is ready to build. The scan change waits for the comparison. Paid runs still need agreement on cases and cost.
+**Vue counterpart.** The [paired replays](features/frontend-generation/tasks/pair-vue-transfer-case.md#verification) matched on 48 orders per framework. Both rejected a disconnected control, changes to unaffected stations and an incorrect request with a correct preview. The [Vue setup](../plugins/kit/evals/build-ui-transfer-vue/README.md) records the extra project checks and isolation limits. See `git show ':/Ticket: pair-vue-transfer-case'`.
+
+**Where to start.** Eric passed the [assisted reading](features/frontend-generation/tasks/pilot-transfer-case.md#guided-reading) for both builds at `23ebbd2`. The [comparison plan](features/frontend-generation/tasks/freeze-generation-comparison.md) is ready to freeze. Recheck isolation in the actual harness. The scan change waits for the comparison. Paid runs still need agreement on cases and cost.
 
 **How to update progress.** Tick each task criterion as evidence arrives. When a task finishes, update the stage count here and link its result and commit. Record missing evidence and outstanding hand checks. Keep private traces and unseen requests out of the handoff.
 

@@ -1,19 +1,25 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { check } from "./browser.mjs";
 import { baseline, changes } from "./changes.mjs";
 
+const [framework = "react", ...extra] = process.argv.slice(2);
+assert.ok(["react", "vue"].includes(framework) && !extra.length, "Usage: node replay.mjs [react|vue]");
+const isVue = framework === "vue";
 const scratch = mkdtempSync(join(tmpdir(), "loom-"));
 process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
 const cwd = join(scratch, "project");
-const scaffold = join(import.meta.dirname, "../../build-ui-transfer-react/scaffold.sh");
+const scaffold = join(import.meta.dirname, `../../build-ui-transfer-${framework}/scaffold.sh`);
 execFileSync("sh", [scaffold, cwd]);
 
 const files = readdirSync(cwd, { recursive: true }).sort();
-assert.deepEqual(files, [
+assert.deepEqual(files, isVue ? [
+  "CLAUDE.md", "eslint.config.mjs", "package.json", "request.md", "src",
+  "src/Board.vue", "src/Button.vue", "src/main.ts", "tsconfig.json", "vite.config.mjs",
+] : [
   "CLAUDE.md", "package.json", "request.md", "src", "src/Board.tsx",
   "src/Button.tsx", "src/main.tsx", "tsconfig.json",
 ]);
@@ -26,19 +32,21 @@ console.log("Clean handoff", files);
 const tsc = execFileSync("which", ["tsc"], { encoding: "utf8" }).trim();
 const modules = dirname(dirname(dirname(realpathSync(tsc))));
 symlinkSync(modules, join(cwd, "node_modules"), "dir");
+const fixture = isVue ? "LoomStation.vue" : "Board.tsx";
 function compile(source) {
-  if (source) writeFileSync(join(cwd, "src/Board.tsx"), source);
+  if (source) writeFileSync(join(cwd, "src", fixture), source);
   execFileSync("npm", ["run", "check"], { cwd, stdio: "inherit" });
   execFileSync("npm", ["run", "build"], { cwd, stdio: "inherit" });
-  return readFileSync(join(cwd, "app.js"));
+  return readFileSync(join(cwd, isVue ? "dist/app.js" : "app.js"));
 }
 
 compile();
-const sample = readFileSync(join(import.meta.dirname, "Board.tsx"), "utf8");
+if (isVue) copyFileSync(join(import.meta.dirname, "Board.vue"), join(cwd, "src/Board.vue"));
+const sample = readFileSync(join(import.meta.dirname, fixture), "utf8");
 
 const before = await check(compile(sample), baseline);
 console.log("Working", JSON.stringify(before));
-const broken = sample.replace("onClick={order}", "onClick={() => {}}");
+const broken = sample.replace(isVue ? '@click="order"' : "onClick={order}", "");
 await assert.rejects(check(compile(broken), baseline), /order count Birch/);
 console.log("Rejected disconnected Order Birch");
 

@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "scripts": {
+    "check": "eslint src && vue-tsc --noEmit",
+    "build": "vite build"
+  },
+  "dependencies": { "vue": "3.5.47" },
+  "devDependencies": {
+    "@typescript-eslint/parser": "8.75.0",
+    "@vitejs/plugin-vue": "6.1.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-vue": "10.9.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.3",
+    "vue-eslint-parser": "10.5.1",
+    "vue-tsc": "3.4.1"
+  }
+}
