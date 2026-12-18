@@ -127,11 +127,24 @@ function analyze(config, changed) {
 		}
 	}
 
+	function transparent(expr) {
+		return ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression?.(expr);
+	}
+	function unwrap(expr) {
+		while (transparent(expr)) expr = expr.expression;
+		return expr;
+	}
+	function emitsChild(child) {
+		if (ts.isJsxExpression(child)) return !!child.expression;
+		// JSX preserves inline spaces but drops indentation on otherwise blank lines.
+		return !ts.isJsxText(child) || !/[\r\n]/.test(child.text) || /[^ \t\r\n]/.test(child.text);
+	}
 	function scan(component) {
 		const { fn } = component;
 		const param = fn.parameters[0]?.name;
 		const bindings = new Map();
 		const transfers = new Set();
+		const attributes = new Map();
 		component.forwards = [];
 		const bags = new Set();
 		const excluded = new Set(["key"]);
@@ -146,7 +159,11 @@ function analyze(config, changed) {
 				if (prop === "key") continue;
 				excluded.add(prop);
 				if (!prop || !ts.isIdentifier(part.name)) incomplete.add(`${at(part)} unsupported binding`);
-				else bindings.set(symbol(part.name), input(component, prop));
+				else {
+					const source = input(component, prop);
+					if (part.initializer) source.defaultReason = `${at(part)} default may replace ${prop}`;
+					bindings.set(symbol(part.name), source);
+				}
 			}
 		}
 		function origin(expr) {
@@ -156,7 +173,13 @@ function analyze(config, changed) {
 				return bindings.get(id);
 			}
 			if (ts.isPropertyAccessExpression(expr) && ts.isIdentifier(expr.expression)
-				&& bags.has(symbol(expr.expression)) && !excluded.has(expr.name.text)) return input(component, expr.name.text);
+				&& bags.has(symbol(expr.expression)) && !excluded.has(expr.name.text)) {
+				if (mutated.has(symbol(expr.expression))) {
+					incomplete.add(`${at(expr)} mutated props`);
+					return;
+				}
+				return input(component, expr.name.text);
+			}
 		}
 
 		const constants = new Map();
@@ -179,16 +202,19 @@ function analyze(config, changed) {
 			}
 			const active = new Set();
 			function spread(node, expr) {
+				// Recognizing the props object needs no expansion. Deferred keys still pay per input.
+				if (ts.isIdentifier(expr) && bags.has(symbol(expr)) && !mutated.has(symbol(expr))) {
+					bag = { node, order: ++order };
+					return;
+				}
 				if (!expand(node)) return dynamic(node);
 				if (active.has(expr)) return dynamic(node, "recursive spread");
 				if (active.size >= 64) return dynamic(node, "spread expansion truncated at depth 64");
 				active.add(expr);
-				if (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression?.(expr)) {
+				if (transparent(expr)) {
 					spread(node, expr.expression);
 				} else if (ts.isIdentifier(expr) && mutated.has(symbol(expr))) {
 					dynamic(node, "mutated spread");
-				} else if (ts.isIdentifier(expr) && bags.has(symbol(expr))) {
-					bag = { node, order: ++order };
 				} else if (ts.isIdentifier(expr) && constants.has(symbol(expr))) {
 					spread(node, constants.get(symbol(expr)));
 				} else if (ts.isObjectLiteralExpression(expr)) {
@@ -200,6 +226,10 @@ function analyze(config, changed) {
 						if (ts.isSpreadAssignment(member)) spread(node, member.expression);
 						else if (ts.isShorthandPropertyAssignment(member)) write(node, member.name.text, member.name);
 						else if (member.name?.text !== undefined) write(node, member.name.text, member.initializer);
+						else if (member.name && ts.isComputedPropertyName(member.name)
+							&& (ts.isStringLiteralLike(member.name.expression) || ts.isNumericLiteral(member.name.expression))) {
+							write(node, member.name.expression.text, member.initializer);
+						}
 						else dynamic(member);
 					}
 				} else dynamic(node);
@@ -207,9 +237,14 @@ function analyze(config, changed) {
 			}
 			for (const attr of attrs.properties) {
 				if (ts.isJsxSpreadAttribute(attr)) spread(attr, attr.expression);
+				else if (attr.name.getText() === "key") attributes.set(attr, { target: attrs.parent.tagName.getText() + ".key" });
 				else write(attr, attr.name.getText(), attr.initializer?.expression);
 			}
 
+			const opening = attrs.parent;
+			if (ts.isJsxOpeningElement(opening) && opening.parent.children.some(emitsChild)) {
+				write(opening, "children");
+			}
 			return { writes, bag, unknown };
 		}
 
@@ -221,12 +256,9 @@ function analyze(config, changed) {
 			function connect(prop, { node, order, source }, override) {
 				const later = unknown?.order > order ? unknown : override;
 				const possible = later && `${at(later.node)} spread may override ${prop}`;
+				if (ts.isJsxAttribute(node)) attributes.set(node, { target: tag.getText() + "." + prop, possible });
 				if (native) {
-					if (!source) return;
-					const read = at(node) + " " + prop;
-					source.uses.push({ node, target: tag.text + "." + prop, possible });
-					if (possible) source.possibleReads.push({ read, reason: possible });
-					else source.reads.push(read);
+					if (source) read(source, node, tag.text + "." + prop, possible);
 					return;
 				}
 				const edge = { node, attrs, caller: component, to: (target?.name ?? tag.getText()) + "." + prop, possible };
@@ -240,13 +272,18 @@ function analyze(config, changed) {
 				} else if (target) starts.push(edge);
 			}
 			for (const [prop, value] of writes) {
+				// Emitted children block earlier writes without introducing a synthetic attribute site.
+				if (value.node === attrs.parent) continue;
 				const later = bag?.order > value.order && !excluded.has(prop);
-				if (later && value.source?.prop === prop) continue;
-				connect(prop, value, later ? bag : undefined);
+				if (later && value.source?.prop === prop) {
+					// The bag repeats a known value. Keep its site even if deferred expansion runs out.
+					connect(prop, { ...bag, source: value.source });
+				} else connect(prop, value, later ? bag : undefined);
 			}
 			if (bag) component.forwards.push(source => {
 				const { prop } = source;
-				if (excluded.has(prop) || writes.get(prop)?.order > bag.order) return;
+				const write = writes.get(prop);
+				if (excluded.has(prop) || write?.order > bag.order || write?.source === source) return;
 				connect(prop, { ...bag, source });
 			});
 		}
@@ -269,12 +306,16 @@ function analyze(config, changed) {
 			if (ts.isDeleteExpression(node)) target = node.expression;
 			if (ts.isPostfixUnaryExpression(node) || (ts.isPrefixUnaryExpression(node)
 				&& [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator))) target = node.operand;
-			if (target && (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target))
-				&& ts.isIdentifier(target.expression)) mutated.add(symbol(target.expression));
+			if (target) {
+				target = unwrap(target);
+				if (node.operatorToken?.kind === ts.SyntaxKind.EqualsToken) transfers.add(target);
+				if (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target)) target = unwrap(target.expression);
+				if (ts.isIdentifier(target)) mutated.add(symbol(target));
+			}
 			if (!ts.isVariableDeclaration(node) || !node.initializer || !ts.isIdentifier(node.name)
 				|| !(node.parent.flags & ts.NodeFlags.Const)) return;
-			const expr = node.initializer;
-			constants.set(symbol(node.name), expr);
+			const expr = unwrap(node.initializer);
+			constants.set(symbol(node.name), node.initializer);
 			if (ts.isIdentifier(expr)) {
 				const id = symbol(expr);
 				if (!aliases.has(id)) aliases.set(id, []);
@@ -283,8 +324,11 @@ function analyze(config, changed) {
 		});
 		// A direct write through any simple alias invalidates the whole object across this component.
 		for (const id of mutated) {
-			const expr = constants.get(id);
-			if (expr && ts.isIdentifier(expr)) mutated.add(symbol(expr));
+			if (bindings.delete(id)) incomplete.add(`${at(fn)} mutated binding ${id.name}`);
+			if (constants.has(id)) {
+				const expr = unwrap(constants.get(id));
+				if (ts.isIdentifier(expr)) mutated.add(symbol(expr));
+			}
 			for (const alias of aliases.get(id) ?? []) mutated.add(symbol(alias.name));
 		}
 		for (const id of bags) {
@@ -302,10 +346,16 @@ function analyze(config, changed) {
 		for (const [id, source] of bindings) {
 			for (const alias of aliases.get(id) ?? []) {
 				bindings.set(symbol(alias.name), source);
-				transfers.add(alias.initializer);
+				transfers.add(unwrap(alias.initializer));
 			}
 		}
 
+		function read(source, node, target, possible) {
+			const label = at(node) + (target ? " " + target.split(".").at(-1) : "");
+			source.uses.push({ node, target, possible });
+			if (possible) source.possibleReads.push({ read: label, reason: possible });
+			else source.reads.push(label);
+		}
 		walkBody(node => {
 			if (ts.isJsxAttributes(node)) recordAttributes(node);
 		});
@@ -315,9 +365,8 @@ function analyze(config, changed) {
 				if (source && node.parent.name !== node) {
 					let parent = node.parent;
 					while (parent !== fn && !ts.isJsxAttribute(parent)) parent = parent.parent;
-					source.reads.push(at(node) + (parent === fn ? "" : " " + parent.name.getText()));
-					const target = parent === fn ? undefined : parent.parent.parent.tagName.getText() + "." + parent.name.getText();
-					source.uses.push({ node, target });
+					const attr = attributes.get(parent);
+					read(source, node, attr?.target, attr?.possible);
 				}
 			}
 		});
@@ -337,6 +386,7 @@ function analyze(config, changed) {
 	const reached = new Set();
 	function follow(edge, path, seen, touches, readCount = 0, possible = edge.possible) {
 		const { node, to, dest } = edge;
+		possible ??= dest?.defaultReason;
 		if (remaining < 0) return;
 		const relevant = !selected.length || touches || matches(node) || (dest && matches(dest.component.fn));
 		if (!relevant && !upstream.has(dest)) return;
@@ -445,20 +495,37 @@ function review({ incomplete, paths, sites, bindings }) {
 		lines.push(...incomplete.filter(issue => /truncated|excluded, missing or unsupported/.test(issue)));
 	}
 	lines.push("Omit --review for JSON with every path, site, binding and diagnostic.");
+	if (!paths.length) return lines.join("\n");
 	const where = item => item.at + ":" + item.column;
 	const context = item => item.guards.map(g => ` [${g.when} ${g.text} @ ${where(g)}]`).join("");
 	const usesOf = step => bindings[step.binding]?.uses ?? [];
-	const guardsOf = path => JSON.stringify(path.map(step => sites[step.site]?.guards));
-	lines.push("", "Consumers (one use per group)");
+	const conditions = item => item?.guards.map(g => [g.text, g.when]);
+	const guardsOf = path => JSON.stringify(path.map(step => conditions(sites[step.site])));
+	function sampleUses(uses) {
+		if (uses.length <= 4) return uses;
+		const variants = new Map();
+		for (const use of uses) {
+			const key = JSON.stringify([Boolean(use.possible), conditions(use)]);
+			if (!variants.has(key)) variants.set(key, use);
+			if (variants.size === 4) break;
+		}
+		return [...new Set([...variants.values(), ...uses.slice(0, 4)])].slice(0, 4);
+	}
+	const consumers = new Map();
 	for (const [path] of groups.values()) {
 		const last = path.at(-1);
 		const uses = usesOf(last);
-		const [use] = uses;
+		const use = uses.find(item => item.target) ?? uses[0];
 		const status = last.unknown ? "unresolved" : last.possible || use?.possible ? "possible" : "confirmed";
 		const place = (use ?? last).at.split("/").at(-1);
 		const summary = last.unknown ?? use?.target ?? use?.text;
-		lines.push(`${last.to} · ${status} · ${place} ${summary}${uses.length > 1 ? " +" + (uses.length - 1) : ""}`);
+		const line = `${last.to} · ${status} · ${place} ${summary}${uses.length > 1 ? " +" + (uses.length - 1) : ""}`;
+		const key = last.binding === undefined ? path : [last.binding, line].join(":");
+		if (!consumers.has(key)) consumers.set(key, { line, count: 0 });
+		consumers.get(key).count++;
 	}
+	lines.push("", "Consumers (one sample use each)");
+	for (const { line, count } of consumers.values()) lines.push(count > 1 ? line + " · " + count + " routes" : line);
 	lines.push("", "Details");
 	function transfer(step) {
 		const site = sites[step.site];
@@ -477,13 +544,8 @@ function review({ incomplete, paths, sites, bindings }) {
 		lines.push("", `${last.to} (${status})`);
 		for (const step of path.toReversed()) {
 			const uses = usesOf(step);
-			const sample = uses.slice(0, 4);
-			if (uses.length > 4) {
-				const different = uses.find(use => use.possible !== uses[0].possible || context(use) !== context(uses[0]));
-				if (different && !sample.includes(different)) sample[3] = different;
-			}
-			for (const use of sample) {
-				const reason = step.possible ?? use.possible;
+			for (const use of sampleUses(uses)) {
+				const reason = use.possible ?? step.possible;
 				const label = reason ? "possible, " + reason : "confirmed";
 				const text = use.target ? use.target + " " + use.text : use.text;
 				lines.push(`  ${step.to} ${label} @ ${where(use)} ${text}${context(use)}`);

@@ -52,6 +52,7 @@ test("middle filter preserves callers, aliases and separate local reads", t => {
 		],
 	]);
 	assert.deepEqual(trace(cwd, "Direct.tsx").paths, []);
+	assert.doesNotMatch(review(cwd, "Direct.tsx"), /Consumers|Details/);
 	assert.match(review(cwd, "Workspace.tsx"), /Workspace.tsx:8.*currentUserId === "me"/);
 });
 
@@ -84,7 +85,7 @@ function Card({free, order}) { return !busy && !free && <button onClick={() => o
 test("consumer index precedes details and a late guarded render stays visible", t => {
 	const cwd = fixture(t);
 	writeFileSync(join(cwd, "Grid.tsx"), `
-function Start() { return <>${"<Tile id={value}/>".repeat(20)}{rare && <Tile id={special}/>}</> }
+function Start() { return <>${"{shown && <Tile id={value}/>} ".repeat(20)}{rare && <Tile id={special}/>}</> }
 function Tile({id}) { return <Cell item={id}/> }
 function Cell({item}) { return <>{item === active}</> }
 `);
@@ -99,12 +100,27 @@ test("same-line native reads retain distinct columns and late guards", t => {
 	const cwd = fixture(t);
 	writeFileSync(join(cwd, "Keys.tsx"), `
 function Row({save}) { return <Keys press={save}/> }
-function Keys({press}) { return <>${"<button onClick={press}/>".repeat(8)}{fallback ?? <button onClick={press}/>}</> }
+function Keys({press}) { return <>${"{locked && <button onClick={press}/>} ".repeat(8)}{fallback ?? <button onClick={press}/>}</> }
 `);
 	const { paths, bindings } = trace(cwd, "Keys.tsx");
 	const uses = bindings[paths[0][1].binding].uses;
 	assert.equal(new Set(uses.map(use => use.column)).size, 9);
 	assert.match(review(cwd, "Keys.tsx"), /nullish fallback/);
+});
+
+test("consumer index counts route groups per binding and certainty without merging details", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Routes.tsx"), `
+function A({save}) { return <><End click={save}/><End click={save}/></> }
+function B({run}) { return <End click={run}/> }
+function C({go}) { return <End click={go} {...extra}/> }
+function End({click}) { return <button onClick={click}/> }
+`);
+	const [index, details] = review(cwd, "Routes.tsx").split("Details");
+	assert.equal(index.match(/End.click · confirmed/g)?.length, 1);
+	assert.match(index, /confirmed.*2 routes/);
+	assert.match(index, /End.click · possible/);
+	assert.equal(details.match(/→ End.click/g)?.length, 3);
 });
 
 test("same spelling in different scopes keeps separate consumers", t => {
@@ -115,6 +131,7 @@ function Relay({send}) { return <End click={send}/> }
 function End({click}) { return hidden || <button onClick={click}/> }
 `);
 	const output = review(cwd, "A.tsx", "B.tsx");
+	assert.equal(output.split("Details")[0].match(/End.click · confirmed/g)?.length, 2);
 	assert.equal(output.match(/button.onClick.*falsy.*hidden/g)?.length, 2);
 	assert.doesNotMatch(output, /Workspace/);
 });
@@ -189,6 +206,78 @@ function End(props) { return <><button {...props} {...dynamic} />
 	assert.match(review(cwd, "Order.tsx"), /possible.*spread may override/);
 });
 
+test("emitted children and computed literals replace earlier writes", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Children.tsx"), `
+function App() { return <Rail children="old"/> }
+function Rail(props) { return <>
+  <End {...props}>new</End>
+  <End {...{children: props.children}}>{null}</End>
+  <End {...{title: props.children, ["title"]: "new"}}/>
+  <End {...props}>
+    {/* empty */}
+  </End>
+  <End {...props}> </End>
+</> }
+function End({children, title}) { return <p>{children}{title}</p> }
+`);
+	const { paths, incomplete } = trace(cwd, "Children.tsx");
+	assert.deepEqual(paths.map(path => path[1].at), ["Children.tsx:7"]);
+	assert.deepEqual(incomplete, []);
+});
+
+test("defaulted inputs stay possible through later hops", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Default.tsx"), `
+function App() { return <><Shell action={undefined}/><Shell action={act}/></> }
+function Shell({action = fallback}) { return <Mid run={action}/> }
+function Mid({run}) { return <End perform={run}/> }
+function End({perform}) { return <button onClick={perform}/> }
+`);
+	const { paths } = trace(cwd, "Default.tsx");
+	assert.equal(paths.length, 2);
+	for (const path of paths) {
+		assert.match(path[2].possible, /default/);
+		assert.deepEqual(path[2].reads, []);
+	}
+	assert.match(review(cwd, "Default.tsx"), /End.perform · possible/);
+});
+
+test("writes invalidate rest properties, reassigned parameters and wrapped aliases", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Writes.tsx"), `
+function App() { return <Start save={act}/> }
+function Start({save}) { return <Relay save={save}/> }
+function Relay({...rest}) { rest.save = other; return <End {...{click: rest.save}}/> }
+function Reset(props) { props = other; return <End {...props}/> }
+function Copy({save}) { const a = {save}; const b = (a); const c = b as Props; c.save = other; return <End {...a}/> }
+function End({click, save}) { return <button onClick={click || save}/> }
+`);
+	const { paths, incomplete } = trace(cwd, "Writes.tsx");
+	assert.deepEqual(paths.map(path => path.at(-1).to), ["Relay.save"]);
+	assert.deepEqual(paths[0][1].reads, []);
+	for (const line of [4, 5, 6]) assert.ok(incomplete.some(issue => issue.startsWith("Writes.tsx:" + line + " mutated")));
+});
+
+test("callback references retain only viable targets and local override reasons", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Handlers.tsx"), `
+function Relay({save}) { return <><Card save={save} {...unknown}/><Card save={save}/></> }
+function Card({save}) { return <>
+  <button onClick={() => save()} {...{onClick: other}}/>
+  <button onClick={() => save()} {...extra}/>
+</> }
+`);
+	const { bindings, paths } = trace(cwd, "Handlers.tsx");
+	const uses = bindings[paths[0][1].binding].uses;
+	assert.deepEqual(uses.map(use => use.target), [undefined, "button.onClick"]);
+	assert.match(uses[1].possible, /Handlers.tsx:5/);
+	const output = review(cwd, "Handlers.tsx");
+	assert.match(output, /Card.save · possible.*button.onClick/);
+	assert.doesNotMatch(output, /Card.save · confirmed/);
+	for (const line of [2, 5]) assert.ok(output.includes("Handlers.tsx:" + line + " spread may override"));
+});
+
 test("aliases preserve shorthand identity and unsupported spreads keep the known prefix", t => {
 	const cwd = fixture(t);
 	writeFileSync(join(cwd, "Alias.tsx"), `
@@ -250,7 +339,14 @@ function Expand(props) {
   ${copies.join("\n")}
   return <><Leaf {...cycle}/><Leaf {...a20}/></>;
 }`);
-	const { incomplete } = trace(cwd, "Expand.tsx");
+	for (const name of ["Early.tsx", "Known.tsx"]) writeFileSync(join(cwd, name), `
+export {};
+function App() { return <Relay click={act}/> }
+function Relay(props) { return <Leaf click={props.click} {...props}/> }
+function Leaf({click}) { return <button onClick={click}/> }
+`);
+	const { paths, incomplete } = trace(cwd, "Early.tsx", "Known.tsx");
+	assert.deepEqual(paths.map(path => path[1].reads), [["Early.tsx:5 onClick"], ["Known.tsx:5 onClick"]]);
 	assert.match(incomplete.join("\n"), /recursive spread/);
 	assert.match(incomplete.join("\n"), /spread expansion truncated/);
 });

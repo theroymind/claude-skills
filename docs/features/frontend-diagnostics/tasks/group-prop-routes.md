@@ -3,11 +3,11 @@ type: task
 status: completed
 feature: frontend-diagnostics
 scope: large
-review: pending
+review: done
 depends_on: [resolve-prop-spreads]
 summary: "Lead with the consumer and show distinct sites, guards and reads for each route."
 created_at: 2026-12-18T05:40:30Z
-updated_at: 2026-12-18T05:50:40Z
+updated_at: 2026-12-18T06:03:21Z
 ---
 
 # Make the decision easy to find
@@ -23,4 +23,8 @@ updated_at: 2026-12-18T05:50:40Z
 
 At the initial implementation, all 19 tracer tests passed with the pinned tools. The prop fixture passed typecheck. The [CLI guide](../../../../plugins/kit/evals/sources/prop-tracing/README.md) explains the new view and machine output. The ThreadPanel index shows the native handler and author comparison within its four rows. Before the rewrite the two mute routes share a group with separate Sidebar sites. A later guarded render among twenty identical calls and a ninth guarded button on one line remain visible. Check the JSON for all matching sites.
 
-Two extra probes need review before the verdict. An explicit child can replace a spread children value and an undefined argument can trigger a default parameter.
+## Independent review
+
+In the first sample, twenty copies of one condition at different columns could hide a different guard. Sample by condition and polarity, keeping coordinates for inspection. The original repros now show both shown and admin on the transfers and locked and canEdit on reads. A possible read retains its own override reason alongside a different one on the transfer. An empty view has no empty sections.
+
+The reworked index lists the author comparison once for three routes and Button.onClick once for six. The details keep the route groups. See [spread repairs](resolve-prop-spreads.md#independent-review) for displaced inputs. All 24 tracer tests passed, including both render orders in the truncation control.
