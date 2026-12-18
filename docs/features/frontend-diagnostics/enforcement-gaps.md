@@ -1,14 +1,16 @@
 # Which checks can replace manual inspection?
 
-**Fix the fallback’s false clean reports first. Keep both overlapping checks.** Test a stricter promise audit separately before asking adopters to make it a gate. These are experiments with the [pinned tools](comparison.md#reproduce-the-composer-measurements) in temporary directories. No project config, gate, hook or workflow changed.
+**Updated 18 December.** Eric retired the no-Node requirement. [Oxlint now runs the advisory pass](tasks/replace-shell-scan.md). The first two experiments below show why a project command alone cannot establish coverage. The next experiment is a separate [promise audit](#3-detect-discarded-promises-without-banning-every-void).
 
 ## 1. Make incomplete shell scans visible
 
+Historical baseline at `8a06b96`. Use that revision to repeat the shell commands below.
+
 On macOS with `PATH=/bin:/usr/bin`, three files each comparing `mode` with `'grid'` produced three `repeated-switch` candidates. With spaces in the names they produced **zero** despite a three-file summary. A mode-000 file containing an enum reported no candidates in one file. Restoring read permission restored the enum. A missing path printed the no-files message. The scanner returned success throughout. An independent command printing on both streams and exiting 7 still reached the caller.
 
-[scan.sh](../../../plugins/kit/scripts/scan.sh) reads individual files with a quoted name but feeds the cross-file check through whitespace-delimited `xargs`. Failure in discovery or grep can disappear behind a successful pipeline. Filtering by extension also means zero eligible files can be legitimate.
+The former `scan.sh` reads individual files with a quoted name but feeds the cross-file check through whitespace-delimited `xargs`. Failure in discovery or grep can disappear behind a successful pipeline. Filtering by extension also means zero eligible files can be legitimate.
 
-**Recommended repair.** Keep the existing shell-only invocation. Read each file by a quoted path for the cross-file check as well. Collect counters without splitting a pathname or parsing it at a colon. Separate no matches from actual read errors and surface discovery failures. Count completed files, intentional exclusions and failed inputs. Report partial coverage with reasons and retain candidates from good inputs. Test mixed inputs, spaces, tabs, quotes, leading dashes, colons, denied reads and traversal errors. Either support embedded newlines end to end or explicitly signal that limitation. Keep the advisory pass from masking or skipping the project command. Running a single parser for all signals would lose the no-Node fallback.
+**Resolution.** The [runner](../../../plugins/kit/scripts/scan.mjs) passes literal paths to Oxlint, checks per-file completion and retains good diagnostics after partial failure. Repeated branches now require a common local binding. Three unrelated comparisons across three files should stay clear, regardless of the filenames.
 
 To reproduce, create a new temporary directory with `kit` set to the absolute checkout plugin directory. Use an unprivileged account. The last wrapper command deliberately exits 7.
 
@@ -41,7 +43,7 @@ Both `enum` and `non-null` have syntax coverage in the [template](../../../plugi
 | Add a top-level enum and nested debugger | Normal discovery reports the top-level enum and the nested debugger. Forcing the root config reports both enums and misses the debugger. Both runs check three files. |
 | Disable the enum rule inline | A single file with an enum passes with 16 rules reported. Review intentional project exceptions separately. |
 
-**Recommendation.** Keep both checks for arbitrary lint. For projects seeking deduplication, trial a project-owned adapter against a pinned Oxlint version. Record the exact working directory, command, version, file selection, config scopes, exclusions, rule settings, completion and raw diagnostics on the same revision. Compare intended files with the selected list. Test a planted failure per candidate rule in each distinct config scope in a disposable copy. A selection preview and a planted failure can expose a gap but cannot attest execution on every clean file. Require per-file evidence of the active rule and completion from the actual run before suppressing the corresponding fallback. Until then group matching diagnostics for presentation. Never force the root config to manufacture agreement.
+**Project coverage.** The advisory config now runs both rules independently. Keep both checks for arbitrary project lint. For projects seeking deduplication, trial a project-owned adapter against a pinned Oxlint version. Record the exact working directory, command, version, file selection, config scopes, exclusions, rule settings, completion and raw diagnostics on the same revision. Compare intended files with the selected list. Test a planted failure per candidate rule in each distinct config scope in a disposable copy. A selection preview and a planted failure can expose a gap but cannot attest execution on every clean file. Require per-file evidence of the active rule and completion from the actual run before suppressing the corresponding fallback. Until then group matching diagnostics for presentation. Never force the root config to manufacture agreement.
 
 Reproduce in a fresh template copy under `$scratch` with the pinned binaries on PATH. Run in order without errexit. The two runs after appending debugger should fail with different reports.
 
@@ -112,7 +114,7 @@ Run `oxlint --type-aware -D typescript/no-floating-promises -f json src`, then w
 
 ## 4. Other mechanical work
 
-Use the [17-check inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) to prioritize the next small experiments. Preserve ordinary project lint and typecheck as independent checks.
+The [advisory migration](tasks/replace-shell-scan.md) implements the local cases below. Cross-file bindings and imported types remain open. Use the [17-check inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) to prioritize the next small experiments. Preserve ordinary project lint and typecheck as independent checks.
 
 1. Test the binding returned by React `useState` against the actual provider value. The reworked composer’s [remaining setter](../../../plugins/kit/evals/sources/composer/after/src/thread/ThreadComposerProvider.tsx#L9) is a useful signal. Compare with an action merely named `setX` and a context holding a different object. A local rule can establish the raw setter exposure. Whether the public API should expose a named action remains a design decision.
 2. Extend local component input analysis to literal boolean aliases. Keep imported, merged and shadowed type controls from the [comparison](comparison.md#six-boolean-cases) and the [calibration](tasks/calibrate-frontend-lint.md). Check aliases on actual component inputs. A whole-record search regresses the unrelated data case.

@@ -10,6 +10,8 @@ The product is **kit**, used across Eric’s personal and professional projects.
 
 ### Where we left off
 
+**Advisory scan migrated to Oxlint.** Eric retired the shell-only requirement. [Results and reproduction](features/frontend-diagnostics/tasks/replace-shell-scan.md) cover the 16 default signals, optional declaration inventory and file coverage. The wrapper still runs independent project lint when scan prerequisites are missing. The next validation experiment is [stricter promise diagnostics](features/frontend-diagnostics/enforcement-gaps.md#3-detect-discarded-promises-without-banning-every-void).
+
 **Tracer revision and independent review complete through `af1953e`.** [Read the evidence](../plugins/kit/evals/results-summaries/revised-prop-traces.md) before deciding on routine integration. Recommend keeping [`--review`](../plugins/kit/evals/sources/prop-tracing/README.md) standalone for changed TSX files. Four ThreadPanel rows identify the unchanged edit check and native Close handler. Full output on the reworked tree has 22 index rows, 32 groups and 49 paths. One endpoint remains unresolved. A conditional object spread still escapes analysis. [Eric’s decision](features/frontend-diagnostics/tasks/reassess-prop-traces.md#decision-pending) remains open.
 
 **Architecture agreed on 18 December.** Eric accepted the [five recommendations](#agreed-architecture), recorded in `d5036d4`. Codex agents implemented each phase sequentially in Herdr on local master. The orchestrator verified the work and committed locally. [Comparison at f9ab8fb](features/frontend-diagnostics/comparison.md) is the historical baseline. [Feature and tasks](features/frontend-diagnostics/frontend-diagnostics.md#sequence) track current results.
@@ -44,11 +46,13 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 **`a218f6c` · [Enforcement assessment](features/frontend-diagnostics/enforcement-gaps.md).** File previews and root config do not prove which rules ran. Three spaced paths lost their repeated-switch reports. Denying read access to an enum file made the scan appear clean. Stricter floating promise checks find both unhandled typing requests but miss concise arrows. No defaults changed.
 
+**`94c10d2` · [Advisory Oxlint scan](features/frontend-diagnostics/tasks/replace-shell-scan.md).** All six toolbar cases now match the design verdicts. The 90-file scan went from 1,670 ms to 122 ms median and points at the actual provider value. Project lint retained 66 and zero errors. A missing tool, read failure or missing completion marker leaves the scan incomplete. The wrapper preserves the independent project command's status.
+
 ### Review and verification
 
 **Revision, `af1953e`.** Two independent Codex reviews found displaced inputs, mutated references, sampling and budget problems. The [spread repairs](features/frontend-diagnostics/tasks/resolve-prop-spreads.md#independent-review) and [guard repairs](features/frontend-diagnostics/tasks/group-prop-routes.md#independent-review) passed the reviewers’ original examples. The four-row panel index took 324 ms median against 321 ms for the previous JSON. [Measurements](../plugins/kit/evals/results-summaries/revised-prop-traces.md#coverage-and-cost-against-6b969b1) separate resolved reads, omitted direct wiring, unknowns, possible routes and total output.
 
-**Current verification.** All 53 selected script tests including 24 tracer tests, 114 plugin tests and five isolated command and hook-body checks passed without skips. The [test commands](#verify-enforcement) use scratch dependencies. Both composers, the tracer fixture and the independent comparison controls passed typecheck. Focused Oxlint and the diff check passed. The nine worktree tests remain excluded. No hosted CI, downstream usage, paid evaluation or routine tracer invocation.
+**Current verification.** All 61 selected script tests including 24 tracer tests, 114 plugin tests and five isolated command and hook-body checks passed without skips. The [test commands](#verify-enforcement) use scratch dependencies. Both composers and the tracer fixture passed typecheck. The earlier tracer revision also checked the independent comparison controls. Focused Oxlint and the diff check passed. The nine worktree tests remain excluded. No hosted CI, downstream usage, paid evaluation or routine tracer invocation.
 
 **Original review through `6b969b1`.** Two independent Codex reviewers examined correctness, structure, performance and the five frontend decisions. All reported issues received fixes and regression checks.
 
@@ -61,7 +65,7 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 ### Next steps
 
 1. **Get Eric’s verdict on the revised evidence.** [Options and recommendation](../plugins/kit/evals/results-summaries/revised-prop-traces.md#decision-for-eric). Keep routine use pending. The reviewer decides responsibility.
-2. **Fix false clean reports in the shell fallback first.** [Ranked experiments](features/frontend-diagnostics/enforcement-gaps.md) reproduced lost evidence with spaces and unreadable files. Keep both overlapping checks. File selection and aggregate counts cannot establish per-file rule execution. Trial stricter promise handling separately. Concise arrows with explicit `void` still escape both typed checks. Preserve shell-only use and project lint without kit-lint.
+2. **Trial stricter promise handling as warnings.** [Ranked experiments](features/frontend-diagnostics/enforcement-gaps.md) show that concise callbacks with explicit `void` escape both typed checks. Include caught rejections and intentionally handled work as controls. Keep typed lint opt-in. Preserve independent project lint and typecheck.
 3. **Return to the roadmap after diagnostics.** The landing-retry and frontend-guidance features still have separate reviews pending. The editor fixture needs a new start instruction. The installation audit and paid evaluation remain deferred. Keep the five confirmed design decisions and the independent project compiler.
 
 ### Roadmap
@@ -83,7 +87,7 @@ Keep the roadmap and task notes current. Link each finished feature to its resul
 
 > Continue the frontend quality initiative directly on local `master` in `~/Development/claude-skills`. Check Git state first. Use this checkout’s skills and scripts. Read `docs/frontend-quality-handoff.md`, `plugins/kit/references/frontend-engineering.md`, the feature, comparison and tasks in `docs/features/frontend-diagnostics/`, and the coverage inventory in `plugins/kit/templates/oxlint/README.md`.
 >
-> The [tracer revision](../plugins/kit/evals/results-summaries/revised-prop-traces.md) and [enforcement assessment](features/frontend-diagnostics/enforcement-gaps.md) are ready. Keep integration pending Eric’s decision. Next tackle false clean shell results with whitespace and unreadable paths. Use the [next steps](#next-steps) to plan subsequent work. Orchestrate one implementation agent per phase in Herdr, sequentially on master. No new worktrees. Verify and commit locally, keeping notes current. Bring new architectural choices to Eric. Leave installed skills, downstream projects and the editor fixture untouched. No pushes or paid calls.
+> The [tracer revision](../plugins/kit/evals/results-summaries/revised-prop-traces.md) and [enforcement assessment](features/frontend-diagnostics/enforcement-gaps.md) are ready. Keep integration pending Eric’s decision. The [Oxlint migration](features/frontend-diagnostics/tasks/replace-shell-scan.md) replaces the shell scan. Next trial stricter promise diagnostics separately. Use the [next steps](#next-steps) to plan subsequent work. Orchestrate one implementation agent per phase in Herdr, sequentially on master. No new worktrees. Verify and commit locally, keeping notes current. Bring new architectural choices to Eric. Leave installed skills, downstream projects and the editor fixture untouched. No pushes or paid calls.
 
 ### Generation and review walkthrough
 
@@ -160,7 +164,7 @@ An earlier local eval reported missing dependencies and registry access problems
 
 #### Five isolated cases
 
-Each disposable repository contains one `Draft.tsx` in the TypeScript project. The test runs `npm run --silent typecheck -- --listFiles`, `npm run --silent lint -- -f json Draft.tsx` and [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh) with that lint command after `--`. It compares the scan with standalone [scan.sh](../plugins/kit/scripts/scan.sh). The scan exited **0** every time.
+Each disposable repository contains one `Draft.tsx` in the TypeScript project. The test runs `npm run --silent typecheck -- --listFiles`, `npm run --silent lint -- -f json Draft.tsx` and [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh) with that lint command after `--`. It compares the scan with the former standalone `scan.sh`. The scan exited **0** every time.
 
 | Case | Typecheck | Lint / wrapper | Advisory scan | Fixture hook / first landing after rebase |
 |---|---|---|---|---|
@@ -193,7 +197,7 @@ Separate controls used `oxlint-tsgolint@7.0.2008` alongside Oxlint in a temporar
 
 At `24395fe`, review skipped the scan when kit-lint ran. The [coverage inventory](../plugins/kit/templates/oxlint/README.md#scan-coverage) found 2 fully covered checks, 10 partially covered and 5 missing. The missing checks are `mode-prop`, `mirror-callback`, `setter-in-context`, `declarations` and `repeated-switch`.
 
-[Review](../plugins/kit/skills/review/SKILL.md) and [UI](../plugins/kit/skills/ui/SKILL.md) now use [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh). It runs the full [scan](../plugins/kit/scripts/scan.sh) first, then the optional project command after `--`. It preserves lint output and exit status. Distinct scan checks on one line survive. Review counts each pass separately, groups findings by cause and groups dismissals by reason.
+[Review](../plugins/kit/skills/review/SKILL.md) and [UI](../plugins/kit/skills/ui/SKILL.md) now use [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh). It runs the [advisory scan](../plugins/kit/scripts/scan.mjs) first, then the optional project command after `--`. It preserves lint output and exit status. Distinct scan checks on one line survive. Review counts each pass separately, groups findings by cause and groups dismissals by reason.
 
 The original [scan regression tests](../plugins/kit/templates/oxlint/README.md#test-scan-and-lint-together) originally passed with Node 26.15.0 and Oxlint 1.98.0. They cover lint violations, scan without kit-lint, passing lint with scan candidates, clean input and a broken config. The [enforcement command](#verify-enforcement) includes those tests.
 
@@ -219,17 +223,17 @@ Eric approved these choices on 18 December. Use built-ins for proven local check
 
 | Choice | Alternatives and decision | Evidence that would change the choice |
 |---|---|---|
-| How much shell scanning to keep | A permanent second implementation duplicates lint and reports 90 declaration counts. Requiring a parser everywhere would lose projects without Node. **Keep a reduced advisory fallback** for uncovered checks and environments. Retire duplicate text checks individually when an equivalent pass actually ran on the files. | Keep a fallback when a planted case still needs it. Retire noisy prompts such as raw totals once the reader has better evidence. |
+| How to run advisory checks | **Updated 18 December.** Eric retired the shell fallback. Use [Oxlint warnings](../plugins/kit/templates/oxlint/README.md#scan-coverage) and shared rules. Keep Bash for command orchestration. | Reassess individual rules against fixtures and real review feedback. |
 | Where typed analysis belongs | Plain lint plus `tsc` misses aliased prop roles. Typed Oxlint already checks unsafe assertions and floating promises. **Trial those rules separately and reserve a dedicated project command for custom questions** such as who receives `currentUserId`. A single custom TypeScript tool for all checks would reimplement working lint and exclude some JS projects. | Drop the extra command if symbol paths do not improve decisions enough to justify setup and runtime. Compare against reading the diff with lint alone. |
 | What can stop delivery | Instructions and an optional gate leave gaps. **Have adopting projects define one required verification command** covering typecheck where applicable, selected blocking lint and tests. Run that same command before commit and on gate retries. Use project CI or hooks for enforcement independent of the agent. Keep speculative ownership evidence advisory. | Projects select their required checks and exceptions. The existing landing marker remembers pending verification but cannot attest that the correct command ran. No new hook or landing policy has been approved. |
 
 #### Migration and remaining limits
 
-[Baseline](features/frontend-diagnostics/comparison.md), [current results](#implementation-results) and [task history](features/frontend-diagnostics/frontend-diagnostics.md#sequence) show what changed. The shell wrapper continues to run all 16 default signals. An arbitrary lint command cannot yet establish equivalent coverage for removing individual checks.
+[Baseline](features/frontend-diagnostics/comparison.md), [current results](#implementation-results) and [task history](features/frontend-diagnostics/frontend-diagnostics.md#sequence) show what changed. The [Node runner](../plugins/kit/scripts/scan.mjs) runs all 16 default signals through Oxlint. Its completion marker identifies files visited in this pass. It does not attest to every rule or to coverage by an arbitrary project command.
 
 **Integrate only proven coverage.** Verify rule enablement, files actually analyzed, versions and project exceptions before dropping overlap. A config file or exit 0 alone cannot establish this. Preserve raw project diagnostics and status. Report completed passes with counts, skipped optional checks, partial results with reasons and unavailable checks separately. Fail required commands on missing prerequisites. Group matching reports by cause. Validate the [revision](features/frontend-diagnostics/tasks/reassess-prop-traces.md) with Eric before routine use.
 
-**Portability and upkeep.** Bash, `sh` and ordinary Unix tools suffice for the current fallback. The text pass filters extensions, can split paths containing whitespace in `xargs` and masks some read errors. Report incomplete coverage where inputs cannot be established. Preserve independent project lint when kit-lint is absent. Without TypeScript, Oxlint syntax checks still work. Without either, use targeted text hints and inspection. Do not auto-install tools or treat a missing optional pass as a clean result. Test copied templates across Oxlint updates because the JS plugin interface can change. Budget for config selection, project references, library loading and memory before considering caching or a persistent service.
+**Portability and upkeep.** Provide Node 22+ and local Oxlint or a binary on PATH for frontend scanning. No automatic installs. Missing tools and partial coverage must stay visible. Preserve independent project lint without kit-lint. The advisory pass needs no TypeScript compiler. Git workflows need neither Node nor Oxlint. Test copied templates across Oxlint upgrades because the JS plugin interface can change.
 
 **Vue later.** Reuse the questions, evidence format and review criteria. Evaluate project Vue lint and typecheck first. Add paired single-file component fixtures and a Vue-aware parser for `<script setup>`, `defineProps`, template bindings, `v-bind`, slots and provide/inject. Map generated positions back to source. Mark dynamic flows unknown. Neither the current extension filter nor these TSX probes establish Vue template coverage.
 

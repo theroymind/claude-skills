@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T06:04:55Z
+updated_at: 2026-12-18T14:44:09Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -16,7 +16,7 @@ The original scan of the reworked composer produced 91 candidates, including 90 
 
 Diagnostics remain the first priority ahead of editor maintainability. The [comparison](comparison.md) and [inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) cover all 17 signals. The [first implementation and review](../../frontend-quality-handoff.md#review-and-verification) finished at `6b969b1`. Eric chose revision on 18 December. Project enforcement requires adoption of the [verification command](../../../plugins/kit/templates/oxlint/README.md#project-verification) and an independent CI job or hook.
 
-**Agreed with Eric on 18 December.** Keep the five [frontend decisions](../frontend-guidance/tasks/settle-composition-examples.md#discussion). Prefer built-in Oxlint rules and small custom syntax rules for local gaps. Keep a reduced advisory shell fallback. Retire overlaps only when the replacement ran on the relevant files. Run project typecheck independently. Use a single project-owned required command for selected checks. Use the project compiler for a standalone advisory TSX experiment. Integration needs a separate decision.
+**Agreed with Eric on 18 December.** Keep the five [frontend decisions](../frontend-guidance/tasks/settle-composition-examples.md#discussion). Prefer built-in Oxlint rules and small custom syntax rules for local gaps. Eric retired the shell fallback. Use the [advisory Oxlint pass](tasks/replace-shell-scan.md) for selected files. Keep project lint independent. Run project typecheck independently. Use a single project-owned required command for selected checks. Use the project compiler for a standalone advisory TSX experiment. Integration needs a separate decision.
 
 ## Sequence
 
@@ -27,7 +27,8 @@ Diagnostics remain the first priority ahead of editor maintainability. The [comp
 5. [Trace props](tasks/trace-forwarded-props.md) and [judge the paths](tasks/validate-prop-traces.md) against the diff and lint alone.
 6. [Resolve spreads](tasks/resolve-prop-spreads.md) and [group routes](tasks/group-prop-routes.md) around the decision a reviewer needs to see.
 7. [Reassessment](tasks/reassess-prop-traces.md) and [measured comparison](../../../plugins/kit/evals/results-summaries/revised-prop-traces.md) at `af1953e`. Keep routine integration open.
-8. [Assessment](tasks/assess-enforcement-gaps.md) and [ranked follow-ups](enforcement-gaps.md). Fix false clean shell reports first. Keep both overlapping checks and leave typed lint opt-in.
+8. [Assessment](tasks/assess-enforcement-gaps.md) and [ranked follow-ups](enforcement-gaps.md). Leave typed lint opt-in.
+9. [Replace shell scanning with Oxlint](tasks/replace-shell-scan.md). The next experiment is stricter promise handling, including concise callbacks.
 
 Keep the advisory command separate. The [original sample](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) includes a useful delegation and an unrelated edit rule crossing the same panel. Neither path length nor a prop count decides ownership.
 
@@ -37,7 +38,8 @@ Rewriting all scripts, imposing a Node dependency on Git workflows, mandatory pr
 
 ## Acceptance criteria
 
-- [x] Every existing scan check has a documented source of evidence and fallback.
+- [x] Every scan check has a documented source of evidence and limits.
+- [x] The advisory pass visits selected files or reports gaps, and project verification still runs.
 - [x] The reworked composer produces fewer declaration candidates while planted problems remain visible.
 - [x] Local lint retains real failures while clearing the reproduced conflicts.
 - [x] Each typed rule has measured benefits, costs, exceptions and a proposed severity.
