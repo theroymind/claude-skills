@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 const scripts = import.meta.dirname;
 const template = join(scripts, "../templates/oxlint");
@@ -23,4 +23,20 @@ export function check(cwd, file, ...args) {
 	const result = spawnSync("bash", [join(scripts, "check-frontend.sh"), file, ...args], options);
 	assert.ok(result.stdout.startsWith(scan), result.stderr || result.stdout);
 	return { scan, status: result.status, lint: result.stdout.slice(scan.length) + result.stderr };
+}
+
+export function compare(t, sources, ...flags) {
+	const cwd = project(t);
+	const files = Object.keys(sources);
+	for (const file of files) {
+		const path = join(cwd, "src", file);
+		mkdirSync(dirname(path), { recursive: true });
+		writeFileSync(path, sources[file] + "\n");
+	}
+	const { scan, lint, status } = check(cwd, "src", "--", "oxlint", "-f", "json", ...flags, "src");
+	assert.ok(scan.includes(` in ${files.length} files`), scan);
+	const { diagnostics, number_of_files } = JSON.parse(lint);
+	assert.equal(number_of_files, files.length);
+	assert.equal(status, diagnostics.length ? 1 : 0, lint);
+	return { cwd, scan, diagnostics };
 }

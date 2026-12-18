@@ -60,6 +60,16 @@ test("clean input completes both passes", (t) => {
 	assert.deepEqual(JSON.parse(lint).diagnostics, []);
 });
 
+test("a missing lint command preserves scan evidence and fails even on clean TSX", (t) => {
+	const cwd = project(t, false);
+	writeFileSync(join(cwd, "Clean.tsx"), "export default () => <>Save</>;\n");
+	const { scan, status, lint } = check(cwd, "Clean.tsx", "--", "./missing-lint");
+	assert.match(scan, /scan: no candidates in 1 files?\b/);
+	assert.ok(status > 0, lint);
+	assert.match(lint, /missing-lint/);
+	assert.doesNotMatch(lint, /"diagnostics"/);
+});
+
 test("a broken lint configuration also exits 1 but preserves the failure reason and full scan", (t) => {
 	const { scan, status, lint } = check(composerProject(t), composer, "--", "oxlint", "-f", "json", "-c", "missing.json", composer);
 	assert.equal(status, 1, lint);

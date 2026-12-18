@@ -10,13 +10,15 @@ The product is **kit**, used across Eric’s personal and professional projects.
 
 ### Where we left off
 
+**Diagnostics comparison complete locally.** [assign-frontend-checks](features/frontend-diagnostics/tasks/assign-frontend-checks.md) started from `387d23a`. Find the commit with `git log -1 --oneline --grep='^Ticket: assign-frontend-checks$'`. [Read the measurements](features/frontend-diagnostics/comparison.md) and [discuss the recommendation](#decisions-to-discuss-with-eric) before implementing replacements. All 21 script and 40 plugin tests passed.
+
 **Frontend guidance — [all five decisions confirmed](features/frontend-guidance/tasks/settle-composition-examples.md#discussion).** Readability alone can justify [`ForwardMessageComposer`](../plugins/kit/references/frontend-engineering.md#let-each-file-explain-its-own-decisions) while the dialog keeps its actions visible. [Judge forwarding by responsibility](../plugins/kit/references/frontend-engineering.md#judge-forwarding-by-responsibility). Prefer [compound parts over named slots](../plugins/kit/references/frontend-engineering.md#compose-dialog-regions-explicitly) even for a fixed dialog layout. Keep a button and shortcut wired to the same local Save action. [Scope shared controls to their editor](../plugins/kit/references/frontend-engineering.md#share-a-draft-across-independently-placed-parts). [Keep table columns easy to reorder](../plugins/kit/references/frontend-engineering.md#keep-related-changes-easy-to-see) and extract inline editing when it earns its own name.
 
 **[UI and review aligned](features/frontend-guidance/tasks/align-ui-and-review.md).** The [walkthrough](#generation-and-review-walkthrough) checks Save, contract approval and forwarding in both directions. The [lint audit](#composition-lint-audit) records false positives, missed problems and a diagnostic that recommends a provider even when direct wiring suffices.
 
 **Landing retries fixed in `f71c1c4` and integrated locally.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature reviews for landing retries and frontend guidance remain pending.
 
-**Still deferred.** [Editor maintainability](features/editor-maintainability/editor-maintainability.md) is next in the suggested order. Eric asked to leave the editor fixture and deterministic tooling for later. The installation audit and model comparison are also untouched.
+**Current priority.** [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) comes first among open features. Discuss the tool comparison with Eric before replacing the scanner or implementing a prop tracer. The editor fixture, installation audit and model comparison remain deferred.
 
 Both composer trees passed typecheck. The original report still needs a checkout, command and first diagnostic. The shipped Oxlint template uses no type-aware rules. Running the project compiler separately still depends on the project or agent. Scan candidates remain advisory.
 
@@ -24,14 +26,14 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 
 ### Roadmap
 
-The goal is readable code that stays easy to change. The landing fix protects the workflow. The editor follow-ups test the original design goal. Work in the order below by default. Only a task’s `depends_on` entries are prerequisites.
+The goal is readable code that stays easy to change. The landing fix protects the workflow. Improve deterministic checks before testing the design with editor follow-ups. The order below reflects priority. Check each task’s dependencies and pending decisions before starting.
 
 | Priority | Feature | Tasks in suggested order | Evidence to keep |
 |---|---|---|---|
 | 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · `f71c1c4` | [14 script and 40 plugin tests passed](#landing-retry-results). |
 | 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Examples confirmed](features/frontend-guidance/tasks/settle-composition-examples.md) · `4f546e2` · [UI and review aligned](features/frontend-guidance/tasks/align-ui-and-review.md) · `3b9d266` | [Manual walkthrough](#generation-and-review-walkthrough) and [lint audit](#composition-lint-audit). |
-| 3 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
-| 4 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Compare tools](features/frontend-diagnostics/tasks/assign-frontend-checks.md) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | Useful findings, false positives, misses and cost on both composer trees. |
+| 3 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Comparison complete](features/frontend-diagnostics/comparison.md) · [Discuss architecture](#decisions-to-discuss-with-eric) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | [17 checks](../plugins/kit/templates/oxlint/README.md#scan-coverage), false positives, misses and cost on both composer trees. |
+| 4 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
 | 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
 | 6 | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) | [Agree on inputs and cost](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare results](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Change one factor at a time and report held-out results separately. |
 
@@ -43,7 +45,7 @@ Keep the roadmap and task notes current. Link each finished feature to its resul
 >
 > Landing retries and UI alignment are complete locally. Preserve the five confirmed decisions. Start with a brief plan, explain meaningful changes and bring new architectural choices to me with concrete examples. Distinguish verified results from proposals. Keep the roadmap and handoff current.
 >
-> Keep the editor fixture and deterministic tooling deferred until requested. Leave installed skills, downstream projects and both task worktrees untouched. Make no paid model calls. Commit locally without pushing.
+> Diagnostics now precede editor maintainability. The comparison is complete. Discuss the recommended split, fallback and blocking policy before a scanner rewrite or prop tracer. Keep the editor fixture deferred. Leave installed skills, downstream projects and both task worktrees untouched. Make no paid model calls. Commit locally without pushing.
 
 ### Generation and review walkthrough
 
@@ -85,7 +87,7 @@ Run from the repository root with Bash, Git, Node 22+ and npm. The first run nee
 npm exec --yes --package=oxlint@1.98.0 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/*.test.mjs
 ```
 
-The script suite covers [five scan regressions](../plugins/kit/scripts/check-frontend.test.mjs), [five enforcement cases and four landing controls](../plugins/kit/scripts/frontend-enforcement.test.mjs). Both files share the [temporary project setup](../plugins/kit/scripts/frontend-fixture.mjs). Run the [plugin tests](../plugins/kit/templates/oxlint/kit-lint/rules.test.mjs) with `node --test kit-lint/rules.test.mjs` in a temporary template copy with Oxlint installed.
+The script suite covers [six wrapper regressions](../plugins/kit/scripts/check-frontend.test.mjs), [six comparisons](../plugins/kit/scripts/frontend-comparison.test.mjs) and [five enforcement cases and four landing controls](../plugins/kit/scripts/frontend-enforcement.test.mjs). All three use [temporary projects](../plugins/kit/scripts/frontend-fixture.mjs). The comparisons need access to the TypeScript package behind `tsc`. Run the [plugin tests](../plugins/kit/templates/oxlint/kit-lint/rules.test.mjs) with `node --test kit-lint/rules.test.mjs` in a temporary template copy with Oxlint installed.
 
 #### Landing retry results
 
@@ -152,33 +154,32 @@ For both trees, lint diagnostics matched standalone Oxlint and scan-only output 
 
 ### Which tool should do the work?
 
-**Recommendation for discussion.** Keep Git operations and command execution simple. Let the question determine how much of the source a check needs to understand.
+**Recommendation for discussion.** Use the [17-check inventory](../plugins/kit/templates/oxlint/README.md#scan-coverage) to move routine syntax checks into lint. Keep project typecheck and behaviour tests independent. Prototype a separate read-only TypeScript command only for questions where knowing the binding or consumer changes the answer. Keep Git operations and [the wrapper](../plugins/kit/scripts/check-frontend.sh) small. No production command, lint rule or configuration changed in this comparison.
 
-| Question | Starting point | Boundary |
+**Evidence.** The [six cases](features/frontend-diagnostics/comparison.md#six-boolean-cases) reproduce the earlier experiment at `d14ad84`. The scan missed three toolbar flags and flagged a comment and a data field. Lint missed the alias and flagged the data field. Resolving every boolean member still flagged the data field. Asking about a *known* component parameter distinguished all six and found imported props. Recognizing an arbitrary component and judging what its caller should own remain open.
+
+The [composer rerun](features/frontend-diagnostics/comparison.md#cost-on-both-composer-trees) reproduced 99 and 91 scan candidates. On the 90-file tree, lint took 84 ms, two extra typed rules brought it to 110 ms, a separate TypeScript member query took 251 ms and the scan took 1,802 ms. Typed lint found unchecked JSON even though ordinary lint and typecheck passed. The [effect comparison](features/frontend-diagnostics/comparison.md#effects) shows why neither built-in should automatically replace kit's rule.
+
+#### Decisions to discuss with Eric
+
+| Choice | Alternatives and recommendation | Evidence that would change the choice |
 |---|---|---|
-| Did the supplied checks pass on this worktree? | Git and a small shell driver such as [land.sh](../plugins/kit/scripts/land.sh) | Track outstanding verification explicitly. Keep this path usable in projects without Node. |
-| Did the compiler, tests or lint fail? | The project’s own commands | Preserve diagnostics and exit status. Report a broken or missing tool separately from a clean run. |
-| Is this syntax present in code? | Existing lint rules, then a small syntax rule when needed | Parse a file once per tool. Account for project exceptions. |
-| Does this value reach a control through unrelated components? | A read-only Node command using TypeScript project information | Resolve bindings, imports and aliases. Include local reads, source locations and unknowns. |
-| Did Save affect only the intended draft? | An executable interaction test | Observe the saved identity and values through the real controls. |
-| Does the abstraction earn its cost? | A reviewer and a reader using examples and a follow-up diff | Keep the architectural verdict with the reader. |
+| How much shell scanning to keep | A permanent second implementation duplicates lint and reports 90 declaration counts. Requiring a parser everywhere would lose projects without Node. **Keep a reduced advisory fallback** for uncovered checks and environments. Retire duplicate text checks individually when an equivalent pass actually ran on the files. | Keep a fallback when a planted case still needs it. Retire noisy prompts such as raw totals once the reader has better evidence. |
+| Where typed analysis belongs | Plain lint plus `tsc` misses aliased prop roles. Typed Oxlint already checks unsafe assertions and floating promises. **Trial those rules separately and reserve a dedicated project command for custom questions** such as who receives `currentUserId`. A single custom TypeScript tool for all checks would reimplement working lint and exclude some JS projects. | Drop the extra command if symbol paths do not improve decisions enough to justify setup and runtime. Compare against reading the diff with lint alone. |
+| What can stop delivery | Instructions and an optional gate leave gaps. **Have adopting projects define one required verification command** covering typecheck where applicable, selected blocking lint and tests. Run that same command before commit and on gate retries. Use project CI or hooks for enforcement independent of the agent. Keep speculative ownership evidence advisory. | Agree which checks and exceptions are project policy first. The existing landing marker remembers pending verification but cannot attest that the correct command ran. No new hook or landing policy has been approved. |
 
-**Small local experiment at `d14ad84`.** A disposable Git project held six TSX files. Each file went through the scanner’s `shape-flag` check, the template’s [no-flag-props](../plugins/kit/templates/oxlint/kit-lint/no-flag-props.mjs) rule with Oxlint 1.98.0 and a temporary TypeScript 5.9.3 probe. The probe inspected property signatures and resolved the member type. It did not infer whether a member was a component prop.
+#### Proposed migration
 
-| TSX input | Shell scan | Kit lint | TypeScript found a boolean member |
-|---|---|---|---|
-| `showToolbar: boolean` in component props | Flag | Flag | Yes |
-| `showToolbar:boolean` | Miss | Flag | Yes |
-| Line break after the colon | Miss | Flag | Yes |
-| Comment containing the same declaration | Flag | Clear | No |
-| `showToolbar: Visible` with `type Visible = boolean` | Miss | Miss | Yes |
-| Unrelated `ServerResponse` field in the TSX file | Flag | Flag | Yes |
+1. **Baseline complete.** [Fixtures and measurements](features/frontend-diagnostics/comparison.md) distinguish design verdicts, hits, gaps, tool failures and cost. Keep the [existing enforcement tests](#verify-enforcement) for the actual workflow.
+2. **Reduce noise and calibrate lint.** Start with [declarations](features/frontend-diagnostics/tasks/reduce-declaration-noise.md). Show related names and references when useful. Keep the setter and unrelated findings visible. Independently test narrower component inputs, real setter bindings, explicit app dependencies, colour contexts and direct versus shared handle repairs against the [conflicts](#composition-lint-audit). Prefer built-ins where they fit. Use small plugin rules for local gaps. Run candidate rules side by side before changing severity.
+3. **Measure typed checks separately.** Try the two typed Oxlint rules as opt-in evidence with pinned compatible binaries. Test real positives, exceptions and missing helpers. Keep the project's compiler authoritative. After discussion, [prototype the prop experiment](#proposed-experiment--trace-forwarded-props) outside the normal workflow. Resolve TypeScript from the owning project and build one program per relevant config. Scope displayed evidence to changed paths while loading surrounding files. A syntax-only `createSourceFile` walk like [standards-check.mjs](../standards-check.mjs) cannot follow imports.
+4. **Integrate only proven coverage.** Verify rule enablement, files actually analyzed, versions and project exceptions before dropping overlap. A config file or exit 0 alone cannot establish this. Preserve raw project diagnostics and status. Report completed passes with counts, skipped optional checks, partial results with reasons and unavailable checks separately. Fail required commands on missing prerequisites. Group matching reports by cause. Validate the [traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) with Eric before routine use.
 
-Text matching depends on formatting. Syntax distinguishes comments from declarations. Resolving a type handles the alias. Deciding whether the field controls UI still requires checking where it is used.
+**Portability and upkeep.** Keep Bash, `sh` and ordinary Unix tools sufficient for the current fallback. The text pass filters extensions, can split paths containing whitespace in `xargs` and masks some read errors. Report incomplete coverage where inputs cannot be established. Preserve independent project lint when kit-lint is absent. Without TypeScript, Oxlint syntax checks still work. Without either, use targeted text hints and inspection. Do not auto-install tools or treat a missing optional pass as a clean result. Test copied templates across Oxlint updates because the JS plugin interface can change. Budget for config selection, project references, library loading and memory before considering caching or a persistent service.
 
-The repository’s [standards check](../standards-check.mjs) already loads TypeScript from a project and walks one file. The proposed tracer needs the surrounding project too. It must resolve the consumer of a prop even when the diff only touches an intermediate component.
+**Vue later.** Reuse the questions, evidence format and review criteria. Evaluate project Vue lint and typecheck first. Add paired single-file component fixtures and a Vue-aware parser for `<script setup>`, `defineProps`, template bindings, `v-bind`, slots and provide/inject. Map generated positions back to source. Mark dynamic flows unknown. Neither the current extension filter nor these TSX probes establish Vue template coverage.
 
-Keep [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh) as the entry point for now. Preserve the existing scanner’s coverage in projects without kit-lint while comparing replacements on fixtures. Retire duplicate checks only after measuring the gaps. Keep the [prop tracer](#proposed-experiment--trace-forwarded-props) separate until it earns its setup and runtime cost. A switch from shell to JavaScript with the same regular expressions would retain the same blind spots.
+**Still judgment.** Test isolation and invalid writes through real controls. Ask the reviewer whether `onClose` belongs to the panel and `currentUserId` belongs with editing. Keep compound parts explicit even for fixed layouts. A reader can justify extracting the composer while keeping actions visible. Counts alone cannot choose an owner, provider or extraction. There is no evidence yet about agent compliance, downstream CI, editor usability or a tracer's precision.
 
 ## Research background
 
@@ -247,6 +248,8 @@ The probe could miss spreads, wrappers and aliases, and confuse unrelated declar
 
 ## Proposed experiment — trace forwarded props
 
+Await Eric’s [architecture discussion](#decisions-to-discuss-with-eric). The comparison queried a known function parameter only. No tracer exists.
+
 1. **Write fixtures first.** Extract a small TSX example with the mute callback crossing intermediate components. Include a renamed prop, an unrelated component with the same name, direct button wiring, and a component that actually uses the value. Use `currentUserId` as a calibration case. Include a component that reads a value for a key or class and also forwards it.
 2. **Build one read-only check.** Start with a Node script under `plugins/kit/scripts/` using the TypeScript compiler API. Document how it finds TypeScript in a project or fixture. Resolve imports and lexical bindings. Trace unchanged prop transfers. Record any local reads alongside the transfers so a key or class name cannot silently hide a path. Mark unsupported flows such as unresolved spreads as unknown. Analyse the surrounding project so a changed file can be the middle of a path.
 3. **Report evidence.** Emit a stable check name, file and line per hop, consumer, and any uncertainty. Show one path once. In normal use, prioritise new paths that touch the diff. Include a short remediation question such as “Could the owner place this control directly, or does it belong to a shared interaction?” Keep results advisory.
@@ -256,6 +259,8 @@ The probe could miss spreads, wrappers and aliases, and confuse unrelated declar
 **Done when** another session can run the check, reproduce one useful finding and one clean example, see its limitations, and explain what still needs judgment. No paid agent run is required to test this script.
 
 ## How the pieces would work together
+
+This describes a possible integration after validation. See [what blocks today](#what-blocks-the-workflow) for current behaviour.
 
 | Stage | What kit does | What proves it worked |
 |---|---|---|
