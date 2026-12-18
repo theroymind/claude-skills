@@ -1,6 +1,6 @@
 # Which checks can replace manual inspection?
 
-**Updated 18 December.** Eric retired the no-Node requirement. [Oxlint now runs the advisory pass](tasks/replace-shell-scan.md). The first two experiments below show why a project command alone cannot establish coverage. The next experiment is a separate [promise audit](#3-detect-discarded-promises-without-banning-every-void).
+**Updated 18 December.** Eric retired the no-Node requirement. [Oxlint now runs the advisory pass](tasks/replace-shell-scan.md). The first two experiments below show why a project command alone cannot establish coverage. The [completed promise audit](tasks/audit-promise-handling.md) compares lint with observable failure paths.
 
 ## 1. Make incomplete shell scans visible
 
@@ -81,7 +81,7 @@ On these [composer trees](../../../plugins/kit/evals/sources/composer/), run eac
 
 A failed typing request can escape. In contrast, [composerStore:115–133](../../../plugins/kit/evals/sources/composer/after/src/composer/state/composerStore.ts#L115) records a failed submission and retains the draft. The two extra submission sites after the rewrite need inspection before calling them errors. A handler can itself throw. Static form cannot establish that all failures have a policy.
 
-**Recommended trial.** Keep the current opt-in gate unchanged. Audit both typed rules with stricter floating-promise options as warnings in a disposable project. For the remaining concise arrows, compare a small syntax diagnostic for discarding a call in an expression body against requiring a block so the typed rule sees the statement. Equivalent calls already ending in `.catch(log)` are an important negative control. Avoid a blanket ban. A project choosing to block all intentional discards would need to agree on how to represent best-effort work and exceptions first.
+**[Combined trial](tasks/audit-promise-handling.md).** The stricter typed warnings caught both rejected typing requests. A syntax warning for concise callbacks and a rewrite to block bodies each surfaced four more composer sites. All four delegate to operations that catch request failures. A separate runtime control shows that a concise discard can still lose a rejection. Keep the current opt-in gate unchanged. Check how failure reaches the caller before recommending a repair.
 
 ### Controls
 

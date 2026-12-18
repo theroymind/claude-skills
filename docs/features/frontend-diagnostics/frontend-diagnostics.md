@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T14:44:09Z
+updated_at: 2026-12-18T14:59:40Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -28,7 +28,8 @@ Diagnostics remain the first priority ahead of editor maintainability. The [comp
 6. [Resolve spreads](tasks/resolve-prop-spreads.md) and [group routes](tasks/group-prop-routes.md) around the decision a reviewer needs to see.
 7. [Reassessment](tasks/reassess-prop-traces.md) and [measured comparison](../../../plugins/kit/evals/results-summaries/revised-prop-traces.md) at `af1953e`. Keep routine integration open.
 8. [Assessment](tasks/assess-enforcement-gaps.md) and [ranked follow-ups](enforcement-gaps.md). Leave typed lint opt-in.
-9. [Replace shell scanning with Oxlint](tasks/replace-shell-scan.md). The next experiment is stricter promise handling, including concise callbacks.
+9. [Replace shell scanning with Oxlint](tasks/replace-shell-scan.md).
+10. [Compare promise warnings with runtime failures](tasks/audit-promise-handling.md). Leave formatting and lint policy with each project.
 
 Keep the advisory command separate. The [original sample](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) includes a useful delegation and an unrelated edit rule crossing the same panel. Neither path length nor a prop count decides ownership.
 
@@ -47,4 +48,5 @@ Rewriting all scripts, imposing a Node dependency on Git workflows, mandatory pr
 - [x] One command reproduces a real forwarded path and a clean example.
 - [x] The revision preserves distinct sites, shows guards and qualifies spread evidence on real and synthetic cases.
 - [x] Remaining deterministic checks have a ranked assessment with repeatable evidence.
+- [x] Stricter promise checks have evidence for escaped rejections, existing handlers and unnecessary warnings.
 - [ ] Hand check: Eric judges whether the revised prop traces justify routine build or review use.
