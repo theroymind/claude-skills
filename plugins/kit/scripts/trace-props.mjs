@@ -71,7 +71,7 @@ function analyze(config, changed) {
 	const inputs = [];
 	function input(component, prop) {
 		if (!component.inputs.has(prop)) {
-			const binding = { component, prop, reads: [], edges: [], parents: [], incoming: false };
+			const binding = { component, prop, reads: [], possibleReads: [], edges: [], parents: [], incoming: false };
 			component.inputs.set(prop, binding);
 			inputs.push(binding);
 		}
@@ -79,42 +79,143 @@ function analyze(config, changed) {
 	}
 
 	const starts = [];
+	const limit = 8192;
+	let spreadBudget = limit;
+	function expand(node) {
+		if (--spreadBudget === -1) incomplete.add(`${at(node)} spread expansion truncated at ${limit}`);
+		return spreadBudget >= 0;
+	}
 	for (const component of new Set(components.values())) scan(component);
+
+	// Forward only observed names. Iteration includes inputs introduced by earlier spreads.
+	for (const source of inputs) {
+		for (const forward of source.component.forwards) {
+			if (!expand(source.component.fn)) break;
+			forward(source);
+		}
+	}
 
 	function scan(component) {
 		const { fn } = component;
 		const param = fn.parameters[0]?.name;
 		const bindings = new Map();
 		const transfers = new Set();
-		const props = param && ts.isIdentifier(param) ? symbol(param) : undefined;
+		component.forwards = [];
+		const bags = new Set();
+		const excluded = new Set(["key"]);
+		if (param && ts.isIdentifier(param)) bags.add(symbol(param));
 		if (param && ts.isObjectBindingPattern(param)) {
 			for (const part of param.elements) {
-				if (part.dotDotDotToken || !ts.isIdentifier(part.name)) continue;
-				bindings.set(symbol(part.name), input(component, (part.propertyName ?? part.name).text));
+				if (part.dotDotDotToken) {
+					if (!excluded.has(undefined)) bags.add(symbol(part.name));
+					continue;
+				}
+				const prop = (part.propertyName ?? part.name).text;
+				if (prop === "key") continue;
+				excluded.add(prop);
+				if (!prop || !ts.isIdentifier(part.name)) incomplete.add(`${at(part)} unsupported binding`);
+				else bindings.set(symbol(part.name), input(component, prop));
 			}
 		}
 		function origin(expr) {
-			if (ts.isIdentifier(expr)) return bindings.get(symbol(expr));
-			if (props && ts.isPropertyAccessExpression(expr) && ts.isIdentifier(expr.expression)
-				&& symbol(expr.expression) === props) return input(component, expr.name.text);
+			if (ts.isIdentifier(expr)) {
+				const id = ts.isShorthandPropertyAssignment(expr.parent)
+					? checker.getShorthandAssignmentValueSymbol(expr.parent) : symbol(expr);
+				return bindings.get(id);
+			}
+			if (ts.isPropertyAccessExpression(expr) && ts.isIdentifier(expr.expression)
+				&& bags.has(symbol(expr.expression)) && !excluded.has(expr.name.text)) return input(component, expr.name.text);
 		}
-		function recordAttribute(node) {
-			const tag = node.parent.parent.tagName;
-			if (ts.isIdentifier(tag) && /^[a-z]/.test(tag.text)) return;
-			const target = components.get(symbol(tag));
-			const prop = node.name.getText();
-			const expr = node.initializer?.expression;
-			const source = expr && origin(expr);
-			const edge = { node, to: (target?.name ?? tag.getText()) + "." + prop };
-			if (target) {
-				edge.dest = input(target, prop);
-				edge.dest.incoming = true;
-			} else incomplete.add(`${at(tag)} unresolved or unsupported ${tag.getText()}`);
-			if (source) {
-				source.edges.push(edge);
-				if (target) edge.dest.parents.push(source);
-				transfers.add(expr);
-			} else if (target) starts.push(edge);
+
+		const constants = new Map();
+		const mutated = new Set();
+		// A component has one props object (or its rest). Only the last copy of
+		// that object, last named write and last unknown spread can win a key.
+		function collectWrites(attrs) {
+			const writes = new Map();
+			let order = 0;
+			let bag, unknown;
+			function dynamic(node, reason = "unsupported spread") {
+				unknown = { node, order: ++order };
+				incomplete.add(`${at(node)} ${reason}`);
+			}
+			function write(node, prop, expr) {
+				if (prop === "key") return;
+				const source = expr && origin(expr);
+				if (source) transfers.add(expr);
+				writes.set(prop, { node, source, order: ++order });
+			}
+			const active = new Set();
+			function spread(node, expr) {
+				if (!expand(node)) return dynamic(node);
+				if (active.has(expr)) return dynamic(node, "recursive spread");
+				if (active.size >= 64) return dynamic(node, "spread expansion truncated at depth 64");
+				active.add(expr);
+				if (ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isSatisfiesExpression?.(expr)) {
+					spread(node, expr.expression);
+				} else if (ts.isIdentifier(expr) && mutated.has(symbol(expr))) {
+					dynamic(node, "mutated spread");
+				} else if (ts.isIdentifier(expr) && bags.has(symbol(expr))) {
+					bag = { node, order: ++order };
+				} else if (ts.isIdentifier(expr) && constants.has(symbol(expr))) {
+					spread(node, constants.get(symbol(expr)));
+				} else if (ts.isObjectLiteralExpression(expr)) {
+					for (const member of expr.properties) {
+						if (!expand(node)) {
+							dynamic(node);
+							break;
+						}
+						if (ts.isSpreadAssignment(member)) spread(node, member.expression);
+						else if (ts.isShorthandPropertyAssignment(member)) write(node, member.name.text, member.name);
+						else if (member.name?.text !== undefined) write(node, member.name.text, member.initializer);
+						else dynamic(member);
+					}
+				} else dynamic(node);
+				active.delete(expr);
+			}
+			for (const attr of attrs.properties) {
+				if (ts.isJsxSpreadAttribute(attr)) spread(attr, attr.expression);
+				else write(attr, attr.name.getText(), attr.initializer?.expression);
+			}
+
+			return { writes, bag, unknown };
+		}
+
+		function recordAttributes(attrs) {
+			const tag = attrs.parent.tagName;
+			const native = ts.isIdentifier(tag) && /^[a-z]/.test(tag.text);
+			const target = native ? undefined : components.get(symbol(tag));
+			const { writes, bag, unknown } = collectWrites(attrs);
+			function connect(prop, { node, order, source }, override) {
+				const later = unknown?.order > order ? unknown : override;
+				const possible = later && `${at(later.node)} spread may override ${prop}`;
+				if (native) {
+					if (!source) return;
+					const read = at(node) + " " + prop;
+					if (possible) source.possibleReads.push({ read, reason: possible });
+					else source.reads.push(read);
+					return;
+				}
+				const edge = { node, to: (target?.name ?? tag.getText()) + "." + prop, possible };
+				if (target) {
+					edge.dest = input(target, prop);
+					edge.dest.incoming = true;
+				} else incomplete.add(`${at(tag)} unresolved or unsupported ${tag.getText()}`);
+				if (source) {
+					source.edges.push(edge);
+					if (target) edge.dest.parents.push(source);
+				} else if (target) starts.push(edge);
+			}
+			for (const [prop, value] of writes) {
+				const later = bag?.order > value.order && !excluded.has(prop);
+				if (later && value.source?.prop === prop) continue;
+				connect(prop, value, later ? bag : undefined);
+			}
+			if (bag) component.forwards.push(source => {
+				const { prop } = source;
+				if (excluded.has(prop) || writes.get(prop)?.order > bag.order) return;
+				connect(prop, { ...bag, source });
+			});
 		}
 
 		// Nested callbacks can capture inputs. Nested components get their own scan.
@@ -129,21 +230,41 @@ function analyze(config, changed) {
 		// A callback can capture a const declared later. Propagate aliases in binding order.
 		const aliases = new Map();
 		walkBody(node => {
+			let target;
+			if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment
+				&& node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) target = node.left;
+			if (ts.isDeleteExpression(node)) target = node.expression;
+			if (ts.isPostfixUnaryExpression(node) || (ts.isPrefixUnaryExpression(node)
+				&& [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator))) target = node.operand;
+			if (target && (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target))
+				&& ts.isIdentifier(target.expression)) mutated.add(symbol(target.expression));
 			if (!ts.isVariableDeclaration(node) || !node.initializer || !ts.isIdentifier(node.name)
 				|| !(node.parent.flags & ts.NodeFlags.Const)) return;
 			const expr = node.initializer;
+			constants.set(symbol(node.name), expr);
 			if (ts.isIdentifier(expr)) {
 				const id = symbol(expr);
 				if (!aliases.has(id)) aliases.set(id, []);
 				aliases.get(id).push(node);
-			} else {
-				const source = origin(expr);
-				if (source) {
-					bindings.set(symbol(node.name), source);
-					transfers.add(expr);
-				}
 			}
 		});
+		// A direct write through any simple alias invalidates the whole object across this component.
+		for (const id of mutated) {
+			const expr = constants.get(id);
+			if (expr && ts.isIdentifier(expr)) mutated.add(symbol(expr));
+			for (const alias of aliases.get(id) ?? []) mutated.add(symbol(alias.name));
+		}
+		for (const id of bags) {
+			for (const alias of aliases.get(id) ?? []) bags.add(symbol(alias.name));
+		}
+		for (const [id, expr] of constants) {
+			if (ts.isIdentifier(expr)) continue;
+			const source = origin(expr);
+			if (source) {
+				bindings.set(id, source);
+				transfers.add(expr);
+			}
+		}
 		// Map iteration includes newly bound aliases.
 		for (const [id, source] of bindings) {
 			for (const alias of aliases.get(id) ?? []) {
@@ -153,11 +274,9 @@ function analyze(config, changed) {
 		}
 
 		walkBody(node => {
-			if (ts.isJsxSpreadAttribute(node)) {
-				component.spread = true;
-				incomplete.add(`${at(node)} unsupported spread`);
-			}
-			if (ts.isJsxAttribute(node) && node.name.text !== "key") recordAttribute(node);
+			if (ts.isJsxAttributes(node)) recordAttributes(node);
+		});
+		walkBody(node => {
 			if (!transfers.has(node) && (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node))) {
 				const source = origin(node);
 				if (source && node.parent.name !== node) {
@@ -178,16 +297,15 @@ function analyze(config, changed) {
 
 	const paths = [];
 	// Charge for each copied prefix, even if it never produces a path.
-	const limit = 8192;
 	let remaining = limit;
 
 	const reached = new Set();
-	function follow(edge, path, seen, touches, readCount = 0) {
+	function follow(edge, path, seen, touches, readCount = 0, possible = edge.possible) {
 		const { node, to, dest } = edge;
 		if (remaining < 0) return;
 		const relevant = !selected.length || touches || matches(node) || (dest && matches(dest.component.fn));
 		if (!relevant && !upstream.has(dest)) return;
-		readCount += dest?.reads.length ?? 0;
+		if (dest) readCount += dest.reads.length + dest.possibleReads.length;
 		remaining -= path.length + 1 + readCount;
 		if (remaining < 0) {
 			incomplete.add(`Traversal truncated at ${at(node)} (budget of ${limit} steps and reads)`);
@@ -195,14 +313,22 @@ function analyze(config, changed) {
 		}
 		const column = node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).character + 1;
 		const step = { at: at(node), column, to, reads: dest?.reads ?? [] };
+		if (possible) {
+			step.possible = possible;
+			step.reads = [];
+		}
+		if (dest && (dest.possibleReads.length || (possible && dest.reads.length))) {
+			step.possibleReads = [...dest.possibleReads];
+			if (possible) for (const read of dest.reads) step.possibleReads.push({ read, reason: possible });
+		}
 		const next = [...path, step];
 		if (dest) reached.add(dest);
 		const cycle = dest && seen.has(dest);
 		if (cycle) incomplete.add(`${at(node)} cycle at ${to}`);
 		if (cycle || !dest?.edges.length) {
 			if (!relevant) return;
-			if (next.length < 2 && !(dest?.component.spread && !step.reads.length)) return;
-			if (!cycle && !step.reads.length) {
+			if (next.length < 2) return;
+			if (!cycle && !step.reads.length && !step.possibleReads) {
 				step.unknown = dest ? at(dest.component.fn) + " no observed read" : "unresolved component";
 				incomplete.add(`${to} ${step.unknown}`);
 			}
@@ -212,7 +338,7 @@ function analyze(config, changed) {
 		seen.add(dest);
 		for (const child of dest.edges) {
 			if (remaining < 0) break;
-			follow(child, next, seen, relevant, readCount);
+			follow(child, next, seen, relevant, readCount, possible ?? child.possible);
 		}
 		seen.delete(dest);
 	}

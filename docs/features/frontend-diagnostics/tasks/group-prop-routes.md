@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: in_progress
 feature: frontend-diagnostics
 scope: large
 review: pending
 depends_on: [resolve-prop-spreads]
 summary: "Lead with the consumer and show distinct sites, guards and reads for each route."
 created_at: 2026-12-18T05:40:30Z
-updated_at: 2026-12-18T05:42:21Z
+updated_at: 2026-12-18T05:46:03Z
 ---
 
 # Make the decision easy to find

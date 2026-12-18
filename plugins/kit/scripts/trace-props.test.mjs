@@ -64,10 +64,122 @@ export function Relay({ id }) { return <Missing value={id} />; }
 	assert.deepEqual(report, trace(cwd, "Ignored.tsx", "Broken.tsx"));
 	assert.ok(report.paths.some(path => path.at(-1).to === "Row.user"));
 	assert.ok(report.paths.some(path => path.at(-1).to === "Missing.value"));
-	assert.ok(report.paths.some(([step]) => step.to === "Rest.onClick" && step.unknown));
+	assert.ok(!report.paths.some(([step]) => step.to === "Rest.onClick"));
 	assert.match(report.incomplete.join("\n"), /Ignored.tsx/);
 	assert.match(report.incomplete.join("\n"), /Broken.tsx:5 .*spread/);
 	assert.match(report.incomplete.join("\n"), /Broken.tsx:2 .*missing/);
+});
+
+test("only named inputs survive props, rest exclusions and renamed literal spreads", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Flow.tsx"), `
+function Start() { return <Relay {...{ save: act, omit: x, key: id }} /> }
+function Relay(props) { return <Middle {...props} {...props} /> }
+function Middle({ omit: ignored, ...rest }) {
+  const attrs = { onClick: rest.save };
+  return <><End {...attrs} /><button {...rest} />{list.map(rest => <Fake {...rest} />)}</>
+}
+function End({ ...rest }) { return <button {...rest} /> }
+`);
+	const { paths, incomplete } = trace(cwd, "Flow.tsx");
+	assert.deepEqual(paths.map(path => path.map(step => step.to)), [
+		["Relay.save", "Middle.save", "End.onClick"], ["Relay.omit", "Middle.omit"],
+	]);
+	assert.deepEqual(paths[0][1].reads, ["Flow.tsx:6 save"]);
+	assert.deepEqual(paths[0][2].reads, ["Flow.tsx:8 onClick"]);
+	assert.ok(paths[1][1].unknown);
+	assert.match(incomplete.join("\n"), /Flow.tsx:6 .*spread/);
+});
+
+test("last writer wins and unknown overrides stay possible to the native read", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Order.tsx"), `
+function Start() { return <Relay action={act} /> }
+function Relay({ action }) {
+  return <><Mid onClick={action} {...dynamic} /><Mid {...dynamic} {...{action, onClick: action}} action={other} />
+    <Mid onClick={action} {...{onClick: other}} /></>
+}
+function Mid(props) { return <End {...props} /> }
+function End(props) { return <><button {...props} {...dynamic} />
+  <button {...props} onClick={other} /><button {...dynamic} {...props} /></> }
+`);
+	const { paths } = trace(cwd, "Order.tsx");
+	const routes = paths.filter(([step]) => step.to === "Relay.action");
+	assert.equal(routes.length, 2);
+	assert.deepEqual(routes[0].map(step => step.to), ["Relay.action", "Mid.onClick", "End.onClick"]);
+	assert.deepEqual(routes[0][0].reads, []);
+	assert.match(routes[0][1].possible, /Order.tsx:4/);
+	assert.equal(routes[0][2].possible, routes[0][1].possible);
+	assert.deepEqual(routes[0][2].reads, []);
+	assert.equal(routes[0][2].possibleReads.length, 2);
+	assert.deepEqual(routes[1][2].reads, ["Order.tsx:9 onClick"]);
+	assert.match(routes[1][2].possibleReads[0].reason, /Order.tsx:8/);
+});
+
+test("aliases preserve shorthand identity and unsupported spreads keep the known prefix", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Alias.tsx"), `
+function Entry() { return <Panel save={act} /> }
+function Panel(props) {
+  const copy = props;
+  const onClick = copy.save;
+  const attrs = { onClick } as const;
+  return <><Button {...attrs}/><Missing {...copy}/></>
+}
+function Button(props) { return <button {...transform(props)} /> }
+`);
+	const { paths, incomplete } = trace(cwd, "Alias.tsx");
+	assert.deepEqual(paths.map(path => path.map(step => step.to)), [
+		["Panel.save", "Button.onClick"], ["Panel.save", "Missing.save"],
+	]);
+	assert.ok(paths.every(([first, last]) => !first.reads.length && last.unknown));
+	assert.match(incomplete.join("\n"), /Alias.tsx:9 unsupported spread/);
+});
+
+test("direct writes invalidate a spread object while untouched copies retain both render sites", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Override.tsx"), `
+function Entry() { return <Band save={go}/> }
+function Band({save}) {
+  const attrs = {onClick: save};
+  attrs.onClick = other;
+  const clean = {onClick: save};
+  return <><Chip {...attrs}/><Chip {...attrs}/>
+    <Chip {...clean}/><Chip {...clean}/></>
+}
+function Chip({onClick}) {return <button onClick={onClick}/>}
+`);
+	const { paths, incomplete } = trace(cwd, "Override.tsx");
+	assert.deepEqual(paths.map(path => path.at(-1).at), ["Override.tsx:8", "Override.tsx:8"]);
+	assert.notEqual(paths[0][1].column, paths[1][1].column);
+	assert.match(incomplete.join("\n"), /Override.tsx:7 mutated spread/);
+});
+
+test("spread cycles keep the caller and key never becomes an input", t => {
+	const cwd = fixture(t);
+	writeFileSync(join(cwd, "Again.tsx"), `
+function Entry() { return <Again key={id} value={v} /> }
+function Again({ key, ...rest }) { return <><Leaf other={key}/><Again {...rest} /></> }
+function Leaf({ other }) { return <div>{other}</div> }
+`);
+	const { paths, incomplete } = trace(cwd, "Again.tsx");
+	assert.deepEqual(paths.map(path => path.map(step => step.to)), [["Again.value", "Again.value"]]);
+	assert.match(incomplete.join("\n"), /cycle at Again.value/);
+});
+
+test("recursive and multiplying spreads stop with partial coverage", t => {
+	const cwd = fixture(t);
+	const copies = Array.from({ length: 20 }, (_, i) => `const a${i + 1} = {...a${i}, ...a${i}};`);
+	writeFileSync(join(cwd, "Expand.tsx"), `
+function Expand(props) {
+  const cycle = {...cycle};
+  const a0 = { ...props };
+  ${copies.join("\n")}
+  return <><Leaf {...cycle}/><Leaf {...a20}/></>;
+}`);
+	const { incomplete } = trace(cwd, "Expand.tsx");
+	assert.match(incomplete.join("\n"), /recursive spread/);
+	assert.match(incomplete.join("\n"), /spread expansion truncated/);
 });
 
 test("distinct render sites survive and recursion stops", t => {

@@ -1,13 +1,13 @@
 ---
 type: task
-status: in_progress
+status: completed
 feature: frontend-diagnostics
 scope: large
 review: pending
 depends_on: [validate-prop-traces]
 summary: "Follow statically known JSX spreads and preserve uncertainty at overrides."
 created_at: 2026-12-18T05:40:30Z
-updated_at: 2026-12-18T05:40:30Z
+updated_at: 2026-12-18T05:46:03Z
 ---
 
 # Follow a prop through a spread
@@ -16,7 +16,13 @@ Use the [first evaluation](../../../../plugins/kit/evals/results-summaries/compo
 
 ## Acceptance criteria
 
-- [ ] Follow simple props, rest exclusions and literal spreads including a renamed input to the receiving JSX attribute. Locate both native Close handlers.
-- [ ] Respect source order. Suppress overwritten transfers. Keep a plausible transfer possible through subsequent hops when a dynamic override intervenes. Report unresolved destinations and partial coverage.
-- [ ] Test unrelated synthetic cases including shadowing, excluded keys, overrides in both orders, repeated or recursive spreads and direct wiring.
-- [ ] Retain file selection, compiler errors, cycles, stable output and the 8,192 traversal budget. Bound spread expansion too.
+- [x] Follow simple props, rest exclusions and literal spreads including a renamed input to the receiving JSX attribute. Locate both native Close handlers.
+- [x] Respect source order. Suppress overwritten transfers. Keep a plausible transfer possible through subsequent hops when a dynamic override intervenes. Report unresolved destinations and partial coverage.
+- [x] Test unrelated synthetic cases including shadowing, excluded keys, overrides in both orders, repeated or recursive spreads and direct wiring.
+- [x] Retain file selection, compiler errors, cycles, stable output and the 8,192 traversal budget. Bound spread expansion too.
+
+## Verification
+
+With the [pinned tools](../comparison.md#reproduce-the-composer-measurements), `node --test plugins/kit/scripts/trace-props.test.mjs` passed 15 tests. The [fixture](../../../../plugins/kit/evals/sources/prop-tracing/README.md) passed typecheck. Direct mutation of a local const bag had incorrectly preserved two transfers after reassignment of its handler. The regression now reports incomplete analysis and keeps two separate untouched render sites. A mutation through an arbitrary function can still escape detection.
+
+Both ThreadPanel selections reached native onClick at IconButton:12 and :11. Comparing file, line, column and prop against `6b969b1` retained every multi-hop route. The first pass removed 24 / 38 one-step unknowns and added 9 / 0 routes. Measure final grouped output after independent review.
