@@ -110,7 +110,7 @@ for name in mode kind; do
 					printf "%s:%s: repeated-switch: %s branches on `%s` in this file, %s across the files scanned; judge case or part\n", order[i], first[order[i]], here[order[i]], name, count
 			}' || true
 done
-} | sort -t: -k1,1 -k2,2n -u | awk -v files="$file_count" '
+} | sort -t: -k1,1 -k2,2n -k3,3 -u | awk -v files="$file_count" '
 	{ print }
 	END {
 		if (NR == 0) printf "scan: no candidates in %s files\n", files

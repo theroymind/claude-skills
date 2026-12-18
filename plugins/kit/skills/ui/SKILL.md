@@ -97,5 +97,6 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 - Every list keys on domain id, and markup holds no logic past single call.
 - Language rule for every touched file was read, and no part prints shared state caller holds.
 - Whatever decides what shows is pure function you could test without rendering, and nothing that draws fetches or decides.
-- Project's lint and check gates pass. When project's lint doesn't cover kit's rules and files are `.ts`, `.tsx` or `.jsx`, run `sh <skill folder>/../../scripts/scan.sh` on files you touched, where `<skill folder>` is `${CLAUDE_SKILL_DIR}` or folder that holds this file: fix each line it prints, or say in report why line doesn't hold.
+- For touched `.ts`, `.tsx` or `.jsx` files, always run `bash "<skill folder>/../../scripts/check-frontend.sh" PATH...`. Use `${CLAUDE_SKILL_DIR}` for `<skill folder>`, or folder holding this file when unexpanded. Append `--` and project's lint command when available, even with `kit-lint`. Fix each scan candidate or explain why it doesn't apply. Group duplicate reports by cause and dismissals by reason.
+- Project's lint and check gates pass. Report any gate that couldn't run and why.
 - User verifies visuals, and you tell them so.

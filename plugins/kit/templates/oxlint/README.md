@@ -50,6 +50,44 @@ oxlint's default `correctness` category is off, so only the rules listed in `rul
 
 The prop rules read every type member in a `.tsx` file, not only props types, so a data type kept in a component file can hit them. Move it to a `.ts` file.
 
+## Scan coverage
+
+This compares [scan.sh](../../scripts/scan.sh) with the [enabled rules](.oxlintrc.json) and [plugin](kit-lint/index.mjs) using Oxlint 1.98.0. Full means lint covers the construct the scan looks for in valid code. Partial means at least one form can still reach review through the scan alone. Missing means no enabled rule checks it.
+
+| Scan check | Coverage | Lint rule and limits |
+|---|---|---|
+| `mode-prop` | Missing | A `mode` or `kind` union can select different surfaces. |
+| `mirror-callback` | Missing | Trace the boolean callback to its caller. `kit/no-derived-state` checks setter calls inside effects. |
+| `setter-in-context` | Missing | Check whether a context exposes a raw setter. |
+| `declarations` | Missing | Count top-level declarations and check which concepts they serve. |
+| `repeated-switch` | Missing | Count branches on the same name across the scan paths. |
+| `several-components` | Partial | `react/no-multi-comp` can miss components returning an array via `map`. |
+| `text-prop` | Partial | `kit/no-text-props` checks direct string members. Scan also matches `title: string \| null`. |
+| `content-prop` | Partial | `kit/no-content-props` checks content names and direct node types. Scan also matches `icon: ReactNode \| null`. |
+| `shape-flag` | Partial | `kit/no-flag-props` checks `show*` and `hide*`. Scan adds `with*` and `no*`. |
+| `ref-handle` | Partial | `kit/no-imperative-handle` checks calls named `useImperativeHandle`. Scan also sees aliased imports. |
+| `index-key` | Partial | `react/no-array-index-key` can miss `key={i}` in an `Array.from` mapper. Confirm that `i` is an index. |
+| `raw-colour` | Partial | `kit/no-raw-colour` checks valid hex lengths outside theme files. Scan matches 3–8 hex digits, including in theme files. |
+| `inline-style` | Partial | `kit/no-inline-spacing` checks fixed spacing. Scan includes other styles and computed values. |
+| `click-on-static` | Partial | `jsx-a11y/no-static-element-interactions` and `jsx-a11y/click-events-have-key-events` can allow a clickable `li` with a key handler. |
+| `any` | Partial | `typescript/no-explicit-any` catches explicit `any`. Scan also checks `as unknown as T`. |
+| `enum` | Full | `kit/no-enum` checks enum declarations including `const enum`. |
+| `non-null` | Full | `typescript/no-non-null-assertion` checks non-null assertions. |
+
+[check-frontend.sh](../../scripts/check-frontend.sh) runs the full scan on the paths before `--`, then runs the optional project command after it. It preserves the command's output and exit status. Oxlint can exit 1 for both rule violations and configuration errors. Use the diagnostics to tell them apart.
+
+Check candidates against project exceptions such as `allowProps` and `themeFiles`. Group evidence by cause when reporting findings. Keep lint for its wider syntax coverage and for `kit/ui-boundary`, `kit/layers` and `kit/no-derived-state`, which have no scan equivalent.
+
+## Test scan and lint together
+
+From the kit repository root, run the regression tests with Bash, Node 22+ and npm. They use a temporary project and the template above. No model call is needed.
+
+```sh
+npm exec --yes --package=oxlint@1.98.0 -- node --test plugins/kit/scripts/check-frontend.test.mjs
+```
+
+With `oxlint` already on `PATH`, run `node --test plugins/kit/scripts/check-frontend.test.mjs` directly.
+
 ## Test the plugin
 
 `node --test kit-lint/` with oxlint installed.

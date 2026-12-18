@@ -20,7 +20,7 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
 ## Steps
 
 1. **Scope.** Take target from the request: diff, PR number, branch or path (Target). Read `git diff --stat`, then every hunk. Then read past diff: callers and callees of each changed public surface, far enough to see every boundary change crosses. When change belongs to feature or ticket, read it: its acceptance criteria, types and boundaries are contract change is held to. Done when every changed file and every boundary it crosses has been read.
-2. **Load extra lenses** (Extra lenses). Done when you have read every file profile names for changed paths, every matching language rule, and web frontend reference when it applies, and lint or scan has run on changed files.
+2. **Load extra lenses** (Extra lenses). Read every file profile names for changed paths, every matching language rule and applicable web frontend reference. Account for scan and project lint as below.
 3. **Look through each lens.** Walk change once per lens: Correct, Modular, Composed, Performance, each with its web frontend items when they apply, then each language rule and each lens profile adds. Write down every candidate, with line that triggered it.
    - **Correct pass.** Hunt, don't glance. For each function, pick inputs its callers can send, and inputs today's data never sends. Follow them through.
    - **Modular and Composed passes.** Read each changed call site with entries around it: new `case` or registry entry is judged against its neighbours.
@@ -66,10 +66,11 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
 
 - **Profile.** Find project's review profile at location in [artifacts](../../references/artifacts.md) and apply it as [profile](references/profile.md) says. With none, four lenses are whole review.
 - **Language rules.** For each changed file whose path matches kit [language rule](../../rules/) by its `paths` frontmatter, read project's copy in `.claude/rules/kit/` when it has one, else kit's. Each one is extra lens.
-- **Lint, else scan.** When change touches `.ts`, `.tsx` or `.jsx` files, run one mechanical pass on changed files, or on module's folder.
-  - **Lint.** When project's lint config loads kit's rules (its `.oxlintrc.json` names `kit-lint`), run project's lint command. Each error is fact, not judgement: it becomes finding under lens that owns its rule, and errors that share cause become one finding. Treat disable comment change adds as claim: judge its reason. Skip scan.
-  - **Scan.** Otherwise, or when lint cannot run in this checkout, run `sh <skill folder>/../../scripts/scan.sh PATH...`. `<skill folder>` is `${CLAUDE_SKILL_DIR}`, or folder that holds this file when that shows unexpanded. It prints what pattern can find, one line each: `file:line: check: what to judge`. Each line is candidate for step 3 under lens that owns it. Lines that share cause become one finding. Account for every line: finding that covers it names its check in plain words ("file defines two components; one component per file") even when larger redesign would remove it, and line that does not hold is dismissed with reason. `several-components`, `enum`, `non-null`, `any`, `index-key` and `click-on-static` lines are facts, not judgement: dismiss one only when pattern misread code.
-  - **Lenses line.** End it with `lint (N errors: K in findings)` or `scan (N candidates: K in findings, D dismissed)`. Neither pass finds bug or judges design, so lenses still walk whole change.
+- **Scan and lint.** For `.ts`, `.tsx` or `.jsx`, always run `bash "<skill folder>/../../scripts/check-frontend.sh" PATH...` on changed files or module folder. Use `${CLAUDE_SKILL_DIR}` for `<skill folder>`, or folder holding this file when unexpanded.
+  - **Lint.** When `.oxlintrc.json` loads `kit-lint`, append `--` and project's read-only lint command to that invocation. For example, `bash "<skill folder>/../../scripts/check-frontend.sh" src/card -- npm run lint -- src/card` runs both. Keep each in-scope lint error under its lens even when command exits nonzero. Judge reasons for new disable comments. If lint cannot start or load config, report why and keep scan results.
+  - **Scan.** Verify every scan candidate under its lens, including when lint passes. Trace `mirror-callback` to callers before concluding they copy state. Respect project exceptions. Dismiss `several-components`, `enum`, `non-null`, `any`, `index-key` and `click-on-static` only when pattern misread code.
+  - **Group by cause.** Combine matching evidence across both passes into one finding. Name each check it covers in plain words. Group dismissals by reason, such as declaration counts for files serving one concept each. Count each pass's inputs separately, even when they support the same finding.
+  - **Lenses line.** Include both `scan (N candidates, K in findings, D dismissed)` and `lint (N errors, K in findings)`. When lint didn't run, give `lint (no kit-lint)` or `lint (unavailable, reason)`. Still walk every lens.
 - **Web frontend.** When change touches browser UI code (React, Vue, Angular or Svelte component, template, hook, composable, service or store), read [web frontend](references/web-frontend.md). Its sections join lenses of same name.
 
 ## Findings
@@ -104,7 +105,7 @@ Lenses: Correct (none; traced `tick` with an empty board), Modular (1), Composed
 - **Refactor notes.** List them under table, never in it, numbered R1 on, each as file, Size, Issue and Fix in one or two sentences. They never block merge and are never fixed in this change.
 - **Pipes.** Escape `|` inside cell as `\|`, so table holds together.
 - **Project rule.** Cite project rule from profile by its file, in Issue.
-- **Lenses line.** End every report with Lenses line: each lens from step 3 and each file step 2 read, by name, with its finding numbers or what it checked, and lint or scan with its count. When lens or file is missing from that line, review is not done: go back and walk it.
+- **Lenses line.** End every report with each lens from step 3 and each file step 2 read, by name. Give finding numbers or what each checked. Include scan and lint results when applicable, even on clean reviews. Go back and walk any missing lens or file.
 - **Clean.** Clean is valid result: "No findings" and Lenses line. Refactor notes can sit under "No findings".
 
 ## Repro
