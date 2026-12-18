@@ -4,23 +4,24 @@
 
 ## Start here
 
-**Current work · Planning.** Eric approved both feature specifications. Break them into tasks using the existing installation audit and editor rehearsal. The [roadmap](#roadmap) tracks progress, dependencies and evidence. Planning does not authorize implementation or paid runs.
+**Planning complete.** Eric approved the [generation](features/frontend-generation/frontend-generation.md) and [lint defaults](features/frontend-lint-defaults/frontend-lint-defaults.md) specs in `1ab2285` and all 14 new tasks. The [roadmap](#roadmap) includes four existing tasks for a total of 18 across stages 1–5. Implementation and paid runs require separate instructions.
 
 Work directly on local `master` in `~/Development/claude-skills`. Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` first. Use this checkout’s skills and scripts. Follow the [Herdr instructions](../plugins/kit/references/herdr.md) when delegating. No new worktrees, pushes, paid evaluations or changes to installed skills or downstream projects.
 
 ### Roadmap
 
-| Stage | Status | Work | Evidence to record |
+| Stage | Done | Tasks | Evidence to record |
 |---|---|---|---|
-| 1 · Check the inputs | Planned | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) · [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Source and installed copies, overrides, confirmed reads and commands run. |
-| 1 · Check the grader | Planned | [Generation](features/frontend-generation/frontend-generation.md) · [Recipe case](../plugins/kit/evals/build-ui-new-surface/case.yaml) | Working pages pass. Empty pages, disconnected forms and incorrect writes fail. |
-| 2 · Rehearse | Planned | [Editor](features/editor-maintainability/editor-maintainability.md) · [Build](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test changes](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess](features/editor-maintainability/tasks/assess-generated-editor.md) | Known changes exercise the checks. Keep rehearsal results separate. |
-| 3 · Establish a baseline | Planned | [Generation](features/frontend-generation/frontend-generation.md) · Compare current kit with no kit, first in Vue, then React. | Freeze the unfamiliar case, checks and follow-up. Record each failure and reader prediction. |
-| 4 · Simplify and compare | Waiting for baseline | [Generation](features/frontend-generation/frontend-generation.md) · Repeat with shorter guidance. | Show what Eric would keep or repair. Separate initial output from review fixes. |
-| 5 · Adjust diagnostics | Waiting for comparison | [Lint defaults](features/frontend-lint-defaults/frontend-lint-defaults.md) · [Portability audit](features/frontend-diagnostics/portability-audit.md) | Rule decisions, valid alternatives and evidence of independent project verification. |
+| 1 · Verify inputs and scoring | 0/3 | [Audit active kit](features/kit-installation-audit/tasks/audit-active-kit.md) · [Test recipe pages](features/frontend-generation/tasks/test-recipe-pages.md) · [Require working behaviour](features/frontend-generation/tasks/grade-frontend-builds.md) | Which rules ran and which broken samples failed. |
+| 2 · Rehearse with the editor | 0/3 | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test changes](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, diffs and Eric’s judgment on familiar changes. |
+| 3 · Establish a baseline | 0/4 | [Vue case](features/frontend-generation/tasks/build-vue-transfer-case.md) · [React counterpart](features/frontend-generation/tasks/pair-react-transfer-case.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) · [Record baseline](features/frontend-generation/tasks/measure-generation-baseline.md) | Current kit versus no kit in each framework, including failures. |
+| 4 · Simplify and compare | 0/4 | [Shorten guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) · [Repeat](features/frontend-generation/tasks/repeat-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs. Keep initial output separate from review fixes. |
+| 5 · Adjust diagnostics | 0/4 | [Assess defaults](features/frontend-lint-defaults/tasks/assess-template-rules.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Revise template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
 | Later · Compare models | Deferred | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) · [Plan](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Hold guidance fixed. Confirm cases and cost separately. |
 
-The first two steps are independent. Update task checkboxes as evidence arrives. When a stage changes, update its status here and link the result and commit. Mark missing observations explicitly. Keep private traces and unseen requests out of the handoff.
+**Where to start.** The [installation audit](features/kit-installation-audit/kit-installation-audit.md), [recipe tests](features/frontend-generation/tasks/test-recipe-pages.md) and [editor fixture](features/editor-maintainability/editor-maintainability.md) can start independently. Follow each task’s dependencies. The guidance revision waits for the baseline. Both diagnostic changes wait for the comparison.
+
+**How to update progress.** Tick each task criterion as evidence arrives. When a task finishes, update the stage count here and link its result and commit. Record missing evidence and outstanding hand checks. Keep private traces and unseen requests out of the handoff.
 
 **Earlier work.** [Landing retries](features/landing-retries/tasks/guard-landing-retries.md) landed locally in `f71c1c4`. [Guidance decisions](features/frontend-guidance/tasks/settle-composition-examples.md) and [UI and review alignment](features/frontend-guidance/tasks/align-ui-and-review.md) landed in `4f546e2` and `3b9d266`. [Diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) has 17 completed tasks. The [prop tracing decision](features/frontend-diagnostics/tasks/reassess-prop-traces.md#decision-pending) remains open independently.
 
