@@ -7,14 +7,14 @@ review: pending
 depends_on: [freeze-generation-comparison]
 summary: "Run no kit, current kit and revised guidance together, React first, with fresh maintainers."
 created_at: 2026-12-18T17:45:29Z
-updated_at: 2026-12-18T17:55:45Z
+updated_at: 2026-12-18T22:12:14Z
 ---
 
 # Run the three conditions in one batch
 
 ## Description
 
-Run all three conditions under the frozen plan in one batch, so a model change between runs cannot explain a difference. Use matching saved outputs or unpaid sessions, React first, then Vue. Give each initial implementation to a fresh maintainer before optional review. Review the run records because a repair or a mismatched input can invalidate the comparison.
+Run all three conditions in one batch under the frozen plan. Use matching saved outputs or unpaid sessions, React first, then Vue. Give each fresh maintainer only the [specified snapshot](../composition-benchmark.md#two-ways-to-exercise-the-same-build) and current change. Review the run records because a repair or a mismatched input can invalidate the comparison.
 
 ## Files
 
@@ -26,7 +26,7 @@ Run all three conditions under the frozen plan in one batch, so a model change b
 - [ ] The record includes all three conditions in React, then in Vue.
 - [ ] Each run matches the frozen inputs except for its recorded kit condition.
 - [ ] Each result records confirmed instruction reads, executed checks, cost and all four assessment dimensions.
-- [ ] The original implementation remains available separately from any review fixes.
+- [ ] The original and each intermediate implementation remain available separately from any review fixes.
 - [ ] Each maintainer predicts the rule’s owner and affected callers before editing.
 - [ ] Each follow-up links its diff to test results for changed and unaffected behaviour.
 - [ ] Missing or mismatched runs stay visible and leave that framework’s result incomplete.

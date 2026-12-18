@@ -4,9 +4,13 @@
 
 ## Start here
 
-**Plan revised.** Eric approved the [generation](features/frontend-generation/frontend-generation.md) and [lint defaults](features/frontend-lint-defaults/frontend-lint-defaults.md) specs in `1ab2285`. On 18 December he asked for five changes. React leads and Vue is paired. The guidance revision is written before the unfamiliar case exists. A pilot replaces the editor rehearsal. All three conditions run in one batch. The diagnostics stage applies the audit. The [roadmap](#roadmap) has 14 tasks across stages 1–5. Implementation and paid runs require separate instructions.
+**Next up is [Apply the composition decisions](features/frontend-generation/tasks/apply-composition-decisions.md).** Eric confirmed the [six-round walkthrough](features/frontend-generation/composition-decisions.md) after the blind read. Make a caller’s responsibilities apparent and encapsulate distracting detail. The [benchmark plan](features/frontend-generation/composition-benchmark.md) adds progressive edits alongside independent changes. Weaving informed the guidance, so it now serves as rehearsal. The comparison needs a fresh domain.
+
+**Local checkpoint at `f654b4f`.** The working tree already contained a seven-question “Grow from a core” draft in the standard, UI skill and React rule. Replace the draft’s first-match sequence using the walkthrough. Preserve useful material. The untracked `plugins/kit/evals/sources/frontend-transfer/follow-ups-draft.md` belongs to the rehearsal task. Only its first prompt is in the existing replay. The two linked records above also work in a clean checkout. Leave `claude-analysis.md` and `codex-analysis.md` alone. The planning changes cover documentation only.
 
 Work directly on local `master` in `~/Development/claude-skills`. Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` first. Use this checkout’s skills and scripts. Follow the [Herdr instructions](../plugins/kit/references/herdr.md) when delegating. No new worktrees, pushes, paid evaluations or changes to installed skills or downstream projects.
+
+Preserve the local merge `69af66e` and existing commit IDs. The commit workflow’s rebase previously rewrote them. Avoid automatic pull/rebase on this branch. For local checkpoints, stage only the intended paths and use a plain Git commit.
 
 ### Roadmap
 
@@ -14,7 +18,9 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 |---|---|---|---|
 | 1 · Verify inputs and scoring | 3/3 | [Audit results](features/kit-installation-audit/audit.md) · [Test recipe pages](features/frontend-generation/tasks/test-recipe-pages.md) · [Require working behaviour](features/frontend-generation/tasks/grade-frontend-builds.md) | Which rules ran and which broken samples failed. |
 | 2 · Revise guidance blind | 2/2 | [Revise guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) | Both guidance commits, made before the unfamiliar case exists. |
-| 3 · Build and pilot the case | 3/4 | [React case](features/frontend-generation/tasks/build-react-transfer-case.md) · [Pilot](features/frontend-generation/tasks/pilot-transfer-case.md) · [Vue counterpart](features/frontend-generation/tasks/pair-vue-transfer-case.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) | Whether the case can expose a structural mistake. Eric’s reading of the pilot builds. Run count and decision rule. |
+| 3 · Rehearse on weaving | 3/3 | [React case](features/frontend-generation/tasks/build-react-transfer-case.md) · [Pilot](features/frontend-generation/tasks/pilot-transfer-case.md) · [Vue counterpart](features/frontend-generation/tasks/pair-vue-transfer-case.md) | Original pilot, assisted reading and paired browser checks. |
+| 3a · Apply the walkthrough | 0/2 | [Guidance](features/frontend-generation/tasks/apply-composition-decisions.md) · [Rehearsal](features/frontend-generation/tasks/rehearse-composition-changes.md) | Generation and review agree. A working design can grow as the requirements change. |
+| 3b · Prepare a blind comparison | 0/2 | [New domain](features/frontend-generation/tasks/build-unfamiliar-comparison.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) | Guidance committed before the new case. Frozen inputs, run count and decision rule. |
 | 4 · Run and compare | 0/2 | [Run three conditions](features/frontend-generation/tasks/run-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs in React, then Vue. Keep initial output separate from review fixes. |
 | 5 · Adjust diagnostics | 1/3 | [Apply audit to template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
 | Later · Compare models | Deferred | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) · [Plan](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Hold guidance fixed. Confirm cases and cost separately. |
@@ -33,7 +39,7 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 **Vue counterpart.** The [paired replays](features/frontend-generation/tasks/pair-vue-transfer-case.md#verification) matched on 48 orders per framework. Both rejected a disconnected control, changes to unaffected stations and an incorrect request with a correct preview. The [Vue setup](../plugins/kit/evals/build-ui-transfer-vue/README.md) records the extra project checks and isolation limits. See `git show ':/Ticket: pair-vue-transfer-case'`.
 
-**Where to start.** Eric passed the [assisted reading](features/frontend-generation/tasks/pilot-transfer-case.md#guided-reading) for both builds at `23ebbd2`. The [comparison plan](features/frontend-generation/tasks/freeze-generation-comparison.md) is ready to freeze. Recheck isolation in the actual harness. The scan change waits for the comparison. Paid runs still need agreement on cases and cost.
+**What changed after the pilot.** Eric passed the [assisted reading](features/frontend-generation/tasks/pilot-transfer-case.md#guided-reading) for both builds at `23ebbd2`. The later [blind read](features/frontend-generation/composition-benchmark.md#what-we-observed) prompted the revised [generation plan](features/frontend-generation/frontend-generation.md). Apply the decisions before preparing the comparison. Recheck isolation in the actual harness. The scan change waits for the comparison. Paid runs still need agreement on cases and cost.
 
 **React and Vue.** React is the current priority. It gets the case, the pilot and the runs first, and its results decide adoption. Vue uses the same request, follow-ups and browser checks. A Vue regression named in the frozen plan blocks adoption.
 
@@ -66,13 +72,13 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 ### Prompt for a fresh session
 
 ```text
-Continue kit’s frontend maintainability work in ~/Development/claude-skills on local master. Check Git status, worktrees and recent commits first.
+Apply the agreed composition decisions in ~/Development/claude-skills on local master. Check git status --short --branch, git worktree list, git log -5 --oneline and git diff first.
 
-Read “Start here”, “Roadmap” and “Next steps” in docs/frontend-quality-handoff.md. Check the linked feature and task notes for status, dependencies and open decisions. Reuse the installation audit results. Resume the current planning or implementation step only within the user’s request.
+Read “Start here” in docs/frontend-quality-handoff.md. Under docs/features/frontend-generation/ read composition-decisions.md, composition-benchmark.md and tasks/apply-composition-decisions.md. The walkthrough is settled. Start with that task, including the three existing guidance edits. Replace the rigid growth sequence, align generation and review, and verify the old and new examples, links and rule selection.
 
-Measure the cost of an unfamiliar edit. React leads and Vue is paired. Commit the guidance revision before the unfamiliar case exists. Keep the pilot separate from the comparison. Keep project verification independent, typed lint optional and prop tracing standalone.
+Record a separate local guidance commit. Then use tasks/rehearse-composition-changes.md and the existing follow-up draft for the offline weaving rehearsal. Preserve the original pilot. Record results and update this handoff. Leave the unfamiliar domain and comparison runs for later.
 
-Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. No new worktrees, pushes, paid evaluations, installed skill changes or downstream edits.
+Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. Preserve unrelated edits and local history. No rebase, pushes, new worktrees, paid runs, installed skill changes or downstream edits.
 ```
 
 ### Existing decisions and background

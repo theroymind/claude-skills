@@ -1,0 +1,133 @@
+# What a reader should learn from a composition
+
+Eric confirmed these decisions on 18 December 2026 after a blind read and six rounds of React examples. Use them with the [earlier dialog, editor and table decisions](../frontend-guidance/tasks/settle-composition-examples.md#discussion). The examples explain the preferences. Other designs can serve them equally well.
+
+> Make the responsibilities of a composition apparent at the level where they are owned. Encapsulate the details that would distract from those responsibilities.
+
+Keep the [standard’s existing principle](../../../plugins/kit/references/frontend-engineering.md) alongside this one. Encapsulate what should remain consistent. Expose what the consumer should be free to change.
+
+## What belongs in view
+
+Open the forwarding dialog. A reviewer should see the recipient picker, the preview and the available actions. Removing Save Draft belongs here. A wrapper called `ForwardMessageDialogActions` would force the reviewer to open another file just to learn what the dialog offers. The formatting controls can stay inside the composer.
+
+Open the weaving workspace. A reviewer should see which stations it constructs, their order and what the workspace coordinates. Each station handles its own controls. Showing every button here would bury the lineup. A wrapper called `BoardStations` hides the lineup. Show the stations by name and let the reader jump straight to Birch.
+
+**The test for extracting a component** is what the reader gains by opening it. Compare the decisions visible before and after the split. A single caller can justify a useful name. Keep siblings at a similar level of detail.
+
+## Six decisions from the walkthrough
+
+The letters below identify alternatives in the discussion. The [blind builds](composition-benchmark.md#what-we-observed) used a separate set of labels.
+
+### 1. Pass a working instance
+
+Eric preferred F for the initial request. The caller constructs the interaction near its presentation. A named prop exposes one cohesive dependency. The project’s button convention still applies inside the station.
+
+```tsx
+function Board() {
+  const birch = useStation(Loom.Birch, Yarn.Wool)
+  const ash = useStation(Loom.Ash, Yarn.Wool)
+  const elm = useStation(Loom.Elm, Yarn.Linen)
+
+  return (
+    <main>
+      <Station station={birch} />
+      <Station station={ash} />
+      <Station station={elm} />
+    </main>
+  )
+}
+```
+
+Passing a bag of inputs makes each caller reconstruct the configuration. Spreading `{...birch}` obscures the contract. A hook that just returns these three declarations hides the lineup. Repeating all the wiring or putting a long loop in the middle of this board costs readability. Count what the reader has to reconstruct, even when the JSX is short.
+
+### 2. Give behaviour a home
+
+Keep domain state, derived quantities and named actions together. A hook or composable can expose `metres`, `skeins`, `add` and `order`. A second surface can sum the numbers without parsing labels or importing a view. Local presentation state can stay in its component.
+
+A short calculation used once inside that core is fine (I). Extract it when other code needs it, or complexity makes independent testing valuable (J). A many-argument factory that only repackages values as `preview` adds a lookup (K). Keep one calculation behind the preview and outgoing order.
+
+Use named domain identifiers in production examples. Eric accepts enums and `as const` objects. Follow project conventions. Two clear arguments can be enough. Introduce `useBirchStation` when construction becomes hard to scan, Birch gains its own behaviour, or several consumers must construct Birch consistently. Any one reason can be sufficient. Ash may keep calling `useStation` directly (O). If every setup is substantial, giving each a name can help (P). Matching one-line wrappers buy little.
+
+Birch and Ash both use wool. Share the wool rule. Keep the freedom to change Birch independently of Ash. Specialize around the thing that varies.
+
+### 3. Let an actual change justify parts
+
+Move Order above the preview for Birch alone. Two short presentations with similar markup are a reasonable first edit (R). A placement flag makes the shared station responsible for knowing every layout (S). Passing the same station into every extracted child makes the dependency repetitive (T).
+
+At the first real variation, compound parts with a scoped context are already worth considering (U). Parts let callers arrange controls. Context lets several parts use one instance. Make those decisions independently. Structural regions alone can be useful without context.
+
+### 4. Keep the workspace readable
+
+Eric preferred X once the layouts diverged. Keep `BirchStation` and `StandardStation` beside one another at the call site. Encapsulate both layouts when expanding only Birch interrupts the scan. Repeating every compound part or making callers learn `Station.DefaultContent` adds noise here.
+
+### 5. Give the collection one membership rule
+
+Adding totals and Order All changes the problem. With separate declarations and a second list like `useBoardOrders([birch, ash, elm])`, a developer can add Oak to the screen and silently omit it from the totals. Eric preferred 5L.
+
+```tsx
+function WeavingWorkspace() {
+  const stations = {
+    birch: useBirchStation(),
+    ash: useStation(Loom.Ash, Yarn.Wool),
+    elm: useStation(Loom.Elm, Yarn.Linen),
+  }
+  const orders = useBoardOrders(stations)
+
+  return (
+    <Workspace>
+      <Toolbar>
+        <OrderAllButton orders={orders} />
+      </Toolbar>
+      <Board>
+        <BirchStation station={stations.birch} />
+        <StandardStation station={stations.ash} />
+        <StandardStation station={stations.elm} />
+      </Board>
+      <Footer>
+        <OrderTotals orders={orders} />
+      </Footer>
+    </Workspace>
+  )
+}
+```
+
+The collection holds functioning instances. Order All and totals derive membership from the same collection. JSX shows placement. Adding a member automatically includes it in those operations. This still allows a registered station to be left out of the layout. Check both. A uniform collection can justify a short loop. Avoid a second table of renderers, presentation switches or extra layers just to remove repeated JSX.
+
+Keep conditional placement visible to the caller, for example `{showElm ? <StandardStation station={stations.elm} /> : null}`. Whether a hidden member participates is a product decision. Letting children register themselves on mount (5M) silently ties membership to visibility and makes data flow harder to trace.
+
+### 6. Specialize construction and distribution separately
+
+Birch now needs calibration. The specialized hook assembles the behaviour. Its order action must enforce eligibility even when called from Order All outside the visual provider. A disabled button alone cannot protect both paths.
+
+If the controls belong together, show one meaningful calibration component. If callers place status and recalibration separately, give them parts. A feature already using context should have a predictable way to reach the same capability. Pick names by ownership.
+
+| Owner | Example | What stays local |
+|---|---|---|
+| Every station | `Station.Calibration` | The shared station interface supplies it. |
+| Birch alone | `Birch.Calibration` | Ordinary stations need no calibration fields or flags. |
+| Several kinds of equipment | `Calibration.Status` and `Calibration.Recalibrate` | The reusable interaction owns its parts. |
+
+Eric liked 6D when repeated provider wiring obscured the presentation. Here is one possible split if Birch alone needs calibration.
+
+```tsx
+function BirchStation({ station }: BirchStationProps) {
+  return (
+    <BirchStationProvider station={station}>
+      <Station.Order />
+      <Station.Preview />
+      <Birch.Calibration />
+      <Station.Add />
+    </BirchStationProvider>
+  )
+}
+```
+
+The provider supplies the existing station and its calibration to descendants. Creating a second station there would separate the individual action from the board’s instance. One simple control may need no additional provider.
+
+## How to apply these decisions
+
+Replace the draft’s seven first-match questions with independent decisions. Ask what the caller owns, what must stay consistent, which parts vary, who needs the same instance and where the next edit should land. A change may answer several questions. There is no required progression to a provider.
+
+Keep safety and scope together. Handle rejected promises, protect writes whose contract forbids duplicates, and keep late responses from overwriting current state. Respect an explicit request for one submission per click. Avoid introducing status panels, counters, restrictions or response tracking without a user need, project convention or concrete failure they address.
+
+Use the [benchmark plan](composition-benchmark.md) to check these judgments against actual edits. The names, hooks, JSX and number of files above carry no points.

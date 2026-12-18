@@ -7,7 +7,7 @@ review: pending
 depends_on: [run-generation-comparison]
 summary: "Compare predictions, repairs and regressions across all three conditions and apply the decision rule."
 created_at: 2026-12-18T17:45:29Z
-updated_at: 2026-12-18T17:55:45Z
+updated_at: 2026-12-18T22:12:14Z
 ---
 
 # Decide whether the revised guidance helps
@@ -24,9 +24,9 @@ Compare the three conditions within each framework using the frozen rubric and d
 ## Acceptance criteria
 
 - [ ] Each framework has separate results for correctness, design, changeability and workflow compliance.
-- [ ] Each prediction is checked against the actual owner and follow-up diff.
+- [ ] Each prediction is checked against the actual owner and follow-up diff using the [five reader questions](../composition-benchmark.md#how-to-evaluate-the-edit).
+- [ ] Results separate isolated changes from progressive changes and identify behaviour added before the first edit.
 - [ ] The comparison identifies unrelated interface changes, duplicated rules and unnecessary abstractions.
-- [ ] Each regression, repair or scan finding that affected a decision links to its evidence.
-- [ ] The report identifies improvements that appeared only after review.
+- [ ] Evidence links distinguish regressions, findings and repairs, including improvements that appeared only after review.
 - [ ] Eric can compare anonymous working examples without seeing which condition produced them.
 - [ ] The report applies the frozen decision rule and states adopt, reject or undecided for the revision.
