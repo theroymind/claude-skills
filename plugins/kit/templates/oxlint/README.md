@@ -12,6 +12,8 @@ Needs oxlint 1.97 or later (JS plugins are alpha upstream and not covered by sem
 4. Edit the settings block at the top of `.oxlintrc.json` (below).
 5. Run it. Fix what it finds, or turn a rule off with a comment saying why.
 
+Run the project's type checker separately. With Oxlint 1.98.0, none of the six enabled built-ins requires type information. The ten kit rules inspect syntax, paths and settings. For example, `kit/no-flag-props` reads a literal `boolean` annotation. It does not resolve a type alias. Plain `oxlint` can pass a string assigned to a number.
+
 ## Adapt
 
 Everything a project changes is in `settings.kit`. The rules read it; don't edit the rules.
@@ -87,6 +89,12 @@ npm exec --yes --package=oxlint@1.98.0 -- node --test plugins/kit/scripts/check-
 ```
 
 With `oxlint` already on `PATH`, run `node --test plugins/kit/scripts/check-frontend.test.mjs` directly.
+
+To include [enforcement tests](../../scripts/frontend-enforcement.test.mjs), run the following with Git available. They exercise the compiler, lint, the scan wrapper, a fixture-only pre-commit hook and `land.sh` in disposable repositories. The tests record current behaviour, including a retry that lands a previously rejected commit without rerunning gates.
+
+```sh
+npm exec --yes --package=oxlint@1.98.0 --package=typescript@5.9.3 -- node --test plugins/kit/scripts/*.test.mjs
+```
 
 ## Test the plugin
 

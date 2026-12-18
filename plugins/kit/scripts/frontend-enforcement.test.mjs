@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { realpathSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { check, project } from "./frontend-fixture.mjs";
+
+const file = "Draft.tsx";
+const badType = 'export const count: number = "1";';
+const clean = "export default () => <>Save</>;";
+const cases = [
+	{ name: "string assigned to number", source: badType, typeError: "TS2322", candidate: "declarations" },
+	{ name: "explicit any", source: "export const count: any = 1;", rule: "typescript(no-explicit-any)", candidate: "any" },
+	{ name: "flag prop", source: "export type Props = { showToolbar: boolean };", rule: "kit(no-flag-props)", candidate: "shape-flag" },
+	{ name: "missing lint config", source: clean, missingConfig: "missing.json" },
+	{ name: "clean implementation", source: clean },
+];
+
+// Never inherit the caller's repository, hooks, signing settings or identity.
+const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")));
+env.GIT_CONFIG_NOSYSTEM = "1";
+env.GIT_CONFIG_GLOBAL = "/dev/null";
+env.GIT_AUTHOR_NAME = env.GIT_COMMITTER_NAME = "Fixture";
+env.GIT_AUTHOR_EMAIL = env.GIT_COMMITTER_EMAIL = "fixture@example.invalid";
+env.CHECK_FRONTEND = join(import.meta.dirname, "check-frontend.sh");
+
+function run(cwd, expected, ...command) {
+	const { status, stdout, stderr, error } = spawnSync(command[0], command.slice(1), { cwd, env, encoding: "utf8" });
+	if (error) throw error;
+	assert.equal(status, expected, `${command.join(" ")}\n${stdout}${stderr}`);
+	return stdout + stderr;
+}
+
+function task(t, { source, missingConfig }) {
+	const repo = realpathSync(project(t));
+	const tree = join(repo, ".claude/worktrees/task");
+	const scripts = { typecheck: "tsc --noEmit", lint: missingConfig ? `oxlint -c ${missingConfig}` : "oxlint" };
+	const compilerOptions = { strict: true, jsx: "preserve", types: [], skipLibCheck: true };
+	writeFileSync(join(repo, "package.json"), JSON.stringify({ private: true, scripts }));
+	writeFileSync(join(repo, "tsconfig.json"), JSON.stringify({ compilerOptions, files: [file] }));
+	// A project-supplied gate. Kit installs no hook and chooses no command here.
+	writeFileSync(join(repo, "pre-commit"), `#!/bin/sh
+set -e
+npm run --silent typecheck -- --listFiles
+exec bash "$CHECK_FRONTEND" Draft.tsx -- npm run --silent lint -- -f json Draft.tsx
+`, { mode: 0o755 });
+	run(repo, 0, "git", "init", "-q", "--template=", "-b", "main");
+	run(repo, 0, "git", "add", ".");
+	run(repo, 0, "git", "commit", "-qm", "base");
+	run(repo, 0, "git", "worktree", "add", "-q", "-b", "task", tree);
+	writeFileSync(join(tree, file), source + "\n");
+	run(tree, 0, "git", "add", file);
+	return { repo, tree };
+}
+
+const lint = ["npm", "run", "--silent", "lint", "--", "-f", "json", file];
+
+function verifyCommands(tree, { typeError, rule, missingConfig, candidate }) {
+	const types = run(tree, typeError ? 2 : 0, "npm", "run", "--silent", "typecheck", "--", "--listFiles");
+	assert.ok(types.split("\n").includes(join(tree, file)), types);
+	if (typeError) assert.match(types, /Draft\.tsx\(1,14\): error TS2322: Type 'string' is not assignable to type 'number'/);
+
+	const status = rule || missingConfig ? 1 : 0;
+	const direct = run(tree, status, ...lint);
+	const combined = check(tree, file, "--", ...lint);
+	assert.equal(combined.status, status, combined.lint);
+	if (candidate) assert.ok(combined.scan.includes(`${file}:1: ${candidate}:`), combined.scan);
+	else assert.match(combined.scan, /scan: no candidates in 1 files?\b/);
+
+	if (missingConfig) {
+		assert.match(direct, /Failed to parse config .*missing\.json.*NotFound/);
+		assert.doesNotMatch(direct, /"diagnostics"/);
+		assert.equal(combined.lint, direct);
+		return;
+	}
+	for (const output of [direct, combined.lint]) {
+		const { number_of_files, diagnostics } = JSON.parse(output);
+		assert.equal(number_of_files, 1);
+		const errors = diagnostics.map(({ code, filename, severity }) => [code, filename, severity]);
+		assert.deepEqual(errors, rule ? [[rule, file, "error"]] : []);
+	}
+}
+
+const land = ["sh", join(import.meta.dirname, "land.sh"), "task"];
+const commit = ["commit", "-qm", "draft"];
+
+function advanceTarget(repo) {
+	run(repo, 0, "git", "commit", "--allow-empty", "-qm", "advance main");
+}
+
+function verifyGate(output, tree, failure) {
+	assert.ok(output.includes(join(tree, file)), output);
+	if (failure) {
+		assert.ok(output.includes(failure), output);
+		return;
+	}
+	assert.match(output, /scan: no candidates in 1 files?\b/);
+	assert.match(output, /"number_of_files":\s*1\b/);
+}
+
+for (const fixture of cases) {
+	test(fixture.name, (t) => {
+		const { repo, tree } = task(t, fixture);
+		verifyCommands(tree, fixture);
+
+		const failure = fixture.typeError ?? fixture.missingConfig ?? fixture.rule;
+		const status = failure ? 1 : 0;
+		const hook = run(tree, status, "git", "-c", `core.hooksPath=${tree}`, ...commit);
+		verifyGate(hook, tree, failure);
+		if (failure) {
+			assert.equal(run(tree, 0, "git", "rev-parse", "HEAD"), run(repo, 0, "git", "rev-parse", "HEAD"));
+			run(tree, 0, "git", ...commit);
+		}
+
+		advanceTarget(repo);
+		const target = run(repo, 0, "git", "rev-parse", "HEAD");
+		const landing = run(repo, status, ...land, "./pre-commit");
+		assert.match(landing, /running the gates on the rebased tree/);
+		verifyGate(landing, tree, failure);
+		if (failure) {
+			assert.match(landing, /the gates failed/);
+			assert.equal(run(repo, 0, "git", "rev-parse", "HEAD"), target);
+			assert.equal(run(tree, 0, "git", "rev-parse", "HEAD^"), target);
+			// Characterize the current gap. Rebase already moved the fork point.
+			const rejected = run(tree, 0, "git", "rev-parse", "HEAD");
+			const retry = run(repo, 0, ...land, "./pre-commit");
+			assert.doesNotMatch(retry, /running the gates|Draft\.tsx/);
+			assert.equal(run(repo, 0, "git", "rev-parse", "HEAD"), rejected);
+		}
+		assert.equal(run(repo, 0, "git", "show", "HEAD:" + file), fixture.source + "\n");
+		t.diagnostic(failure
+			? `${failure} blocked the fixture hook and the first landing. Plain commit and unchanged retry succeeded.`
+			: "Typecheck, scan, lint, hook and rebased landing passed.");
+	});
+}
+
+function landTypeError(t, { moved, gate }) {
+	const { repo, tree } = task(t, { source: badType });
+	run(tree, 0, "git", ...commit);
+	if (moved) advanceTarget(repo);
+	const output = run(repo, 0, ...land, ...gate);
+	assert.equal(run(repo, 0, "git", "show", "HEAD:" + file), badType + "\n");
+	return output;
+}
+
+test("an unchanged target skips even a supplied gate", (t) => {
+	const output = landTypeError(t, { moved: false, gate: ["./pre-commit"] });
+	assert.doesNotMatch(output, /running the gates|Draft\.tsx/);
+});
+
+test("a moved target lands a type error when the caller omits the gate", (t) => {
+	const output = landTypeError(t, { moved: true, gate: [] });
+	assert.doesNotMatch(output, /running the gates|Draft\.tsx/);
+});
+
+test("a lint-only gate runs after rebase and lets the type error land", (t) => {
+	const output = landTypeError(t, { moved: true, gate: ["bash", env.CHECK_FRONTEND, file, "--", ...lint] });
+	assert.match(output, /running the gates on the rebased tree/);
+	assert.match(output, /Draft\.tsx:1: declarations:/);
+	assert.match(output, /"number_of_files":\s*1\b/);
+});

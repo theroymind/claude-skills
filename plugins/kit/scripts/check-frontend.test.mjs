@@ -1,35 +1,19 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { check, project } from "./frontend-fixture.mjs";
 
-const scripts = import.meta.dirname;
-const template = join(scripts, "../templates/oxlint");
 const composer = "MessageComposer.tsx";
 
-function project(t, withLint = true) {
-	const cwd = mkdtempSync(join(tmpdir(), "kit-scan-"));
-	t.after(() => rmSync(cwd, { recursive: true, force: true }));
-	if (withLint) {
-		cpSync(join(template, ".oxlintrc.json"), join(cwd, ".oxlintrc.json"));
-		cpSync(join(template, "kit-lint"), join(cwd, "kit-lint"), { recursive: true });
-	}
-	cpSync(join(scripts, "../evals/sources/composer/before/src/composer", composer), join(cwd, composer));
+function composerProject(t) {
+	const cwd = project(t);
+	cpSync(join(import.meta.dirname, "../evals/sources/composer/before/src/composer", composer), join(cwd, composer));
 	return cwd;
 }
 
-function check(cwd, file, ...args) {
-	const options = { cwd, encoding: "utf8" };
-	const scan = execFileSync("sh", [join(scripts, "scan.sh"), file], options);
-	const result = spawnSync("bash", [join(scripts, "check-frontend.sh"), file, ...args], options);
-	assert.ok(result.stdout.startsWith(scan), result.stderr || result.stdout);
-	return { scan, status: result.status, lint: result.stdout.slice(scan.length) + result.stderr };
-}
-
 test("kit-lint keeps rule violations and the scan reports onEmptyChange once", (t) => {
-	const { scan, status, lint } = check(project(t), composer, "--", "oxlint", "-f", "json", composer);
+	const { scan, status, lint } = check(composerProject(t), composer, "--", "oxlint", "-f", "json", composer);
 	assert.equal(status, 1, lint);
 	const { diagnostics } = JSON.parse(lint);
 	assert.ok(diagnostics.some(({ code }) => code === "kit(no-flag-props)"));
@@ -77,7 +61,7 @@ test("clean input completes both passes", (t) => {
 });
 
 test("a broken lint configuration also exits 1 but preserves the failure reason and full scan", (t) => {
-	const { scan, status, lint } = check(project(t), composer, "--", "oxlint", "-f", "json", "-c", "missing.json", composer);
+	const { scan, status, lint } = check(composerProject(t), composer, "--", "oxlint", "-f", "json", "-c", "missing.json", composer);
 	assert.equal(status, 1, lint);
 	assert.match(lint, /missing\.json/);
 	assert.doesNotMatch(lint, /"diagnostics"/);
