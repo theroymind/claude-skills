@@ -3,7 +3,7 @@ type: feature
 status: in_progress
 summary: "Move mechanical checks into deterministic tools and measure what still needs a reviewer."
 created_at: 2026-12-18T03:26:08Z
-updated_at: 2026-12-18T05:35:22Z
+updated_at: 2026-12-18T05:42:21Z
 ---
 
 # Make frontend diagnostics worth reviewing
@@ -14,7 +14,7 @@ The original scan of the reworked composer produced 91 candidates, including 90 
 
 ## Design
 
-Diagnostics remain the first priority ahead of editor maintainability. The [comparison](comparison.md) and [inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) cover all 17 signals. [Implementation, independent review and automated verification](../../frontend-quality-handoff.md#review-and-verification) are complete. Only the tracer verdict remains open. Project enforcement requires adoption of the [verification command](../../../plugins/kit/templates/oxlint/README.md#project-verification) and an independent CI job or hook.
+Diagnostics remain the first priority ahead of editor maintainability. The [comparison](comparison.md) and [inventory](../../../plugins/kit/templates/oxlint/README.md#scan-coverage) cover all 17 signals. The [first implementation and review](../../frontend-quality-handoff.md#review-and-verification) finished at `6b969b1`. Eric chose revision on 18 December. Project enforcement requires adoption of the [verification command](../../../plugins/kit/templates/oxlint/README.md#project-verification) and an independent CI job or hook.
 
 **Agreed with Eric on 18 December.** Keep the five [frontend decisions](../frontend-guidance/tasks/settle-composition-examples.md#discussion). Prefer built-in Oxlint rules and small custom syntax rules for local gaps. Keep a reduced advisory shell fallback. Retire overlaps only when the replacement ran on the relevant files. Run project typecheck independently. Use a single project-owned required command for selected checks. Use the project compiler for a standalone advisory TSX experiment. Integration needs a separate decision.
 
@@ -26,9 +26,11 @@ Diagnostics remain the first priority ahead of editor maintainability. The [comp
 4. [Verify delivery](tasks/verify-frontend-delivery.md) using an explicit adoption pattern.
 5. [Trace props](tasks/trace-forwarded-props.md) and [judge the paths](tasks/validate-prop-traces.md) against the diff and lint alone.
 
-**Awaiting Eric’s verdict.** [Measured results](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) favour revision. Filtering to the changed panel keeps its caller and the unchanged edit condition. Full output includes many unresolved button endpoints. Keep the standalone command advisory until a decision.
+6. [Resolve spreads](tasks/resolve-prop-spreads.md) and [group routes](tasks/group-prop-routes.md) around the decision a reviewer needs to see.
+7. [Reassess the evidence](tasks/reassess-prop-traces.md) using the same trees, file filters and additional controls. Leave integration open.
+8. Assess actual lint coverage, shell reliability, explicit promise discards and remaining mechanical checks.
 
-If revision is selected, group repeated routes while preserving individual render sites, show relevant guards and distinguish confirmed reads from possible spread destinations. Compare the changed-file output with the same cases before considering integration. Neither path length nor a prop count decides ownership.
+Keep the advisory command separate. The [original sample](../../../plugins/kit/evals/results-summaries/composer-prop-traces.md) includes a useful delegation and an unrelated edit rule crossing the same panel. Neither path length nor a prop count decides ownership.
 
 ## Out of scope
 
@@ -42,4 +44,6 @@ Rewriting all scripts, imposing a Node dependency on Git workflows, mandatory pr
 - [x] Each typed rule has measured benefits, costs, exceptions and a proposed severity.
 - [x] An adopting project can enforce the same required checks locally and in CI.
 - [x] One command reproduces a real forwarded path and a clean example.
-- [ ] Hand check: Eric judges whether the prop traces justify adding them to routine reviews.
+- [ ] The revision preserves distinct sites, shows guards and qualifies spread evidence on real and synthetic cases.
+- [ ] Remaining deterministic checks have a ranked assessment with repeatable evidence.
+- [ ] Hand check: Eric judges whether the revised prop traces justify routine build or review use.
