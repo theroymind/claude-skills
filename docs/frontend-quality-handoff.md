@@ -4,11 +4,29 @@
 
 ## Start here
 
+**Current work · Planning.** Eric approved both feature specifications. Break them into tasks using the existing installation audit and editor rehearsal. The [roadmap](#roadmap) tracks progress, dependencies and evidence. Planning does not authorize implementation or paid runs.
+
 Work directly on local `master` in `~/Development/claude-skills`. Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` first. Use this checkout’s skills and scripts. Follow the [Herdr instructions](../plugins/kit/references/herdr.md) when delegating. No new worktrees, pushes, paid evaluations or changes to installed skills or downstream projects.
+
+### Roadmap
+
+| Stage | Status | Work | Evidence to record |
+|---|---|---|---|
+| 1 · Check the inputs | Planned | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) · [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Source and installed copies, overrides, confirmed reads and commands run. |
+| 1 · Check the grader | Planned | [Generation](features/frontend-generation/frontend-generation.md) · [Recipe case](../plugins/kit/evals/build-ui-new-surface/case.yaml) | Working pages pass. Empty pages, disconnected forms and incorrect writes fail. |
+| 2 · Rehearse | Planned | [Editor](features/editor-maintainability/editor-maintainability.md) · [Build](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test changes](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess](features/editor-maintainability/tasks/assess-generated-editor.md) | Known changes exercise the checks. Keep rehearsal results separate. |
+| 3 · Establish a baseline | Planned | [Generation](features/frontend-generation/frontend-generation.md) · Compare current kit with no kit, first in Vue, then React. | Freeze the unfamiliar case, checks and follow-up. Record each failure and reader prediction. |
+| 4 · Simplify and compare | Waiting for baseline | [Generation](features/frontend-generation/frontend-generation.md) · Repeat with shorter guidance. | Show what Eric would keep or repair. Separate initial output from review fixes. |
+| 5 · Adjust diagnostics | Waiting for comparison | [Lint defaults](features/frontend-lint-defaults/frontend-lint-defaults.md) · [Portability audit](features/frontend-diagnostics/portability-audit.md) | Rule decisions, valid alternatives and evidence of independent project verification. |
+| Later · Compare models | Deferred | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) · [Plan](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Hold guidance fixed. Confirm cases and cost separately. |
+
+The first two steps are independent. Update task checkboxes as evidence arrives. When a stage changes, update its status here and link the result and commit. Mark missing observations explicitly. Keep private traces and unseen requests out of the handoff.
+
+**Earlier work.** [Landing retries](features/landing-retries/tasks/guard-landing-retries.md) landed locally in `f71c1c4`. [Guidance decisions](features/frontend-guidance/tasks/settle-composition-examples.md) and [UI and review alignment](features/frontend-guidance/tasks/align-ui-and-review.md) landed in `4f546e2` and `3b9d266`. [Diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) has 17 completed tasks. The [prop tracing decision](features/frontend-diagnostics/tasks/reassess-prop-traces.md#decision-pending) remains open independently.
 
 ### Where we left off
 
-**Steps 1–5 are complete.** The [portability audit](features/frontend-diagnostics/portability-audit.md) in `8fbd67e` led to the [agreed review policy](features/frontend-diagnostics/tasks/align-scan-review.md) in `678f282`. The [write tests](features/frontend-diagnostics/tasks/test-composer-writes.md) in `8198f81` and [async tests](features/frontend-diagnostics/tasks/test-composer-async.md#run) in `dbe945a` use Node and jsdom. The [browser tests](features/frontend-diagnostics/tasks/test-composer-accessibility.md#run) in `6758efe` use the same disposable composer project with Chrome and agent-browser. Scanner behaviour, template severities and delivery gates remain unchanged.
+**Completed diagnostics work.** The [portability audit](features/frontend-diagnostics/portability-audit.md) in `8fbd67e` led to the [agreed review policy](features/frontend-diagnostics/tasks/align-scan-review.md) in `678f282`. The [write tests](features/frontend-diagnostics/tasks/test-composer-writes.md) in `8198f81` and [async tests](features/frontend-diagnostics/tasks/test-composer-async.md#run) in `dbe945a` use Node and jsdom. The [browser tests](features/frontend-diagnostics/tasks/test-composer-accessibility.md#run) in `6758efe` use the same disposable composer project with Chrome and agent-browser. Scanner behaviour, template severities and delivery gates remain unchanged.
 
 **Agreed policy.** Stop delivery when a required project check fails or cannot run. A demonstrated regression in required behaviour also blocks delivery. Inspect every advisory match. A finding needs a project requirement, a behaviour at risk or a specific edit the code makes harder. Explain why sound code can stay, including for the [six previously restricted signals](features/frontend-diagnostics/tasks/align-scan-review.md#six-review-decisions). Projects choose file organization, enums, tokens, imports and formatting. Preserve deliberate exceptions and avoid unrelated legacy rewrites.
 
@@ -22,22 +40,20 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 ### Next steps
 
-**Next · Hook ordering and list identity.** Start with the [audit controls](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#portability-controls), [observed edit loss](features/frontend-diagnostics/tasks/audit-frontend-diagnostics.md#other-observed-behaviour) and [composer harness](../plugins/kit/scripts/composer-fixture.mjs). Change the render path between renders. Edit one record, then reorder, insert or remove rows and check where the edit ends up. Compare `react/rules-of-hooks`, `react/jsx-key`, `react/no-array-index-key` and scan evidence. Distinguish missing, positional, random and stable keys. Include fixed lists and deliberate resets.
+**Why recipe comes first.** On the [starting recipe scaffold](../plugins/kit/evals/build-ui-new-surface/scaffold.sh) at `85da5f8`, all ten file regexes pass while both requested pages return `null`. They account for 16 of 23 scored weight units. That is a check of the individual assertions. No full evaluation ran. The [meal planner](../plugins/kit/evals/build-ui-status-notice/case.yaml) has the same limitation. Keep its historical scores separate from executable evidence.
 
-**Then · Malformed boundary data.** Follow the [ranked gaps](features/frontend-diagnostics/portability-audit.md#highest-value-gaps). Compare failures and valid alternatives with existing tools before adding custom analysis. The scan still includes standalone `mode-prop` alerts and the extra `with*` and `no*` guesses proposed for retirement. Leave the [editor fixture](features/editor-maintainability/editor-maintainability.md) deferred until calibration and a separate instruction.
+**Paused.** Keep the composer suites as regression tests. Pause the [standalone hook, list identity and malformed data experiments](features/frontend-diagnostics/portability-audit.md#highest-value-gaps). Exercise those risks through relevant interactions. Hold scan and template defaults fixed during the guidance comparison.
 
 ### Prompt for a fresh session
 
 ```text
-Continue kit’s frontend diagnostics work in ~/Development/claude-skills on local master. Check Git status, worktrees and recent commits first.
+Continue kit’s frontend maintainability work in ~/Development/claude-skills on local master. Check Git status, worktrees and recent commits first.
 
-Read “Where we left off” and “Next steps” in docs/frontend-quality-handoff.md. In docs/features/frontend-diagnostics/ read frontend-diagnostics.md, the ranked gaps in portability-audit.md, tasks/test-composer-accessibility.md and the hook and identity controls in tasks/audit-frontend-diagnostics.md.
+Read “Start here”, “Roadmap” and “Next steps” in docs/frontend-quality-handoff.md. Check the linked feature and task notes for status, dependencies and open decisions. Reuse the installation audit and editor tasks. Resume the current planning or implementation step only within the user’s request.
 
-The audit, review policy, write tests, async checks and browser tests are complete. Continue with hook ordering and list identity. Reuse the fixtures and audit examples. Check changing render paths and which record retains an edit as the list changes. Compare the existing Oxlint and scan coverage with observable failures and valid alternatives. Keep malformed boundary data next. Discuss significant architectural or policy choices before implementing them. Leave scanner, template and delivery defaults unchanged.
+Measure the cost of an unfamiliar edit. Keep the editor rehearsal separate from the Vue and React comparison. Preserve the baseline before changing generation guidance. Keep project verification independent, typed lint optional and prop tracing standalone.
 
-The goal is code humans can understand, maintain and extend. Respect project conventions, formatters and exceptions. Preserve independent project lint, typecheck and verification. Keep typed lint opt-in and prop tracing standalone.
-
-Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. Verify and commit locally and update the docs. No new worktrees, pushes, paid evaluations, installed skill changes or downstream edits. Leave the editor fixture deferred.
+Use this checkout’s skills and scripts. Follow the Herdr instructions when delegating. No new worktrees, pushes, paid evaluations, installed skill changes or downstream edits.
 ```
 
 ### Existing decisions and background
@@ -57,8 +73,6 @@ Use this checkout’s skills and scripts. Follow the Herdr instructions when del
 **[UI and review aligned](features/frontend-guidance/tasks/align-ui-and-review.md).** The [walkthrough](#generation-and-review-walkthrough) checks Save, contract approval and forwarding in both directions. The [original lint audit](#composition-lint-audit) predates the direct-wiring repair. The [current audit](features/frontend-diagnostics/portability-audit.md#composition-and-ownership) tests the remaining assumption that a ref handle controls state.
 
 **Landing retries fixed in `f71c1c4` and integrated locally.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature reviews for landing retries and frontend guidance remain pending.
-
-**Current priority.** [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) comes first among open features. The editor fixture, installation audit and model comparison remain deferred.
 
 Both composer trees pass project typecheck. The [original failure report](#reported-typecheck-failure) still needs a checkout, command and first diagnostic. Scan candidates remain advisory. The template's default lint remains syntax-based. Adopting projects choose which typed checks and verification jobs to require.
 
@@ -111,21 +125,6 @@ The [frontend engineering standard](../plugins/kit/references/frontend-engineeri
 - **Trace reliability, `6b969b1`.** Invalid compiler options and missing root files fail. Closure aliases resolve in either declaration order. A named function contributes one component. Skip branches unrelated to the selection. Repeated renders share a budget of 8,192 path steps and reads, counting copied prefixes. A truncated run keeps completed paths and marks analysis incomplete. The budget limits expansion and never decides ownership. [Repeat measurements](features/frontend-diagnostics/tasks/validate-prop-traces.md#verification) gave 318 and 325 ms median. Full results and both file filters matched the original JSON exactly on both trees.
 
 **Verification through `6b969b1`.** [Run the checks](#verify-enforcement). All 38 script tests and 114 plugin tests passed without skips. The tracer fixture and both composers passed typecheck. Five isolated checks of project commands and the fixture hook bodies passed in plain temporary directories. The nine tests that create disposable Git worktrees were excluded for this session. Landing code was unchanged. No hosted CI or downstream adoption was tested. The attention script flagged no disabled checks. The narrower prop, effect, context and link rules and opt-in declaration inventory are intentional policy changes.
-
-### Roadmap
-
-The goal is readable code that stays easy to change. The landing fix protects the workflow. Improve deterministic checks before testing the design with editor follow-ups. The order below reflects priority. Check each task’s dependencies and pending decisions before starting.
-
-| Priority | Feature | Tasks in suggested order | Evidence to keep |
-|---|---|---|---|
-| 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · `f71c1c4` | [14 script and 40 plugin tests passed](#landing-retry-results). |
-| 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Examples confirmed](features/frontend-guidance/tasks/settle-composition-examples.md) · `4f546e2` · [UI and review aligned](features/frontend-guidance/tasks/align-ui-and-review.md) · `3b9d266` | [Manual walkthrough](#generation-and-review-walkthrough) and [lint audit](#composition-lint-audit). |
-| 3 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Implementation results](#implementation-results) · [Portability audit](features/frontend-diagnostics/portability-audit.md) · [Tracer revision and verdict](features/frontend-diagnostics/tasks/reassess-prop-traces.md) | [17 signals](../plugins/kit/templates/oxlint/README.md#scan-coverage), [composer suites](features/frontend-diagnostics/tasks/test-composer-accessibility.md#run) and [revised evaluation](../plugins/kit/evals/results-summaries/revised-prop-traces.md). |
-| 4 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
-| 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
-| 6 | [Model comparison](features/frontend-model-comparison/frontend-model-comparison.md) | [Agree on inputs and cost](features/frontend-model-comparison/tasks/plan-model-comparison.md) · [Compare results](features/frontend-model-comparison/tasks/compare-frontend-models.md) | Change one factor at a time and report held-out results separately. |
-
-Keep the roadmap and task notes current. Link each finished feature to its result and commit. Architectural guidance changes need Eric’s decisions first. Paid evaluations need separate instructions.
 
 ### Generation and review walkthrough
 
