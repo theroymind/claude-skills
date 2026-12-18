@@ -7,7 +7,7 @@ review: pending
 depends_on: [settle-composition-examples]
 summary: "Apply the agreed examples in both directions and identify any remaining lint conflicts."
 created_at: 2026-12-18T03:25:01Z
-updated_at: 2026-12-18T03:25:01Z
+updated_at: 2026-12-18T04:14:34Z
 ---
 
 # Align the UI skill, TSX rules and review
@@ -16,10 +16,13 @@ updated_at: 2026-12-18T03:25:01Z
 
 Link generation and composition review to the standard. Apply the confirmed decisions wherever a conflicting instruction could change the advice. Review the examples in both directions because a proposed fix can violate another rule.
 
+Check the main review skill’s **Fix parts** step too. Its single-caller rule can reject the [confirmed fixed-layout dialog](../../../../plugins/kit/references/frontend-engineering.md#compose-dialog-regions-explicitly) during final verification.
+
 ## Files
 
 - plugins/kit/skills/ui/SKILL.md
 - plugins/kit/rules/tsx.md
+- plugins/kit/skills/review/SKILL.md
 - plugins/kit/skills/review/references/composed.md
 - plugins/kit/skills/review/references/web-frontend.md
 - docs/frontend-quality-handoff.md

@@ -1,24 +1,29 @@
 # Handoff — Teaching kit to produce readable, composable frontends
 
-17 December 2026 · `claude-skills` · Roadmap at `4ad1ae4` · Landing retries fixed locally
+17 December 2026 · `claude-skills` · Local checkpoint on `align-ui-and-review`
 
 ## Start here
 
-Work in `~/Development/claude-skills`. The product is **kit**, used across Eric’s personal and professional projects. The review app in the neighbouring repository prompted the conversation. It is an optional place to try an idea. Keep the standard portable and examples safe to share.
+**Resume in `~/Development/claude-skills/.claude/worktrees/align-ui-and-review`.** This worktree already exists and contains the landing fix, the confirmed decisions and this handoff. Check `git status --short --branch`, `git worktree list` and `git log -5 --oneline` before editing. The main checkout on `master` still has the earlier roadmap at `4ad1ae4`.
+
+The product is **kit**, used across Eric’s personal and professional projects. Keep the standard portable and examples safe to share. Use skills and scripts from this checkout. Leave installed skills and downstream projects untouched.
 
 ### Where we left off
 
 **Frontend guidance — [all five decisions confirmed](features/frontend-guidance/tasks/settle-composition-examples.md#discussion).** Readability alone can justify [`ForwardMessageComposer`](../plugins/kit/references/frontend-engineering.md#let-each-file-explain-its-own-decisions) while the dialog keeps its actions visible. [Judge forwarding by responsibility](../plugins/kit/references/frontend-engineering.md#judge-forwarding-by-responsibility). Prefer [compound parts over named slots](../plugins/kit/references/frontend-engineering.md#compose-dialog-regions-explicitly) even for a fixed dialog layout. Keep a button and shortcut wired to the same local Save action. [Scope shared controls to their editor](../plugins/kit/references/frontend-engineering.md#share-a-draft-across-independently-placed-parts). [Keep table columns easy to reorder](../plugins/kit/references/frontend-engineering.md#keep-related-changes-easy-to-see) and extract inline editing when it earns its own name.
 
-**Next — [align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md).** Walk the same examples through both sets of instructions. Leave analysis tooling for its own feature.
+**Next — [align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md).** The decisions are in `4f546e2`. The generation and review instructions are still unchanged. Work through the following in the existing task worktree.
 
-**Landing retries fixed on the local branch `guard-landing-retries` in `f71c1c4`.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature review and integration into `master` are pending.
+1. Link the [UI skill](../plugins/kit/skills/ui/SKILL.md) and [composition review](../plugins/kit/skills/review/references/composed.md) to the standard. Align the [TSX rules](../plugins/kit/rules/tsx.md) and [web frontend review](../plugins/kit/skills/review/references/web-frontend.md) with the five decisions. Preserve the TSX convention of one component per file once extraction is justified.
+2. Update **Fix parts** in the [main review skill](../plugins/kit/skills/review/SKILL.md#steps). It still rejects compound components for a single caller with a fixed layout. That check could overturn the agreed dialog design even after the other references change.
+3. Walk Save, contract approval and the forwarding dialog through generation and review. Check that each proposed repair respects the same decisions. Record the walkthrough and any conflicts with enabled Oxlint rules, or state that none were found. The [content rule](../plugins/kit/templates/oxlint/kit-lint/no-content-props.mjs) flags a TSX `footer: ReactNode` by default. The full audit remains open.
+4. Update the task, feature and handoff. Keep the editor fixture, deterministic tooling, installation audit and model comparison for later work.
+
+**Landing retries fixed locally in `f71c1c4`.** All four failing fixtures now require passing gates before landing. The [verification record](#landing-retry-results) covers the original failure, corrected retries, the unchanged fast path and remaining limits. Separate feature review and integration into `master` are pending. Automatic approval review rejected running `land.sh` on this checkout because it would advance `master` and remove the task worktree and branch without explicit authorization. Both worktrees remain. Nothing was pushed.
 
 Both composer trees passed typecheck. The original report still needs a checkout, command and first diagnostic. The shipped Oxlint template uses no type-aware rules. Running the project compiler separately still depends on the project or agent. Scan candidates remain advisory.
 
-The [frontend engineering standard](../plugins/kit/references/frontend-engineering.md) records the agreed Save, contract, forwarding and message decisions. Both composer trees are works in progress. Use the explicit decisions when a fixture differs. The README links to the standard. Generation and review guidance still need alignment.
-
-Use the skills and scripts in this checkout. Installed skills and downstream projects were untouched and may differ from the source here. No paid model calls were made.
+The [frontend engineering standard](../plugins/kit/references/frontend-engineering.md) takes precedence when either unfinished composer fixture differs. No paid model calls were made.
 
 ### Roadmap
 
@@ -27,7 +32,7 @@ The goal is readable code that stays easy to change. The landing fix protects th
 | Priority | Feature | Tasks in suggested order | Evidence to keep |
 |---|---|---|---|
 | 1 | [Landing retries](features/landing-retries/landing-retries.md) | [Guard retries](features/landing-retries/tasks/guard-landing-retries.md) · `f71c1c4` | [14 script and 40 plugin tests passed](#landing-retry-results). |
-| 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Examples confirmed](features/frontend-guidance/tasks/settle-composition-examples.md) · [Align UI and review](features/frontend-guidance/tasks/align-ui-and-review.md) | The same design survives generation and review for the same reasons. |
+| 2 | [Frontend guidance](features/frontend-guidance/frontend-guidance.md) | [Examples confirmed](features/frontend-guidance/tasks/settle-composition-examples.md) · `4f546e2` · [Align UI and review next](features/frontend-guidance/tasks/align-ui-and-review.md) | The same design survives generation and review for the same reasons. |
 | 3 | [Editor maintainability](features/editor-maintainability/editor-maintainability.md) | [Build fixture](features/editor-maintainability/tasks/build-editor-fixture.md) · [Test follow-ups](features/editor-maintainability/tasks/test-editor-follow-ups.md) · [Assess generated code](features/editor-maintainability/tasks/assess-generated-editor.md) | Tests, actual diffs and Eric’s judgment of readability. |
 | 4 | [Frontend diagnostics](features/frontend-diagnostics/frontend-diagnostics.md) | [Compare tools](features/frontend-diagnostics/tasks/assign-frontend-checks.md) · [Reduce noise](features/frontend-diagnostics/tasks/reduce-declaration-noise.md) · [Trace props](features/frontend-diagnostics/tasks/trace-forwarded-props.md) · [Judge traces](features/frontend-diagnostics/tasks/validate-prop-traces.md) | Useful findings, false positives, misses and cost on both composer trees. |
 | 5 | [Installation audit](features/kit-installation-audit/kit-installation-audit.md) | [Compare active kit](features/kit-installation-audit/tasks/audit-active-kit.md) | Which instructions and checks actually applied, including deliberate overrides. |
@@ -35,19 +40,13 @@ The goal is readable code that stays easy to change. The landing fix protects th
 
 Keep the roadmap and task notes current. Link each finished feature to its result and commit. Architectural guidance changes need Eric’s decisions first. Paid evaluations need separate instructions.
 
-To work through one feature at a time with a review after each batch, use its command in a new session. Run only the selected line.
-
-```text
-/kit:orchestrate frontend-guidance manual
-/kit:orchestrate editor-maintainability manual
-/kit:orchestrate frontend-diagnostics manual
-/kit:orchestrate kit-installation-audit manual
-/kit:orchestrate frontend-model-comparison manual
-```
-
 ### Prompt for a fresh session
 
-> Read this handoff, the frontend engineering standard and the requested feature and task. Use the skills in this checkout. Preserve confirmed decisions and bring new choices to Eric one at a time with concrete examples. Keep downstream projects and installed skills untouched. Make no paid model calls or pushes.
+> Continue the frontend quality initiative in the existing worktree `~/Development/claude-skills/.claude/worktrees/align-ui-and-review`. Check Git state first. Read `docs/frontend-quality-handoff.md`, `plugins/kit/references/frontend-engineering.md` and both tasks in `docs/features/frontend-guidance/tasks/`. Use this checkout’s skills and scripts.
+>
+> Implement `align-ui-and-review` only. All five decisions are confirmed. Include the main review skill’s Fix parts check. Walk Save, contract approval and forwarding through generation and review, check for lint conflicts and update the task, feature and handoff. Start with a brief plan, explain meaningful changes and bring any new architectural choice to me with examples. Distinguish verified results from proposals.
+>
+> Leave tooling, installed skills and downstream projects untouched. Make no paid model calls. Commit locally on the task branch. Leave `master` and both task worktrees in place. Do not push.
 
 ### Verify enforcement
 
@@ -158,7 +157,7 @@ Keep [check-frontend.sh](../plugins/kit/scripts/check-frontend.sh) as the entry 
 
 Eric identified four recurring problems with generated code. Components drill props through unrelated layers, encapsulate poorly, miss composition opportunities, and form modules that are hard for humans to read. His strongest positive reference is **shadcn-vue**, especially compound components and composables that give parts access to shared state. He wants more validation in deterministic tools while retaining serious model evaluation where judgment matters.
 
-Eric has no finished reference slice in the review app yet. He has not chosen a universal threshold for drilling, a default state library, or a rule that every feature needs a provider.
+Eric has no finished reference slice in the review app yet. He chose ownership over a fixed drilling threshold and scoped providers where shared behaviour warrants them. No default state library was chosen.
 
 ### Original design prompt
 
