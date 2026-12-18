@@ -16,6 +16,8 @@ Keep the host filesystem, repository, Git history, private runner, logs and othe
 
 ## Private offline replay
 
+The comparison uses fresh builds and only the three prompts in changes.mjs. Exclude both pilot builds, their edits and the fourth prompt from all comparison inputs and scores. The [pilot hand check](../results-summaries/frontend-generation/pilot/README.md) uses separate saved sources. Keep that directory and pilot.mjs on the evaluation host.
+
 Use Node 26.15.1, npm 11.21.3, Git, sh, which, agent-browser 0.45.0 on PATH with its browser already installed, and permission to bind loopback. Prepare disposable dependencies once outside Git. A local install with these versions is reusable.
 
 ```sh

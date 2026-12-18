@@ -29,7 +29,9 @@ Work directly on local `master` in `~/Development/claude-skills`. Check `git sta
 
 **React case.** The [offline replay](../plugins/kit/evals/build-ui-transfer-react/README.md#private-offline-replay) checked 12 orders per passing board. It rejected a disconnected action and a change to an unaffected caller in each of three follow-ups. The [verification record](features/frontend-generation/tasks/build-react-transfer-case.md#verification) covers the builder inputs and a separate incorrect request. See `git show ':/Ticket: build-react-transfer-case'`. No builder or maintainer was evaluated.
 
-**Where to start.** The React case is ready for a separate pilot. The scan change waits for the comparison. Paid runs still need agreement on cases and cost.
+**React pilot.** Both original builds and both follow-ups passed all 48 order checks in total. A deliberately duplicated calculation passed the original checks and failed after the change. Keep the case size and exclude both builds and the pilot prompt from comparison. See the [originals](../plugins/kit/evals/results-summaries/frontend-generation/pilot/README.md) and [evidence](../plugins/kit/evals/results-summaries/frontend-generation/pilot/SUMMARY.md) or run `git show ':/Ticket: pilot-transfer-case'`.
+
+**Where to start.** The [pilot reading](features/frontend-generation/tasks/pilot-transfer-case.md#guided-reading) is assisted and awaits Eric’s assessment. Vue pairing waits for that check. The scan change waits for the comparison. Paid runs still need agreement on cases and cost.
 
 **How to update progress.** Tick each task criterion as evidence arrives. When a task finishes, update the stage count here and link its result and commit. Record missing evidence and outstanding hand checks. Keep private traces and unseen requests out of the handoff.
 
