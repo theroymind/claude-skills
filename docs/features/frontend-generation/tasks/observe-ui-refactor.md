@@ -23,7 +23,7 @@ Use the next planned UI refactor in a fresh Codex session in the project. Give K
 
 ## Starting point
 
-The [first trial](observe-frontend-change.md#observation) used `f36f155`. The [seven rounds](review-dialog-composition.md#confirmed-design-c) informed the [video review example](../../../../plugins/kit/references/frontend-engineering.md#compare-two-cuts-of-a-video) at `e555ae9`. This revision includes the [independent request checks](../../../../plugins/kit/references/frontend-engineering.md#verify-the-interaction) added in `3295a42`.
+The [first trial](observe-frontend-change.md#observation) used `f36f155`. The [seven rounds](review-dialog-composition.md#confirmed-design-c) informed the video review example at `e555ae9`. A later edit folded that example into the [forwarding dialog](../../../../plugins/kit/references/frontend-engineering.md#let-each-file-explain-its-own-decisions). This revision includes the [independent request checks](../../../../plugins/kit/references/frontend-engineering.md#verify-the-interaction) added in `3295a42`.
 
 **Codex refresh.** The local marketplace pointed at this checkout. After `codex plugin add kit@theroymind`, Codex listed Kit 1.0.0 as installed and enabled. The [nine guidance files](apply-composition-decisions.md#files) plus `skills/refactor/SKILL.md` matched the Git blobs at `e555ae9` in both the checkout and Codex cache. Claude Code and project copies were untouched.
 
