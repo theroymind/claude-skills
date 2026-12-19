@@ -17,13 +17,13 @@ Supports <ticket link>[, and follows <related ticket link>].
 
 ## Before
 
-<mermaid flowchart TD>
+<mermaid flowchart TD, or caller sketch>
 
 <Caption, 1 line.>
 
 ## After
 
-<mermaid flowchart TD>
+<mermaid flowchart TD, or caller sketch>
 
 <Caption, 1 line.>
 
@@ -46,6 +46,7 @@ Supports <ticket link>[, and follows <related ticket link>].
 - **Pitch.** In problem, name failure user or dev can see, such as "a site that forgets the check stays clickable". In bound, say what does not change, such as "No export fails where it works today", so reader knows risk is low.
 - **Before.** One node for each source of split, labelled `name: what it checks`. Draw edges to groups of sites, with their counts. Caption gives verdict in two short sentences, such as "Four sources. No site checks every rule."
 - **After.** The one source, parts that consume it, and groups of sites. Caption says what each site now imports.
+- **Caller sketches.** When change reshapes UI caller, Before and After hold caller sketches in place of flowcharts: caller as it stands, then chosen sketch. Each caption names same edit and where it lands, such as "Reordering the actions edits the comparison wrapper." and "Reordering the actions edits only the dialog."
 - **Rules.** Invariants that stop split from coming back. Each one is check reviewer can apply to diff.
 
 ## Optional sections

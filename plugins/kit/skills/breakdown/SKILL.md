@@ -40,6 +40,7 @@ Each input below makes tasks under existing feature doc.
   - Replace vague words (should, properly, correctly, robust, various, etc., as needed, if possible) with the case they stand for.
   - Tracker's wording rules win when it has them. Its lint checks them.
 - **Design values.** When task is built to match design, name design's file in its description. Put values measured from design in its criteria: sizes, spacing, type sizes, colours. "As on the canvas" can't be ticked.
+- **Caller sketch.** When feature's Design holds caller sketch, name it in description of each task that builds or reshapes that caller. Design says what sketch binds. Reshaping task builds sketch without feature and keeps behaviour unchanged. Give task that completes sketch one criterion for its predicted edit, such as "Reordering the actions changes only the dialog".
 - **Criteria, not subtasks.** Ticked criteria are progress tracker's views show. Make subtask only for piece that needs its own dependency or its own review, or could be built in parallel.
 - **Drive checks.** Keep feature's `Drive check: ` criteria on feature. Give task that makes one checkable a criterion for its driver script, such as "Driver script `pause-menu` passes".
 - **Human prerequisites.** When the user requires sign-off before later work, give the decision its own task after the evidence is available. Start its criterion with `Hand check: `, name what the user inspects and link dependent tasks to that decision. Keep ordinary end-of-feature hand checks on the feature.
@@ -47,7 +48,7 @@ Each input below makes tasks under existing feature doc.
 ## Slicing
 
 - **Vertical.** Default. Make each task one complete path through stack that leaves project working.
-- **Prefactor first.** When change is hard in code's current shape, put task that makes it easy before task that makes change.
+- **Prefactor first.** When change is hard in code's current shape, put task that makes it easy before task that makes change. For UI, that task reshapes parts feature's Design marks for reshaping, and stops there.
 - **Core first.** Put simulation or core logic before UI or client on top of it.
 - **Risk first.** Prove uncertain piece before building on it.
 - **Independent.** Give no dependency to tasks that don't need each other's output.

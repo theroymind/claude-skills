@@ -17,10 +17,24 @@ One conversation that ends with user and you agreeing on what feature is and how
    - approach
    - how it fits project's pillars, when it has them (failing pillar cuts or softens feature)
    - types, modules and boundaries it adds or changes, sized against where project is heading
+   - for feature that changes existing UI caller, such as dialog, page or toolbar: its sketch and what gets reshaped (Caller sketch)
    - for feature that adds variant beside existing ones, such as second way to run session, new payment method or another storage backend: table and shape from [variants](../../references/variants.md)
 
    Done when you can predict user's next three answers and nothing is left open.
 4. **Choose next.** Follow the user's stated next step. If still open, ask one choice ([asking](../../references/asking.md)): spec, which writes feature doc (load `kit:spec`); pitch, which shares idea with team (load `kit:pitch`); or stop. Load chosen skill in this session. When `spec` or `pitch` loaded this skill, return to it and load nothing. Done when chosen skill is loaded, or user chose stop.
+
+## Caller sketch
+
+Settles where feature's change starts and ends in existing UI, before any code.
+
+- **Reuse.** When `refactor` handed over chosen sketch, use it and skip to Boundary. Confirm boundary with user as choice ([asking](../../references/asking.md)).
+- **Sketch.** [Sketch the caller](../../references/frontend-engineering.md#sketch-the-caller) as it stands, from its source. Sketch it again with feature placed where reader would look for it.
+- **Lands cleanly.** When second sketch changes only parts feature is about, plan no reshaping. Change starts and ends at feature.
+- **Needs reshaping.** When feature forces edits to parts it has nothing to do with, draw two or three alternative callers. For each, say what caller shows, which parts work together, and where one likely next edit lands. Show them as review ([asking](../../references/asking.md)) and ask user to pick one or redraw.
+- **Boundary.** Reshape only what feature's edit passes through. Name each part that changes and each neighbour that stays. Leave other structural problems out, and name them to user as candidates for `refactor`.
+- **Carry.** Chosen sketch, its predicted edit and boundary go to `spec` or `pitch`.
+
+Done when user picked sketch, or feature lands cleanly in caller as it stands.
 
 ## Ticket path
 
