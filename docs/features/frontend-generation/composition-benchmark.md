@@ -4,7 +4,7 @@ Planning record, 18 December 2026. The [composition decisions](composition-decis
 
 ## When to resume
 
-**Deferred.** The [real UI change](tasks/observe-frontend-change.md#observation) is ready for a [guided reading](tasks/review-dialog-composition.md). Leave the freeze, runs and comparison in draft. Reopen them only if a concrete question remains worth the time and cost. One replicate with nine changes would take up to 60 sessions across three conditions and two frameworks.
+**Deferred.** Eric completed the [guided reading](tasks/review-dialog-composition.md#confirmed-design-c) of the [real UI change](tasks/observe-frontend-change.md#observation). Leave the freeze, runs and comparison in draft. Reopen them only if a concrete question remains worth the time and cost. One replicate with nine changes would take up to 60 sessions across three conditions and two frameworks.
 
 If the comparison resumes, carry these decisions into the [freeze](tasks/freeze-generation-comparison.md).
 

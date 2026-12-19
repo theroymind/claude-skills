@@ -7,7 +7,7 @@ review: none
 depends_on: [refresh-codex-kit]
 summary: "Observe one planned UI change before and after normal review."
 created_at: 2026-12-18T23:16:14Z
-updated_at: 2026-12-19T00:05:00Z
+updated_at: 2026-12-19T02:37:39Z
 ---
 
 # Observe one real UI change
@@ -36,8 +36,8 @@ Use installed Kit for Eric’s next planned UI change in a fresh Codex session i
 
 **Review.** Both suggested repairs landed. The caller gained control of order and alignment. Repeating both edits succeeded. No repair was rejected. A pre-existing identity mismatch can direct a write to an old item. It remains a project follow-up.
 
-**Independent checks.** In scratch, sending the first choice for every button passed both suites. Three request checks caught both incorrect writes and passed on the real code. Removing one button left its shortcut active. Moving the binding into the button also changed behaviour for an invalid input normally rejected on import. The choice of owner remains open.
+**Independent checks.** In scratch, sending the first choice for every button passed both suites. Three request checks caught both incorrect writes and passed on the real code. Removing one button left its shortcut active. Moving the binding into the button also changed behaviour for an invalid input normally rejected on import. Eric later chose [one registration for the interaction](review-dialog-composition.md#round-5-shortcut-ownership).
 
-**Interpretation.** Review improved two concrete edits. The brief explicitly asked for easier rearrangement, and the project already had useful boundaries. This run cannot establish a generation advantage. Eric’s keep, change or reject criterion moved to the [guided reading](review-dialog-composition.md#acceptance-criteria) and remains an open [feature hand check](../frontend-generation.md#acceptance-criteria).
+**Interpretation.** Review improved two concrete edits. The brief explicitly asked for easier rearrangement, and the project already had useful boundaries. This run cannot establish a generation advantage. Eric completed the [guided reading](review-dialog-composition.md#confirmed-design-c) and confirmed the preferred composition separately from the observed results.
 
 **Kit follow-up.** After the run, `3295a42` added [distinct write checks](../../../../plugins/kit/references/frontend-engineering.md#verify-the-interaction) and [shortcut removal checks](../../../../plugins/kit/references/frontend-engineering.md#start-with-explicit-behaviour). The [web review](../../../../plugins/kit/skills/review/references/web-frontend.md#correct) points to both. The project and installed copies remain unchanged.

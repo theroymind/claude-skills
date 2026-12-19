@@ -4,7 +4,7 @@
 
 ## Start here
 
-**Next up is the [dialog walkthrough with Eric](features/frontend-generation/tasks/review-dialog-composition.md).** Start with the baseline and initial callers in chat. Let Eric predict the next edit before revealing the repairs. Work through one round at a time, then show his preferred caller beside both implementations. The [observation](features/frontend-generation/tasks/observe-frontend-change.md#observation) records the evidence. Eric’s judgments remain open. Leave the [benchmark in draft](features/frontend-generation/composition-benchmark.md#when-to-resume).
+**Eric confirmed [design C](features/frontend-generation/tasks/review-dialog-composition.md#confirmed-design-c) after seven rounds.** He kept caller-controlled alignment and revised the order repair to show each choice explicitly. The comparison shares one selection across both sides and the footer. The dialog registers its shortcut once. The [original evidence](features/frontend-generation/tasks/observe-frontend-change.md#observation) covers the two code revisions. C remains a sketch. Leave the [benchmark in draft](features/frontend-generation/composition-benchmark.md#when-to-resume).
 
 **Guidance versions.** The trial used the [verified Codex refresh](features/frontend-generation/tasks/refresh-codex-kit.md#verification) at `f36f155`. After the trial, `3295a42` added checks for distinct writes and shortcuts after a control disappears. Those changes are in the checkout only. Keep the trial’s version separate from later advice.
 
@@ -22,7 +22,7 @@ Preserve the local merge `69af66e` and existing commit IDs. The commit workflow�
 | 2 · Revise guidance blind | 2/2 | [Revise guidance](features/frontend-generation/tasks/simplify-ui-guidance.md) · [Limit React rules](features/frontend-generation/tasks/scope-react-guidance.md) | Both guidance commits, made before the unfamiliar case exists. |
 | 3 · Rehearse on weaving | 3/3 | [React case](features/frontend-generation/tasks/build-react-transfer-case.md) · [Pilot](features/frontend-generation/tasks/pilot-transfer-case.md) · [Vue counterpart](features/frontend-generation/tasks/pair-vue-transfer-case.md) | Original pilot, assisted reading and paired browser checks. |
 | 3a · Apply the walkthrough | 2/2 | [Guidance](features/frontend-generation/tasks/apply-composition-decisions.md) · [Rehearsal](features/frontend-generation/tasks/rehearse-composition-changes.md) | Guidance at `f36f155`. Paired offline results at `9e0f4d9`. |
-| Now · Try Kit on real work | 2/3 | [Refresh Codex](features/frontend-generation/tasks/refresh-codex-kit.md) · [Observe one change](features/frontend-generation/tasks/observe-frontend-change.md#observation) · [Walk through the commits](features/frontend-generation/tasks/review-dialog-composition.md) | Review made order and alignment local to the caller. Eric’s choices for the initial code and each repair are pending. |
+| Try Kit on real work | 3/3 | [Refresh Codex](features/frontend-generation/tasks/refresh-codex-kit.md) · [Observe one change](features/frontend-generation/tasks/observe-frontend-change.md#observation) · [Walk through the commits](features/frontend-generation/tasks/review-dialog-composition.md) | Eric confirmed the [combined design](features/frontend-generation/tasks/review-dialog-composition.md#confirmed-design-c). See `git show ':/Ticket: review-dialog-composition'`. |
 | 3b · Prepare a blind comparison | 1/2 · Deferred | [New domain](features/frontend-generation/tasks/build-unfamiliar-comparison.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) | Paired case and offline isolation at `70207c1`. Defer grader work and the freeze. |
 | 4 · Run and compare | 0/2 · Deferred | [Run three conditions](features/frontend-generation/tasks/run-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs in React, then Vue. Keep initial output separate from review fixes. |
 | 5 · Adjust diagnostics | 1/3 | [Apply audit to template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
@@ -78,11 +78,11 @@ Preserve the local merge `69af66e` and existing commit IDs. The commit workflow�
 
 **Paused.** Keep the composer suites as regression tests. Pause the [standalone hook, list identity and malformed data experiments](features/frontend-diagnostics/portability-audit.md#highest-value-gaps). Exercise those risks through relevant interactions. Hold scan defaults fixed during the comparison. The template can change because no comparison project uses it.
 
-### Prompt for the walkthrough
+### Lessons from the dialog
 
-```text
-Start docs/features/frontend-generation/tasks/review-dialog-composition.md. Resolve the saved commits and show me round 1 in chat. Let me read the callers before showing the review findings. Wait for my answer and carry my choices into the next round.
-```
+The [same four edits](features/frontend-generation/tasks/review-dialog-composition.md#implementation-note) show why the reader needs both explicit choices and a clear owner for shared state. The [coverage check](features/frontend-generation/tasks/review-dialog-composition.md#round-7-tests) caught two wrong submissions that passed both suites. The checkout already asks for independent request checks. A fresh build would be needed to assess how reliably that advice works.
+
+The [open project questions](features/frontend-generation/tasks/review-dialog-composition.md#remaining-decisions) concern missing matches across revisions and shortcut availability for invalid input. The walkthrough changed documentation only.
 
 ### Existing decisions and background
 
@@ -397,7 +397,7 @@ Keep each principle in one authoritative place. Link to it from generation and r
 
 ### How to evaluate generation quality
 
-The options below are background for a future comparison. For the [guided reading](features/frontend-generation/tasks/review-dialog-composition.md), use the project’s saved checks and review.
+The options below are background for a future comparison. The [completed dialog walkthrough](features/frontend-generation/tasks/review-dialog-composition.md#confirmed-design-c) used the project’s saved checks and review alongside isolated shortcut checks.
 
 - **Every relevant change** runs cheap fixture tests for checks. Separate actual violations from advisory evidence. Count rejected diagnostics and missed planted cases.
 - **When changing generation guidance** run a small build case with the same model, scaffold and budget in both arms. Grade the resulting files and executable behaviour. Existing starting points are [new surface](../plugins/kit/evals/build-ui-new-surface/case.yaml) and [status notice](../plugins/kit/evals/build-ui-status-notice/case.yaml). The latter’s scaffold has no test runner and one grader reads the final message. Supply a runnable harness before claiming behavioural coverage.
