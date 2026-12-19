@@ -13,6 +13,7 @@ Project requirements, file conventions and documented exceptions take precedence
 - Distinguish loading and failure from a successful load with no results. Show an empty state for collections that can be empty. Keep unknown values unknown so a failed load cannot become a zero total or a blank record the user can save.
 - Keep simple conditions inline. When several inputs make a display decision hard to follow, a pure function returning a named outcome lets you test it independently.
 - Enforce eligibility in the action, including when a shortcut or bulk operation calls it. For a single submission, block duplicates while pending, reflect that in the controls and allow retry after failure. For one request per click, two clicks while the first is pending must send two requests.
+- When choices share a handler, test each distinct write through its control. Check the outgoing target and value independently of the table that renders the choices. A test for Reject must fail if every button sends Approve.
 - Handle rejections and unsuccessful responses through the project’s failure path. Add status UI, counters, locks or response tracking only for a requirement, project convention or concrete failure they address.
 - Change inputs before a request finishes. Cancel obsolete work or ignore late results and errors so they cannot replace current state. On teardown release listeners, timers, subscriptions and animation loops. Remount and check that each event fires once.
 - Use native controls with accessible names and visible focus. Reach and operate them by keyboard. Label fields, name icon buttons by action and expose current state to assistive technology.
@@ -69,6 +70,8 @@ return (
 ```
 
 Moving Save to a toolbar is a layout change. Move the button. A keyboard shortcut in the same editor calls the same guarded action. Neither needs a provider.
+
+Try omitting the control too. If the editor still offers Save elsewhere, its shortcut may still belong to the editor. If the caller removes the action entirely, check that the shortcut can no longer invoke it.
 
 Passing `canSave`, `onSave` and `showSave` through even one layout component gives the layout an API for saving. Bundling them into `config` keeps the dependency.
 
