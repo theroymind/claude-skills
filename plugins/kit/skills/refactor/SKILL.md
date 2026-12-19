@@ -50,7 +50,7 @@ Pain picks which Signals to search first.
 
 ## Comparison
 
-For UI, [sketch the caller](../../references/frontend-engineering.md#sketch-the-caller) as it stands and for each alternative. What does the caller own? Which parts work together? Pick one likely edit. Predict where it belongs from each sketch, then [trace the edit](../../references/frontend-engineering.md#judge-the-design-by-the-next-change). Explain what opening each extracted part teaches the reader. A [named comparison](../../references/frontend-engineering.md#compare-two-cuts-of-a-video) can lead straight to the edit even if it adds a layer.
+For UI, [sketch the caller](../../references/frontend-engineering.md#sketch-the-caller) as it stands and for each alternative. What does the caller own? Which parts work together? Pick one likely edit. Predict where it belongs from each sketch, then [trace the edit](../../references/frontend-engineering.md#judge-the-design-by-the-next-change). Explain what opening each extracted part teaches the reader. A part [named for what it shows](../../references/frontend-engineering.md#let-each-file-explain-its-own-decisions) can lead straight to the edit even if it adds a layer.
 
 One row per shape, these columns:
 

@@ -6,16 +6,17 @@ The consumer is the code that assembles a screen, dialog or other interaction. R
 
 Make those responsibilities apparent where they belong. Encapsulate detail that distracts from them. Before extracting a component, compare what the parent reveals before and after. What does the reader gain by opening the new component?
 
-Project requirements, file conventions and documented exceptions take precedence over these cross-framework defaults. The [composer decision log](../evals/sources/composer/log.md#decisions) records earlier verdicts. Both composer trees are works in progress.
+Project requirements, file conventions and documented exceptions take precedence over these cross-framework defaults.
 
 ## Verify the interaction
 
-- Distinguish loading and failure from a successful load with no results. Show an empty state for collections that can be empty. Keep unknown values unknown so a failed load cannot become a zero total or a blank record the user can save.
+- Distinguish loading and failure from a successful load with no results. Show an empty state for collections that can be empty. Keep unknown values unknown so a failed load cannot become a zero total or a blank record the user can save. Keep loading and retry inside the region that needs the data, so controls that don’t depend on it, such as Close, stay available.
 - Keep simple conditions inline. When several inputs make a display decision hard to follow, a pure function returning a named outcome lets you test it independently.
-- Enforce eligibility in the action, including when a shortcut or bulk operation calls it. For a single submission, block duplicates while pending, reflect that in the controls and allow retry after failure. For one request per click, two clicks while the first is pending must send two requests.
+- Enforce eligibility in the action, including when a shortcut or bulk operation calls it. A disabled button protects one entry point.
+- When submitting twice would be wrong, as with most saves, block a second submission while the first is pending, reflect that in the control and allow retry after failure. When the requirement is one request per click, two clicks while the first is pending must send two requests.
 - Resolve the current item in one place in the workflow. Share the latest result across display, navigation and actions. When selection can change, switch from A to B, submit, then select C while saving. Check that both the request and the resulting update target B.
-- When choices share a handler, test each distinct write through its control. Check the outgoing target and value independently of the table that renders the choices. A test for Reject must fail if every button sends Approve.
-- Handle rejections and unsuccessful responses through the project’s failure path. Add status UI, counters, locks or response tracking only for a requirement, project convention or concrete failure they address.
+- When choices share a handler, test each distinct write through its control. Check the outgoing target and value against expectations written independently of the table that renders the choices. A test for one choice must fail if every control sends the first. Check which choices the surface shows, and their order, against the same independent expectations. Every request can be right while the lineup is wrong.
+- Handle rejections and unsuccessful responses through the project’s failure path. Beyond these checks, add status UI, counters, locks or response tracking only for a requirement, project convention or concrete failure they address.
 - Change inputs before a request finishes. Cancel obsolete work or ignore late results and errors so they cannot replace current state. On teardown release listeners, timers, subscriptions and animation loops. Remount and check that each event fires once.
 - Use native controls with accessible names and visible focus. Reach and operate them by keyboard. Label fields, name icon buttons by action and expose current state to assistive technology.
 
@@ -70,15 +71,15 @@ return (
 )
 ```
 
-Moving Save to a toolbar is a layout change. Move the button. A keyboard shortcut in the same editor calls the same guarded action. Neither needs a provider.
+Moving Save to a toolbar is a layout change. Move the button. A second Save button in the same component takes the same two props. Neither needs a provider.
 
-Bind the shortcut once per active interaction. Add a second Save button and check that one keypress calls the action once. Removing one button can leave the editor's shortcut active. Removing the action must release the shortcut. Derive any key hint and `aria-keyshortcuts` from the active binding so both disappear with it.
+A keyboard shortcut calls the same guarded action. Bind it once per active interaction, in the action’s owner or in a small component that reads the shared action. A binding inside a button multiplies with the buttons. Add a second Save button and check that one keypress calls the action once. Removing one button can leave the shortcut active. Removing the action must release it. Derive any key hint and `aria-keyshortcuts` from the active binding so both disappear with it.
 
 Passing `canSave`, `onSave` and `showSave` through even one layout component gives the layout an API for saving. Bundling them into `config` keeps the dependency.
 
 ### Share a draft across independently placed parts
 
-Keeping Save in both the toolbar and footer gives us a reason to share the wiring. Both controls need the same validation and pending state. Give each editor its own draft provider and let each part read the nearest draft.
+Once the fields, toolbar controls and footer are separate parts that callers arrange, each part needs the same draft. Passing it to every part repeats the dependency. Give each editor its own draft provider and let each part read the nearest draft.
 
 ```tsx
 <DocumentDraftProvider document={document}>
@@ -94,7 +95,7 @@ Keeping Save in both the toolbar and footer gives us a reason to share the wirin
 
 The caller still chooses placement and copy. Open two editors side by side. Saving from either control in the first editor must leave the second editor’s values and pending state untouched.
 
-Keep direct wiring while one component can connect its controls clearly. When independently placed parts coordinate, [scope the provider](#scope-state-to-the-interaction) to expose read-only state and named actions. Avoid reaching into children by ref or copying their state out through callbacks. Structural parts alone need no provider.
+Keep direct wiring while one component can connect its controls clearly. When independently placed parts coordinate, [scope the provider](#scope-state-to-the-interaction) to expose read-only state and named actions. This provider creates the draft because nothing outside the editor needs it. Once a [batch or total](#coordinate-a-collection) needs the same instance, construct the draft in the caller and pass it in. Avoid reaching into children by ref or copying their state out through callbacks. Structural parts alone need no provider.
 
 ### Judge forwarding by responsibility
 
@@ -104,6 +105,21 @@ Ask whether the prop belongs in the component’s public API. A component can fo
 |---|---|---|
 | `onClose` | Keep it. The caller controls whether the panel is open. The panel can delegate the close button to its header. | Move Close to the footer. The caller still closes the panel the same way. |
 | `currentUserId` used only to decide who can edit a message | Remove it from the panel. The owner of message editing can read the signed-in user and decide eligibility. | Allow moderators to edit. The panel should need no new role prop. |
+
+The repair gives message editing an owner. Bind the message once when several actions share it and keep the actions visible.
+
+```tsx
+<MessageProvider message={message}>
+  <p>{message.text}</p>
+  <MessageActions>
+    <ReplyButton />
+    <OpenForwardDialogButton />
+    <EditButton />
+  </MessageActions>
+</MessageProvider>
+```
+
+The list can then drop the chain of `currentUserId` props. A single direct consumer can still take a prop.
 
 Use path length to find code worth reading. No fixed number of intermediaries establishes a problem or calls for context. Check whether the caller can compose the consumer directly or an existing owner can supply the capability. Keep an explicit prop when it makes the dependency clearer.
 
@@ -142,58 +158,11 @@ One approval control can take the draft directly. Split status and request when 
 </ForwardMessageProvider>
 ```
 
-The dialog chooses which actions exist. [DialogFooter](#compose-dialog-regions-explicitly) handles layout. Replacing the group with `<ForwardMessageDialogActions />` costs a click just to discover what the dialog offers.
+The dialog chooses which actions exist and in what order. [DialogFooter](#compose-dialog-regions-explicitly) handles layout. Putting Forward first or removing Save Draft edits only the dialog. Replacing the group with `<ForwardMessageDialogActions />` costs a click just to discover what the dialog offers.
 
-Keep a small composition inline while it reads clearly. Extract `ForwardMessageComposer` when recipient picking, formatting and input controls obscure the dialog. Readability alone can justify this component, even with one caller and no new state or behaviour. Adding a formatting option belongs in the composer. Removing Save Draft belongs in the dialog.
+Place each action even when the actions are choices from one set, such as three priority levels. One specific button can share their wording, tone and save wiring. The set of valid values says what can be saved. The dialog says which of them this surface offers and in what order. Loop over a local table when the surface always offers every entry in that order.
 
-### Compare two cuts of a video
-
-Where would you add a zoom preset? Which parts advance together? What moves with Report if you put it first?
-
-```tsx
-<ReviewProvider review={review}>
-  <ReviewSummary />
-  {open && (
-    <Dialog>
-      <ComparisonProvider>
-        <ReportFrameShortcut />
-        <CutComparison />
-        <ReviewHistory />
-        <DialogFooter>
-          <DecisionButton decision="approve" />
-          <DecisionButton decision="revise" />
-          <DecisionButton decision="reject" />
-          <Spacer />
-          <ReportFrameButton />
-          <CloseButton />
-        </DialogFooter>
-      </ComparisonProvider>
-    </Dialog>
-  )}
-</ReviewProvider>
-```
-
-Open `CutComparison`. Its loaded view reads the selected frame from the comparison provider.
-
-```tsx
-<>
-  <ZoomControls />
-  <Video cut={earlier} frame={frame} />
-  <Video cut={current} frame={frame} />
-  <PlaybackControls />
-</>
-```
-
-| Edit | Where it belongs | When another shape works |
-|---|---|---|
-| Add a zoom preset | Follow `CutComparison` to `ZoomControls`. A generic `Preview` gives little clue which cuts it shows. | Show both cuts inline when the dialog stays easy to scan. |
-| Move Reject first or omit it here | The dialog chooses which valid decisions appear and in what order. `DecisionButton` shares wording, tone and save wiring. | Loop over a local table when this surface always offers every entry in that order. |
-| Show the saved decision with the dialog closed | The summary and buttons share one review workflow. A second instance inside the footer could diverge. | Keep the workflow in the dialog when it has no other readers and ends on close. |
-| Move Report first | Move only the button. The spacer belongs to the footer. | A layout primitive can own recurring alignment. |
-| Add a second Report button | The comparison provider reaches the footer. Both buttons and the shortcut use its action on the selected frame. | Keep playback local when only the player needs the frame. Bind the shortcut directly in its owner when their lifetimes match. |
-| Retry a failed video load | Keep loading and retry inside `CutComparison` so history and Close stay available. | Gate a whole region when every part depends on the same data. |
-
-Check the visible choices separately from the table of valid decisions. [Submit each choice](#verify-the-interaction) against an independent expectation. One failed request and retry can cover shared failure handling.
+Keep a small composition inline while it reads clearly. Extract `ForwardMessageComposer` when recipient picking, formatting and input controls obscure the dialog. Readability alone can justify this component, even with one caller and no new state or behaviour. Name the part for what it shows so the name leads to the edit. Adding a formatting option belongs in the composer. A generic `DialogBody` gives no such lead.
 
 ### Keep related changes easy to see
 
@@ -222,27 +191,9 @@ When a title becomes editable, give the interaction a name. Focus, validation, E
 
 Place the provider at the narrowest common ancestor of the parts that need it. The visual frame can be smaller than the interaction.
 
-| Interaction | Provider scope | Implementation behind the shared composer interface |
-|---|---|---|
-| Write to a channel | Inside the channel composer when all readers live there | Adapt an existing channel store and its send operation. |
-| Forward a message | Around the dialog, including the footer | Keep the selected recipient and optional note local to the dialog. Submit through the forwarding API. |
-
-Both providers supply the state and actions that composer parts use. Each can choose its own state source and lifetime. The forwarding provider owns the recipient selection. The picker and submit action share it without adding recipients to the common composer interface. Similar provider wiring is fine. A shared `mode` switch would force the common parts to track each workflow.
-
-The same idea applies within a message row. Bind the message once when several actions share it. Keep the actions visible.
-
-```tsx
-<MessageProvider message={message}>
-  <p>{message.text}</p>
-  <MessageActions>
-    <ReplyButton />
-    <OpenForwardDialogButton />
-    <EditButton />
-  </MessageActions>
-</MessageProvider>
-```
-
-The owner can decide edit eligibility and expose an edit action for this message. The list can then drop the chain of `currentUserId` props. A single direct consumer can still take a prop.
+- **Body and footer.** The recipient picker sits in the dialog body and Forward sits in the footer. The [forwarding provider](#let-each-file-explain-its-own-decisions) wraps both and keeps the recipient and optional note local to the dialog.
+- **Inside and outside.** A status shown while the dialog is closed and the buttons inside it belong to one workflow. Put its provider above the dialog. A second instance inside the dialog could diverge. State that only the body reads stays in the body until another region needs it.
+- **Two workflows.** Writing to a channel and forwarding a message can each have a provider that supplies the same composer parts. Each chooses its own state source and lifetime. Forwarding keeps its recipient out of the common composer interface. Similar provider wiring is fine. A shared `mode` switch would force the common parts to track each workflow.
 
 ## Separate behaviour from presentation
 
@@ -265,7 +216,7 @@ This counterexample makes the primitive responsible for each new arrangement.
 
 ### Compose dialog regions explicitly
 
-Prefer compound parts over named slots even when every dialog follows the same layout. The parts can own the styling and spacing. The caller shows which regions exist and what goes in them.
+Prefer compound parts over named slots even when every dialog follows the same layout. The parts can own the styling and spacing. The caller shows which regions exist and what goes in them. Alignment between siblings belongs to the region or the caller. A margin inside an extracted button moves with the button.
 
 In the [forwarding dialog](#let-each-file-explain-its-own-decisions), the reader can see which actions follow the preview. With Vue’s `<template #footer>` or a React `footer: ReactNode` prop, the caller supplies the actions but must open the frame to see their placement.
 
@@ -273,17 +224,11 @@ In the [forwarding dialog](#let-each-file-explain-its-own-decisions), the reader
 
 First decide whether the behaviour merits a component. Then decide who supplies its content.
 
-| What the reader needs | Example | Why |
-|---|---|---|
-| An author name | `<h2>{author.name}</h2>` | Keep simple markup inline. A font size change belongs in styling. |
-| A profile preview with a caller-chosen trigger | `<Message.Author>{author.name}</Message.Author>` | The part owns the interaction. A caller can show an avatar, a handle or “You”. |
-| The same preview and canonical label everywhere | `<Message.Author />` | The part can own both when the label is part of the interaction’s contract. |
-
-Reading context just to print a field the caller already has adds a lookup. A profile preview earns the indirection. When its trigger comes from the caller, check that the trigger and preview identify the same person.
+Keep simple markup inline, as in `<h2>{author.name}</h2>`. Reading context just to print a field the caller already has adds a lookup. A part earns its place when it owns an interaction, such as a profile preview. The caller can supply the trigger, as in `<Message.Author>{author.name}</Message.Author>`, and show an avatar, a handle or “You”. The part can own the label too when the label is part of the interaction’s contract. When the trigger comes from the caller, check that the trigger and preview identify the same person.
 
 ## Judge the design by the next change
 
-Before choosing an API, sketch its caller and predict where the next edit belongs. Try the same change against a proposed repair. Which other interfaces would have to change?
+Try the [predicted edit](#sketch-the-caller) against the design, then against any proposed repair. Which other interfaces would have to change?
 
 For example, add a shortcut hint to the [button](#separate-behaviour-from-presentation), then replace its icon while saving. Can the caller do both without extending the primitive?
 

@@ -19,7 +19,7 @@ Read each selected rule from `.claude/rules/kit/` when present, otherwise from k
 
 [Sketch the caller](../../references/frontend-engineering.md#sketch-the-caller) before choosing the API. Show its decisions and which details belong inside each part. Name the next likely edit and where you expect to make it.
 
-- Put styling cases in variants. Let callers place [regions](../../references/frontend-engineering.md#compose-dialog-regions-explicitly) and choose [which actions appear and in what order](../../references/frontend-engineering.md#compare-two-cuts-of-a-video). Loop over uniform parts directly.
+- Put styling cases in variants. Let callers place [regions](../../references/frontend-engineering.md#compose-dialog-regions-explicitly) and choose [which actions appear and in what order](../../references/frontend-engineering.md#let-each-file-explain-its-own-decisions). Loop over records and other uniform rows directly.
 
 - **Agnostic primitives.** Slot draws bordered box; bar draws ratio. Build domain compositions (item slot = slot + icon + count + cooldown) in app or game layer, from primitives. Primitive displays what it's given: no fetch, no app state, no business rule.
 - **Decorations as siblings.** Layer decorations as siblings in tree (depth stack, `zstack`, overlapping children), not as callbacks or render props (`overlay_fn`, `content_fn`) injected into primitive. Everything that draws is visible node.
