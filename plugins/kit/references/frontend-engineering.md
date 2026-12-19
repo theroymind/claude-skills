@@ -13,6 +13,7 @@ Project requirements, file conventions and documented exceptions take precedence
 - Distinguish loading and failure from a successful load with no results. Show an empty state for collections that can be empty. Keep unknown values unknown so a failed load cannot become a zero total or a blank record the user can save.
 - Keep simple conditions inline. When several inputs make a display decision hard to follow, a pure function returning a named outcome lets you test it independently.
 - Enforce eligibility in the action, including when a shortcut or bulk operation calls it. For a single submission, block duplicates while pending, reflect that in the controls and allow retry after failure. For one request per click, two clicks while the first is pending must send two requests.
+- Resolve the current item in one place in the workflow. Share the latest result across display, navigation and actions. When selection can change, switch from A to B, submit, then select C while saving. Check that both the request and the resulting update target B.
 - When choices share a handler, test each distinct write through its control. Check the outgoing target and value independently of the table that renders the choices. A test for Reject must fail if every button sends Approve.
 - Handle rejections and unsuccessful responses through the project’s failure path. Add status UI, counters, locks or response tracking only for a requirement, project convention or concrete failure they address.
 - Change inputs before a request finishes. Cancel obsolete work or ignore late results and errors so they cannot replace current state. On teardown release listeners, timers, subscriptions and animation loops. Remount and check that each event fires once.
@@ -71,7 +72,7 @@ return (
 
 Moving Save to a toolbar is a layout change. Move the button. A keyboard shortcut in the same editor calls the same guarded action. Neither needs a provider.
 
-Try omitting the control too. If the editor still offers Save elsewhere, its shortcut may still belong to the editor. If the caller removes the action entirely, check that the shortcut can no longer invoke it.
+Bind the shortcut once per active interaction. Add a second Save button and check that one keypress calls the action once. Removing one button can leave the editor's shortcut active. Removing the action must release the shortcut. Derive any key hint and `aria-keyshortcuts` from the active binding so both disappear with it.
 
 Passing `canSave`, `onSave` and `showSave` through even one layout component gives the layout an API for saving. Bundling them into `config` keeps the dependency.
 
@@ -144,6 +145,55 @@ One approval control can take the draft directly. Split status and request when 
 The dialog chooses which actions exist. [DialogFooter](#compose-dialog-regions-explicitly) handles layout. Replacing the group with `<ForwardMessageDialogActions />` costs a click just to discover what the dialog offers.
 
 Keep a small composition inline while it reads clearly. Extract `ForwardMessageComposer` when recipient picking, formatting and input controls obscure the dialog. Readability alone can justify this component, even with one caller and no new state or behaviour. Adding a formatting option belongs in the composer. Removing Save Draft belongs in the dialog.
+
+### Compare two cuts of a video
+
+Where would you add a zoom preset? Which parts advance together? What moves with Report if you put it first?
+
+```tsx
+<ReviewProvider review={review}>
+  <ReviewSummary />
+  {open && (
+    <Dialog>
+      <ComparisonProvider>
+        <ReportFrameShortcut />
+        <CutComparison />
+        <ReviewHistory />
+        <DialogFooter>
+          <DecisionButton decision="approve" />
+          <DecisionButton decision="revise" />
+          <DecisionButton decision="reject" />
+          <Spacer />
+          <ReportFrameButton />
+          <CloseButton />
+        </DialogFooter>
+      </ComparisonProvider>
+    </Dialog>
+  )}
+</ReviewProvider>
+```
+
+Open `CutComparison`. Its loaded view reads the selected frame from the comparison provider.
+
+```tsx
+<>
+  <ZoomControls />
+  <Video cut={earlier} frame={frame} />
+  <Video cut={current} frame={frame} />
+  <PlaybackControls />
+</>
+```
+
+| Edit | Where it belongs | When another shape works |
+|---|---|---|
+| Add a zoom preset | Follow `CutComparison` to `ZoomControls`. A generic `Preview` gives little clue which cuts it shows. | Show both cuts inline when the dialog stays easy to scan. |
+| Move Reject first or omit it here | The dialog chooses which valid decisions appear and in what order. `DecisionButton` shares wording, tone and save wiring. | Loop over a local table when this surface always offers every entry in that order. |
+| Show the saved decision with the dialog closed | The summary and buttons share one review workflow. A second instance inside the footer could diverge. | Keep the workflow in the dialog when it has no other readers and ends on close. |
+| Move Report first | Move only the button. The spacer belongs to the footer. | A layout primitive can own recurring alignment. |
+| Add a second Report button | The comparison provider reaches the footer. Both buttons and the shortcut use its action on the selected frame. | Keep playback local when only the player needs the frame. Bind the shortcut directly in its owner when their lifetimes match. |
+| Retry a failed video load | Keep loading and retry inside `CutComparison` so history and Close stay available. | Gate a whole region when every part depends on the same data. |
+
+Check the visible choices separately from the table of valid decisions. [Submit each choice](#verify-the-interaction) against an independent expectation. One failed request and retry can cover shared failure handling.
 
 ### Keep related changes easy to see
 
