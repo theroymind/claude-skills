@@ -7,7 +7,7 @@ review: none
 depends_on: [refresh-codex-kit]
 summary: "Observe one planned UI change before and after normal review."
 created_at: 2026-12-18T23:16:14Z
-updated_at: 2026-12-19T02:37:39Z
+updated_at: 2026-12-19T02:52:36Z
 ---
 
 # Observe one real UI change
@@ -40,4 +40,4 @@ Use installed Kit for Eric’s next planned UI change in a fresh Codex session i
 
 **Interpretation.** Review improved two concrete edits. The brief explicitly asked for easier rearrangement, and the project already had useful boundaries. This run cannot establish a generation advantage. Eric completed the [guided reading](review-dialog-composition.md#confirmed-design-c) and confirmed the preferred composition separately from the observed results.
 
-**Kit follow-up.** After the run, `3295a42` added [distinct write checks](../../../../plugins/kit/references/frontend-engineering.md#verify-the-interaction) and [shortcut removal checks](../../../../plugins/kit/references/frontend-engineering.md#start-with-explicit-behaviour). The [web review](../../../../plugins/kit/skills/review/references/web-frontend.md#correct) points to both. The project and installed copies remain unchanged.
+**Kit follow-up.** After the run, `3295a42` added [distinct write checks](../../../../plugins/kit/references/frontend-engineering.md#verify-the-interaction) and [shortcut removal checks](../../../../plugins/kit/references/frontend-engineering.md#start-with-explicit-behaviour). The [web review](../../../../plugins/kit/skills/review/references/web-frontend.md#correct) points to both. The [later Codex refresh](observe-ui-refactor.md#starting-point) included both changes and left the project untouched.
