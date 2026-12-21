@@ -7,28 +7,35 @@ description: Builds UI by composition from small agnostic primitives, theme toke
 
 Build UI **composed**: small primitives that know nothing about domain, assembled at call site into what screen needs. Take look from shared **defaults**, theme tokens and variants, so element file specifies structure and content, never its own spacing, colour or type.
 
-Before choosing an API, read project instructions, the project UI skill and relevant examples and exceptions in the [review profile](../review/references/profile.md#applying-it) at the [project location](../../references/artifacts.md). Check Exemplars for patterns to follow or avoid. Inspect two or three nearby primitives and their callers. Project rules and exceptions take precedence over kit defaults.
+Before writing, read project's UI rules in `CLAUDE.md` or its UI skill, and Exemplars and Exceptions in `.claude/kit/review.md` when it exists. Read two or three nearby primitives and their callers, and follow shape they share. Project's rules win over this skill.
 
 ## Language rules
 
-Apply the [frontend engineering standard](../../references/frontend-engineering.md) to UI first. For each file, follow every [kit rule](../../rules/) matching its `paths`, with one exception. Select [React](../../rules/tsx.md) for React components and hooks only, regardless of path. Check imports and calls (including custom hooks in `.ts` or `.js`) or the file's JSX runtime, which can supply React implicitly. A `use` prefix, JSX alone or React elsewhere in the project is insufficient.
+This skill holds every rule needed to build. For web UI, read worked examples in [frontend engineering standard](../../references/frontend-engineering.md) only when adding component with several regions, or state shared by parts in different places. For each file, follow every [kit rule](../../rules/) matching its `paths`, with one exception. Select [React](../../rules/tsx.md) for React components and hooks only, regardless of path. Check imports and calls (including custom hooks in `.ts` or `.js`) or the file's JSX runtime, which can supply React implicitly. A `use` prefix, JSX alone or React elsewhere in the project is insufficient.
 
-Read each selected rule from `.claude/rules/kit/` when present, otherwise from kit. Respect documented project overrides, including changes to scope. An old copy's broader globs alone don't establish intent. Flag stale conflicts and leave copies untouched. A copy keeps kit’s relative links, so resolve its links to the standard against kit’s [rules folder](../../rules/).
+Read each selected rule from `.claude/rules/kit/` when present, otherwise from kit. Respect documented project overrides, including changes to scope. An old copy's broader globs alone don't establish intent. Flag stale conflicts and leave copies untouched.
 
 ## Composition
 
-[Sketch the caller](../../references/frontend-engineering.md#sketch-the-caller) before choosing the API. Show its decisions and which details belong inside each part. Name the next likely edit and where you expect to make it.
-
-- Put styling cases in variants. Let callers place [regions](../../references/frontend-engineering.md#compose-dialog-regions-explicitly) and choose [which actions appear and in what order](../../references/frontend-engineering.md#let-each-file-explain-its-own-decisions). Loop over records and other uniform rows directly.
-
+- **Planned sketch.** When feature's Design holds caller sketch, build it: its parts, what caller shows and who owns each rule. When code can't take that shape, stop and report. With no sketch, make change in caller as it stands. List structural problem you see there in report, and leave it.
+- **New surface.** Write call site first, then parts it needs.
+- **Cases in variants.** Put style choices in component's variant layer (`cva`, theme variant table).
+- **Regions in caller.** Let caller place header, body, footer and decorations as parts. Prefer compound parts over named slots, even for one caller with fixed layout. `DialogFooter` owns spacing; caller shows where it sits and what it holds.
+- **Actions in caller.** Show which actions surface offers, and their order, where surface is defined. Wrapper that only hides list of actions makes removing one harder. Loop over records and other uniform rows directly.
+- **Caller content.** Give generic button its label and icon as children, in caller's order. Specific action such as `ForwardButton` owns its fixed wording, icon and behaviour.
+- **Simple values.** Print field caller already holds inline. Part earns its place when it owns interaction, such as profile preview.
 - **Agnostic primitives.** Slot draws bordered box; bar draws ratio. Build domain compositions (item slot = slot + icon + count + cooldown) in app or game layer, from primitives. Primitive displays what it's given: no fetch, no app state, no business rule.
 - **Decorations as siblings.** Layer decorations as siblings in tree (depth stack, `zstack`, overlapping children), not as callbacks or render props (`overlay_fn`, `content_fn`) injected into primitive. Everything that draws is visible node.
-- Check [who supplies content](../../references/frontend-engineering.md#separate-behaviour-from-presentation) and [when a field earns a part](../../references/frontend-engineering.md#does-the-author-need-a-component).
 - **Generic by default.** Put new primitives in shared UI kit, theme-driven, with no product content baked in. Keep element local only when it's bound to one feature's mechanics.
 
 ### Extraction
 
-Compare the sketch with the [forwarding dialog](../../references/frontend-engineering.md#let-each-file-explain-its-own-decisions) and [editable table](../../references/frontend-engineering.md#keep-related-changes-easy-to-see). What becomes easier to read or change after extraction?
+Extract when name clarifies responsibility or makes parent easier to read, even with one caller and no new logic. Nesting, repetition and size are reasons to look closer, never reasons alone.
+
+- **Extract.** `ForwardMessageComposer` groups recipient picking, formatting and input that obscure dialog. `EditableDocumentTitle` owns focus, validation, Enter and Escape.
+- **Keep inline.** Table's headings and plain cells stay together, so moving column is one edit.
+- **Name.** Name part for what it shows, so name leads to edit. `DialogBody` gives no such lead.
+- **Decide, then draw.** When several inputs decide what shows, put decision in pure function that returns named outcome. Element maps outcome to display.
 
 ## Layers
 
@@ -51,11 +58,15 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 
 ## State
 
-- When [coordinating a collection](../../references/frontend-engineering.md#coordinate-a-collection), check placement, totals and actions against the same new member.
-- Choose [direct or shared wiring](../../references/frontend-engineering.md#start-with-explicit-behaviour) and [locate workflow rules](../../references/frontend-engineering.md#give-business-rules-a-home).
+- **Direct wiring.** Keep state with nearest owner that can connect controls clearly. Second button in same component takes same props and needs no provider.
+- **Shared wiring.** When parts caller places separately need same state, put provider at their narrowest common ancestor. Expose read-only state and named actions. Two instances side by side stay independent.
+- **Reaching in.** Lift state above its readers. Never reach into child by ref, or copy its state out through callback.
+- **Guarded action.** Check eligibility and pending state inside action, since shortcut and bulk action call it too. Bind each shortcut once, in action's owner.
+- **Business rules.** Give rule that several workflows must honour one owner, on first use. Similar layouts and wiring may repeat.
+- **Collections.** When batch action and total cover same items, feed both from one list of members.
 - **View reads state and emits intents.** Component never writes model or prop it was given. It emits event or command, or binds two-way through framework's model mechanism.
 - **Derive, don't sync.** Value computable from other state is derived value (`computed`, getter). Watcher or effect that writes state to keep it in step is derived value in disguise.
-- Give effects explicit sources and [verify their lifetime](../../references/frontend-engineering.md#verify-the-interaction).
+- **Effects.** Give effects explicit sources. Clean up what they start: timers, listeners, subscriptions, animation loops.
 - **Reactive inputs.** Pass them as getters or refs, so helper doesn't capture one frame's value and silently stop updating.
 - **Large snapshots.** Keep snapshots replaced wholesale (simulation frames, big arrays) shallow and immutable. Deep reactivity on them is wasted work.
 - **Per-frame sources.** Throttle or debounce work driven off per-frame source.
@@ -69,25 +80,32 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 
 ## Component API
 
-- [Trace forwarded props](../../references/frontend-engineering.md#judge-forwarding-by-responsibility) to their use.
+- **Forwarded props.** Keep prop that belongs to component's own job, such as `onClose` on panel. When component only passes prop through for unrelated child, let caller place child, or let child's owner read value. Bundling props in `config` changes nothing.
 - **Boolean props.** Name state as a predicate (`is_selected`, `can_recall`). Let callers place or omit regions directly.
 - **Events.** Name them as bare verbs or nouns (`select`, `confirm`, `delete`). Two-way bindings use framework's update convention.
 - **Types.** Declare every prop and event with types. Make prop optional only when component renders correctly without it, and give it default.
 - **Style override.** Primitives accept caller style override and merge it through project's merge helper, so caller wins over variant default.
 
+## Requests and input
+
+Applies to UI that loads data, saves or takes input.
+
+- **Request states.** Keep loading, failed and empty apart. Failed load never shows as zero total or blank record.
+- **Writes.** Block second submit while first is pending, show it on control, and allow retry after failure. Skip lock when requirement is one request per click.
+- **Late answers.** Cancel or ignore result that arrives after its input changed.
+- **Distinct choices.** When choices share handler, test each through its control: value it sends, and which choices show in what order.
+- **Access.** Use native controls with accessible names and visible focus. Reach and work each one by keyboard.
+
 ## Done when
 
-- Caller choices are visible, style cases use variants and each extraction makes a responsibility or the parent easier to understand.
+- Design's caller sketch is built, or change sits in caller as it stood.
+- Caller shows its regions and actions, and style cases use variants.
 - Element files carry no raw spacing, colour or type values; any new value is theme token.
 - No import points at layer above, and no screen imports another screen.
 - No component writes state it doesn't own, and no effect keeps state in sync.
 - Lists of domain records use stable IDs as keys, and markup holds no logic past single call.
-- Every applicable [language rule](#language-rules) was read before writing, and no part reads shared state just to print a value the caller holds.
-- [Verify the interaction](../../references/frontend-engineering.md#verify-the-interaction) and compare the actual API with the [predicted edit](../../references/frontend-engineering.md#judge-the-design-by-the-next-change).
-- Run [scan and project lint](#scan-and-project-lint) for touched files.
-- Check [advisory scan coverage](../../templates/oxlint/README.md#scan-coverage) separately from project lint. When Node or Oxlint is missing, report scan unavailable and inspect affected files. For incomplete scans, name gaps and retain candidates.
-- Inspect each candidate against project conventions, exceptions and actual use. Fix violations of project requirements. Change code for an advisory match only when you can name the behaviour at risk or a specific edit the fix makes easier. Otherwise keep the code and briefly say why. Group duplicates by cause and dismissals by reason.
-- Use the adopted [project verification command](../../templates/oxlint/README.md#project-verification) before commit. All required gates pass. Distinguish skipped optional checks and incomplete coverage from clean results. Check suggested fixes against ownership and caller choices. Report any unresolved conflict or gate that couldn't run and why.
+- Every applicable [language rule](#language-rules) was read before writing.
+- Touched files went through [scan and project lint](#scan-and-project-lint), and each match is fixed or dismissed with reason.
 - User verifies visuals, and you tell them so.
 
 ## Scan and project lint
@@ -95,3 +113,6 @@ Sort source by what file is. Each layer imports only from itself and layers belo
 Run available read-only project lint across all relevant files, including Vue and JavaScript, even without `kit-lint`. Include typed lint only when selected by the project.
 
 For `.ts`, `.tsx` or `.jsx`, run `bash "<skill folder>/../../scripts/check-frontend.sh" PATH...`. Use `${CLAUDE_SKILL_DIR}` for `<skill folder>`, or the skill's directory when unexpanded. Append `--` and the lint command with its full scope, even for mixed changes. Run lint directly when there's no scan or it fails to launch lint. Report coverage gaps separately.
+
+- **Coverage.** When Node or Oxlint is missing, report scan unavailable and inspect files yourself. Name any file scan skipped.
+- **Matches.** Fix each match that breaks project requirement. For advisory match, change code only when you can name behaviour at risk or edit that gets easier. Otherwise keep code and give reason in one line.

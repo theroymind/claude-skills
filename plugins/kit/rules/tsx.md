@@ -25,32 +25,39 @@ Apply only to React components and hooks, including hooks without JSX. Other JSX
 
 ## Components
 
-Use kit’s [frontend engineering standard](../references/frontend-engineering.md) for portable decisions. Its links below resolve from kit’s `rules/` folder. In a project copy they resolve nowhere, so load `kit:ui` and follow its link to the standard. Each anchor names the section to read.
-
-- Follow project file conventions. Judge [extraction](../references/frontend-engineering.md#let-each-file-explain-its-own-decisions) by what the reader gains.
-- Use `children` for [caller content](../references/frontend-engineering.md#separate-behaviour-from-presentation) and [compound regions](../references/frontend-engineering.md#compose-dialog-regions-explicitly). Pass native attributes through, including `aria-label`, `aria-labelledby`, `placeholder` and `alt`.
-- Keep [display decisions](../references/frontend-engineering.md#verify-the-interaction) testable outside JSX. A hook can gather inputs and return the outcome and actions.
+- **Extract for reader.** Extract when name clarifies responsibility or makes parent easier to read, even with one caller. Nesting, length and repeated JSX prompt closer look. Keep table's headings and plain cells together.
+- **File placement.** Follow project's convention, including one component per file where required. When choice is open, keep related parts together if that makes next edit easier to follow.
+- **Compound regions.** Prefer explicit parts with `children` over named slots such as `footer: ReactNode`, even for fixed layout. Caller places header, body and footer. Each owns its spacing. Structure alone needs no context.
+- **Actions in caller.** Keep list of actions visible inside `<DialogFooter>`. `<ForwardDialogActions />` that only hides list makes removing one harder.
+- **Caller content.** Write text and icons caller chooses as children: `<Button onClick={save}><SaveIcon />Save</Button>`. Keep fixed copy and icon inside specific action such as `ForwardButton`. Pass native attributes through, including `aria-label`, `aria-labelledby`, `placeholder` and `alt`.
+- **Simple values.** Inline field caller holds. `<ProductCard.Price />` that reads context only to print value adds lookup.
+- **Behaviour props.** Set `disabled` and `onClick` directly on button. Layout that takes `showSave`, `canSave` and `onSave` to configure child button has taken on unrelated job. Let caller place button.
+- **Decide, then draw.** When several inputs decide what shows, pure function returns named outcome (`nextStep(order, now)`), hook gathers inputs and returns outcome with its actions, and component `switch`es on it.
 - **Props say what component does**, not where caller is: `density="compact"`, not `isInSidebar`.
 - **Conditional markup.** Keep simple branches inline. Name a branch when it makes the condition easier to read, as in `{isEmpty && <ListEmpty />}`.
 - **Hooks or compound components over render props** and function children, which nest badly and hide structure.
 
 ## Where state lives
 
-- Start with local state or a custom hook and [direct wiring](../references/frontend-engineering.md#start-with-explicit-behaviour). Pass a [working instance](../references/frontend-engineering.md#sketch-the-caller) as a named prop when it makes the dependency clearer. Check [prop responsibility](../references/frontend-engineering.md#judge-forwarding-by-responsibility) before introducing context.
-- For [shared behaviour](../references/frontend-engineering.md#share-a-draft-across-independently-placed-parts), lift state above readers. Avoid `useImperativeHandle` for state access and callbacks that mirror child state. Consider a store with selectors if frequent context updates are costly.
-- Calling the same custom hook twice creates separate local state. When [batch actions](../references/frontend-engineering.md#coordinate-a-collection) and descendants share a draft, pass the [specialized instance](../references/frontend-engineering.md#give-business-rules-a-home) through context if needed.
+- **Direct wiring.** Start with local state or custom hook, passed as props. Second button in same component takes same props and needs no provider.
+- **Guarded action.** Button and shortcut call same `draft.save`. Check validity and pending state there, even when button is disabled. Bind shortcut once, in action's owner.
+- **Forwarded props.** Keep `ThreadPanel.onClose` even when header calls it. Move `currentUserId` used only for edit eligibility to owner of message editing. Bundling props in `config` leaves dependency in place. Number of layers alone never calls for context.
+- **Shared behaviour.** When parts caller places separately need same state, put provider at their narrowest common ancestor. Two instances stay independent. Never expose state through `useImperativeHandle` or mirror it out through `onValidChange`. Consider store with selectors when frequent context updates are costly.
+- **Same instance.** Calling custom hook twice creates two states. When batch action and descendants share draft, create it in caller and pass it into provider.
+- **Surface rules.** When workflows share parts but load, validate or save differently, give each its own provider behind same interface. Avoid shared `mode` switch or `requiresApproval` flag.
 - **Context exposes actions, not setters.** Value is state plus named actions (`addRow`, `clear`). Raw setter (`setIsLoading`) lets any consumer break what owner keeps true.
 
 ## Async UI
 
-- [Check request states and writes](../references/frontend-engineering.md#verify-the-interaction). Beware `data?.rows ?? []` hiding a failure.
+- **Render loading, failed and loaded on purpose.** `data?.rows ?? []` satisfies type, but empty table is not error message. List that can be empty has empty state.
+- **Block second write** while first is in flight, show it on control, and allow retry after failure. Skip lock when requirement is one request per click.
 - **Declare `type` on buttons inside `<form>`**, and call `preventDefault()` in form's `onSubmit`. Default `type="submit"` reloads page, and jsdom doesn't navigate, so specs pass anyway.
 - **Keys are stable ids.** Index key is wrong for any list that is filtered, sorted, paginated or edited, or whose rows hold state: state follows position, not item. With no id, derive one from content.
 - **Window long lists** when rows routinely reach hundreds, or each row runs its own query or draws something heavy.
 
 ## Accessibility
 
-Use [accessible controls](../references/frontend-engineering.md#verify-the-interaction). Associate labels with `htmlFor`. A custom button needs `role="button"`, `tabIndex={0}` and Enter and Space handlers. Prefer native HTML. Avoid redundant ARIA, bind state attributes to live values and check that labelled IDs render. Never hide focusable elements from assistive technology. Use `alt=""` for decorative images.
+Use native controls with accessible names and visible focus. Associate labels with `htmlFor`. A custom button needs `role="button"`, `tabIndex={0}` and Enter and Space handlers. Prefer native HTML. Avoid redundant ARIA, bind state attributes to live values and check that labelled IDs render. Never hide focusable elements from assistive technology. Use `alt=""` for decorative images.
 
 ## Tests
 

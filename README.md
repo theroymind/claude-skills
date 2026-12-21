@@ -63,7 +63,7 @@ Run `/kit:setup` in the project. It proposes the review profile, and offers to b
 
 ## Frontend engineering
 
-Read the [frontend engineering standard](plugins/kit/references/frontend-engineering.md) when deciding what a caller should see, where state belongs or when to extract a component. It pairs TSX examples with follow-up changes that test those choices.
+Read the [frontend engineering standard](plugins/kit/references/frontend-engineering.md) when deciding what a caller should see, where state belongs or when to extract a component. It pairs TSX examples with follow-up changes that test those choices. The `ui` skill and the React rule state the same decisions as short rules for building.
 
 UI and review use a [read-only Oxlint scan](plugins/kit/templates/oxlint/README.md#scan-coverage) for TypeScript and JSX. Provide Node 22+ and Oxlint in the project or on `PATH`. Kit supplies the advisory rules. The project keeps its own lint and verification commands.
 
