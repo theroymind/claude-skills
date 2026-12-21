@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+staged_code=$(git diff --cached --name-only -- plugins check.sh | grep -v '\.md$' || true)
+if [ -n "$staged_code" ]; then
+	./check.sh
+else
+	./check.sh docs
+fi
