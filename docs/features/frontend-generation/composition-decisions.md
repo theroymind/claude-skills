@@ -138,6 +138,23 @@ On 22 December 2026 Eric read Codex's sketch for the Review App dashboard. Eric 
 
 `Headline` took three values only to print them. `Resume` took a saved review and its action separately. Each row was one component around its whole contents. Offered the rows written out in one 218-line page, or in a section file of their own with the controls left in the page, Eric chose the section. So the cut goes by region of the screen.
 
+The later rounds below revised one part of this. The filters now live inside the section, because they no longer sit in the page.
+
+## A page lists its regions
+
+The same day Eric stopped the next dashboard sketch before the build and asked to rethink it from the earlier Codex sessions. Four versions followed.
+
+| Version | Eric's words | What it ruled out |
+|---|---|---|
+| A provider around some sections, props for the others | "I'm not entirely convinced" | Two ways of sharing on one page. Eric had called the same mix "inconsistent" on the weaving board (5G). |
+| Every section takes its own prepared value | "all this pre-prepped data and I don't like this level of wiring to get these components functional" | A hook that prepares data per section |
+| Sections all take the records | "is it not a smell if we're passing the same prop to every component?" | The same prop repeated across a page |
+| Everything written in one 224-line page | "still far too large, it seems to me we could better organize it futher" | Visibility as a reason for a long page |
+
+Eric then approved a 37-line page. It lists the regions, each in its own file with its rows written out. One provider covers the whole page, because the regions share the filters, the opening action and its single error and Retry. Conditions stay inline in the page.
+
+This is close to 5M, which Eric found "very clear to read" but hard to trace through many layers. Here there is one layer and one provider.
+
 ## How far to split
 
 On 21 December 2026 Eric rejected two refactor shapes for prop explosion and drilling. He then called a sketch with a provider that took nothing and a separate part for every button much better, but at the extreme end of compound components. His earlier Codex sessions explain the balance. These reasons were missing from this record.

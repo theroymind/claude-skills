@@ -243,7 +243,33 @@ Write a row's contents inside its `map`, from small parts that do work. The read
 
 `<InvoiceRow invoice={invoice} onOpen={queue.open} />` hides all of that behind one name. `InvoiceRowButton` earns its place through shared styling and keyboard movement. A row with its own state or editing can be a component, because that behaviour needs an owner.
 
-When the page gets long, cut by region of the screen. An `UnpaidInvoices` section takes its heading, empty message and rows with it. The page keeps its controls as the section's children.
+When the page gets long, cut by region of the screen. An `UnpaidInvoices` region takes its heading, controls, empty message and rows with it.
+
+### List a page's regions
+
+A page with several independent regions reads best as a short list of them. Each region lives in its own file and works out what it shows.
+
+```tsx
+function Billing() {
+  const { invoices, credits } = useBilling()
+
+  return (
+    <BillingLayout>
+      <UnpaidInvoices />
+      {credits.length > 0 && <OpenCredits />}
+      {invoices.overdue.length > 0 && <OverdueInvoices />}
+    </BillingLayout>
+  )
+}
+```
+
+- **Share one way.** When most regions need the same records, filters or actions, put one provider around the whole page. Passing the same prop to every region is a smell. A provider for some regions beside props for the others makes the reader check each one.
+- **Share the source.** The provider holds the loaded records, the shared filters and their result, and the actions. A hook that prepares a value for each region moves the page's bulk out of sight.
+- **Keep shared outcomes together.** Regions that start the same action may share one error and one Retry. Separate hooks would each hold their own.
+- **Handle loading once.** The provider shows loading and failure, so every region can rely on the records.
+- **Judge the whole folder.** A short page over one large hook or one large region has only moved the problem.
+
+A dialog is different. Its actions are its own, so they stay visible in it. When regions don't share anything, each can take the one thing it shows.
 
 ### Keep related changes easy to see
 
