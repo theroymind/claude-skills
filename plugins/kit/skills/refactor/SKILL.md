@@ -56,6 +56,8 @@ Before showing UI shape, check its sketch against [how far to split](../../refer
 
 - Region takes one working instance, not list of its fields. Hook or module that holds its state returns it, and proposal lists its state and actions.
 - Hook takes one or two instances, not long argument list.
+- No component takes loose values only to print them, or instance and its action separately.
+- Rows are written out where they are listed. Sketch shows one full row of each kind. Long page is cut by region.
 - No value passes through part that doesn't use it, and no siblings repeat same instance.
 - Provider takes named input, and caller shows conditions for optional parts.
 - Every part owns behaviour, rule or shared styling.

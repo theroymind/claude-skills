@@ -222,8 +222,28 @@ function InvoiceEditor({ invoice }: InvoiceEditorProps) {
 - **One prop can name a choice.** `<PriorityButton priority="High" />` is clearer than a separate component per priority.
 - **Conditions stay inline.** `{draft.isTaxable && <TaxRatePicker />}` shows when the control appears. A part that hides itself does not.
 - **A part does work.** It owns behaviour, a rule or shared styling. Wrapping one tag, or reading context to print a value, earns nothing.
+- **No loose values to print.** `<InvoiceHeading date={date} total={total} overdue={overdue} />` takes three values only to print them. Write that markup where it is read, or pass the one thing it describes, such as `invoice`. Gathering the three into a new object changes nothing.
+- **An instance carries its action.** `<ResumeDraft draft={draft} />` can call `draft.open`. Passing `draft` and `onResume` separately makes the caller join them.
 
 Start with direct wiring for one consumer. Add parts when controls sit in different places, when layouts differ or when a second consumer arrives.
+
+### Write rows where they are listed
+
+Write a row's contents inside its `map`, from small parts that do work. The reader sees what each row holds, in what order and what it opens.
+
+```tsx
+{invoices.map(invoice => (
+  <InvoiceRowButton key={invoice.id} onClick={() => queue.open(invoice)}>
+    <CustomerLogo customer={invoice.customer} />
+    <span>{invoice.title}</span>
+    <OverdueBadge invoice={invoice} />
+  </InvoiceRowButton>
+))}
+```
+
+`<InvoiceRow invoice={invoice} onOpen={queue.open} />` hides all of that behind one name. `InvoiceRowButton` earns its place through shared styling and keyboard movement. A row with its own state or editing can be a component, because that behaviour needs an owner.
+
+When the page gets long, cut by region of the screen. An `UnpaidInvoices` section takes its heading, empty message and rows with it. The page keeps its controls as the section's children.
 
 ### Keep related changes easy to see
 

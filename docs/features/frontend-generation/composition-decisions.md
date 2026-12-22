@@ -132,6 +132,12 @@ The snapshot Q read allowed a loop when a surface always offers every choice, wh
 
 One verdict on one dialog prompted this change. The next refactor will show whether it transfers.
 
+## Rows are written where they are listed
+
+On 22 December 2026 Eric read Codex's sketch for the Review App dashboard. Eric wrote: "too many props on the `Headline`, looks like the Resume might be borderline too. the "rows" are a lot of encapsulation and I don't think it's a great design typically to isolate a row like that".
+
+`Headline` took three values only to print them. `Resume` took a saved review and its action separately. Each row was one component around its whole contents. Offered the rows written out in one 218-line page, or in a section file of their own with the controls left in the page, Eric chose the section. So the cut goes by region of the screen.
+
 ## How far to split
 
 On 21 December 2026 Eric rejected two refactor shapes for prop explosion and drilling. He then called a sketch with a provider that took nothing and a separate part for every button much better, but at the extreme end of compound components. His earlier Codex sessions explain the balance. These reasons were missing from this record.
