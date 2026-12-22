@@ -175,3 +175,22 @@ Replace the draft’s seven first-match questions with independent decisions. As
 Keep safety and scope together. Handle rejected promises, protect writes whose contract forbids duplicates, and keep late responses from overwriting current state. Respect an explicit request for one submission per click. Avoid introducing status panels, counters, restrictions or response tracking without a user need, project convention or concrete failure they address.
 
 Use the [benchmark plan](composition-benchmark.md) to check these judgments against actual edits. The names, hooks, JSX and number of files above carry no points.
+
+## Shared parts speak interface language
+
+On 22 December 2026 Eric read a design for the Review App's Results page. Two rounds changed it.
+
+First, the page called a hook, then passed the result to its own provider. Eric wrote: "it's the whole hierarchy that's confusing me". The sketch had also left out the provider file. Eric called the issue list "still super noisy" and asked "to consolidate random styles into brand specific variants instead of all these one-off classes creating inline ternareis". Eric had seen `state` kept apart from `actions` in other providers and wanted it considered.
+
+The next version gave the route's inputs to the provider, left the page without props, grouped the context value as `{ state, actions }` and moved repeated classes into shared components. Its shared badge had `pass` and `flag` variants, and an `IssueStatusBadge` chose between them. Eric wrote:
+
+> a status badge should not necessarily be aware of specific app related states, for example, "pass" and "flag" are not app agnostic, instead prefer something like "success" state and "error" state or something along those lines. where `IssueStatusBadge` comes in would be a translation layer from what a "pass" maps to but at that point, it might be irrelevant and solved by a simple util that maps an issue status into a generic UI status.
+
+Eric also asked for "these are the kinds of rules and thinking I want the kit to consider with suggestions", and called the design "so much better".
+
+- **Generic variants.** The shared badge and bar now use `success`, `warning` and `neutral`. In this app a flag asks for a second look, so it maps to `warning`.
+- **Mapping function.** `issueStatusVariant` replaced the wrapper component.
+- **Wrapper that stays.** The dashboard's `QuestionStatusBadge` reads shared records and chooses the wording, so it does more than translate.
+- **State and actions.** This is an option in the kit, not a rule. Eric has not settled on it.
+
+The kit now asks its own [boundary questions](../../../plugins/kit/references/frontend-engineering.md#suggest-the-better-boundary) when it proposes or reviews a design. No proposal has tested them yet.
