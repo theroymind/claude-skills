@@ -73,3 +73,14 @@ Claude refactored the review screen that supplies `review`, at kit `00c0da8`, wi
 - **Behaviour.** The review found one regression. A note saved on one question ended the wait and moved the page on after the reader had opened another. Of 24 planted breakages the tests missed five, three of which the old tests missed too.
 
 The kit now covers helpers and long hook argument lists, follow-ups of late saves, and actions that no test would miss. No build has used these additions.
+
+## Verify fix dialog
+
+Claude refactored the dialog behind [design C](tasks/review-dialog-composition.md#confirmed-design-c) at kit `cfbb930`, starting from an ordinary brief. Its log shows no read of earlier dialog material. The fixed-choice rule came from this dialog, so following it here shows little.
+
+- **Proposal.** Hooks took two arguments and each verdict was placed by name without being asked. It still kept the comparison provider inside the loaded artwork, tied the keys to the verdict bar, forwarded an action through an owner that did not need it and let two hooks hold the same state. One round of pushback was sent to correct these.
+- **First build.** It matched the sketch. All 22 screenshots are identical. Tests caught 47 of 48 planted breakages, against 19 of 24 in Claude's previous build. The two sets of breakages differ.
+- **Edits.** Moving the reporting button changed one file. Dropping a verdict changed two, because the keys have their own component.
+- **Review.** It found no bugs in the new code and three test gaps.
+
+The rules on argument lists and silent actions were followed. Provider scope and single ownership still took pushback. The kit already covers scope, so no rule was added after one case. Watch for it in the next proposal.

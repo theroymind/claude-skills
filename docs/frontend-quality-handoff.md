@@ -15,9 +15,11 @@
 | New bugs found by review | None | Four findings, one of them a regression |
 | Merged in pixel-art-trainer | `3b173df` | `d295a97`, later fixes to `d7e1d45` |
 
-**What is unproven.** Kit `8ccfa8c` holds the lessons from Claude's turn: hook argument lists, late saves and actions no test would miss. No refactor has used it. Each tool has one run on one screen, so these results cannot compare Codex with Claude.
+**A third refactor used the current kit.** Claude rebuilt the [Verify fix dialog](features/frontend-generation/approved-comparison.md#verify-fix-dialog) overnight on 22 December, merged at `1801eb3`. The first build kept the sketch and its tests caught 47 of 48 planted breakages. The proposal still needed pushback on where the provider sits and which hook owns what. Codex and Claude Code both have the kit as of `cfbb930`.
 
-**Next, repeat an ordinary brief on another component with the current kit.** Give no hints. Does the first proposal avoid long argument lists without pushback? Does every action have a test that fails when it does nothing? Save the first build before review.
+**What is unproven.** Codex has not built with the current kit. Every case comes from one app. These runs cannot compare Codex with Claude.
+
+**Next, watch the first proposal on ordinary work.** Does the provider sit above everything that needs it? Does one hook own each piece of state? Change the kit when a second case shows the same miss. Save the first build before review.
 
 ### Before the refactors
 
