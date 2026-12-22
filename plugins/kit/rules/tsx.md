@@ -29,9 +29,10 @@ Apply only to React components and hooks, including hooks without JSX. Other JSX
 - **File placement.** Follow project's convention, including one component per file where required. When choice is open, keep related parts together if that makes next edit easier to follow.
 - **Compound regions.** Prefer explicit parts with `children` over named slots such as `footer: ReactNode`, even for fixed layout. Caller places header, body and footer. Each owns its spacing. Structure alone needs no context.
 - **Actions in caller.** Keep list of actions visible inside `<DialogFooter>`. `<ForwardDialogActions />` that only hides list makes removing one harder.
+- **Fixed choices.** Write `<PriorityButton priority="High" />` once per choice, in order, instead of `priorities.map(...)` around `<Toggle>`. That button owns label, tone, `pressed`, `disabled` and handler. Use `map` for records from data.
 - **Caller content.** Write text and icons caller chooses as children: `<Button onClick={save}><SaveIcon />Save</Button>`. Keep fixed copy and icon inside specific action such as `ForwardButton`. Pass native attributes through, including `aria-label`, `aria-labelledby`, `placeholder` and `alt`.
 - **Simple values.** Inline field caller holds. `<ProductCard.Price />` that reads context only to print value adds lookup.
-- **Behaviour props.** Set `disabled` and `onClick` directly on button. Layout that takes `showSave`, `canSave` and `onSave` to configure child button has taken on unrelated job. Let caller place button.
+- **Behaviour props.** Set `disabled` and `onClick` directly on single button. When sibling choices repeat same wiring, move it into one specific button. Layout that takes `showSave`, `canSave` and `onSave` to configure child button has taken on unrelated job. Let caller place button.
 - **Decide, then draw.** When several inputs decide what shows, pure function returns named outcome (`nextStep(order, now)`), hook gathers inputs and returns outcome with its actions, and component `switch`es on it.
 - **Props say what component does**, not where caller is: `density="compact"`, not `isInSidebar`.
 - **Conditional markup.** Keep simple branches inline. Name a branch when it makes the condition easier to read, as in `{isEmpty && <ListEmpty />}`.

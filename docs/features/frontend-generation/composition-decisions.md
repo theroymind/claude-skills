@@ -124,6 +124,14 @@ function BirchStation({ station }: BirchStationProps) {
 
 The provider supplies the existing station and its calibration to descendants. Creating a second station there would separate the individual action from the board’s instance. One simple control may need no additional provider.
 
+## Fixed choices are placed, not looped
+
+On 21 December 2026 Eric read the two dialog arms blind and liked neither. He called Q slightly better. In both he objected to the loop over the choices, the number of props on each toggle and the noise of the toggle itself. Q was the arm with Kit.
+
+The snapshot Q read allowed a loop when a surface always offers every choice, which that dialog does. The [standard](../../../plugins/kit/references/frontend-engineering.md#let-each-file-explain-its-own-decisions) no longer makes that exception. The caller places each choice by name and one specific button owns the repeated wiring. This replaces the loop recorded as a valid alternative in [round 3](tasks/review-dialog-composition.md#decision-record). Records from data still use a loop.
+
+One verdict on one dialog prompted this change. The next refactor will show whether it transfers.
+
 ## How to apply these decisions
 
 Replace the draft’s seven first-match questions with independent decisions. Ask what the caller owns, what must stay consistent, which parts vary, who needs the same instance and where the next edit should land. A change may answer several questions. There is no required progression to a provider.

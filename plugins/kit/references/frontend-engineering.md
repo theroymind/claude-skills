@@ -160,7 +160,33 @@ One approval control can take the draft directly. Split status and request when 
 
 The dialog chooses which actions exist and in what order. [DialogFooter](#compose-dialog-regions-explicitly) handles layout. Putting Forward first or removing Save Draft edits only the dialog. Replacing the group with `<ForwardMessageDialogActions />` costs a click just to discover what the dialog offers.
 
-Place each action even when the actions are choices from one set, such as three priority levels. One specific button can share their wording, tone and save wiring. The set of valid values says what can be saved. The dialog says which of them this surface offers and in what order. Loop over a local table when the surface always offers every entry in that order.
+Place each action even when the actions are choices from one set, such as three priority levels. One specific button can share their wording, tone and save wiring. The set of valid values says what can be saved. The dialog says which of them this surface offers and in what order. Do this even when the surface always offers every choice.
+
+```tsx
+<DialogFooter>
+  <PriorityButton priority="High" />
+  <PriorityButton priority="Normal" />
+  <PriorityButton priority="Low" />
+</DialogFooter>
+```
+
+Compare a loop over the same three choices with the toggle wired inline.
+
+```tsx
+{priorities.map(({ priority, label, tone }) => (
+  <Toggle
+    key={priority}
+    className={tone}
+    pressed={current === priority}
+    disabled={!canSave}
+    onPressedChange={() => save(priority)}
+  >
+    {label}
+  </Toggle>
+))}
+```
+
+The reader has to run the loop and read five props to learn that the dialog offers three priorities. `PriorityButton` keeps that wiring in one place. Loop over records, whose number and content come from data.
 
 Keep a small composition inline while it reads clearly. Extract `ForwardMessageComposer` when recipient picking, formatting and input controls obscure the dialog. Readability alone can justify this component, even with one caller and no new state or behaviour. Name the part for what it shows so the name leads to the edit. Adding a formatting option belongs in the composer. A generic `DialogBody` gives no such lead.
 

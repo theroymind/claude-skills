@@ -22,6 +22,7 @@ Read each selected rule from `.claude/rules/kit/` when present, otherwise from k
 - **Cases in variants.** Put style choices in component's variant layer (`cva`, theme variant table).
 - **Regions in caller.** Let caller place header, body, footer and decorations as parts. Prefer compound parts over named slots, even for one caller with fixed layout. `DialogFooter` owns spacing; caller shows where it sits and what it holds.
 - **Actions in caller.** Show which actions surface offers, and their order, where surface is defined. Wrapper that only hides list of actions makes removing one harder. Loop over records and other uniform rows directly.
+- **Fixed choices.** Place each choice of small fixed set by name, in order, even when surface always offers all: `<PriorityButton priority="High" />`. Give wording, tone, selected state, disabled state and handler to that one specific button. Keep `map` over choices and inline toggle wiring out of caller.
 - **Caller content.** Give generic button its label and icon as children, in caller's order. Specific action such as `ForwardButton` owns its fixed wording, icon and behaviour.
 - **Simple values.** Print field caller already holds inline. Part earns its place when it owns interaction, such as profile preview.
 - **Agnostic primitives.** Slot draws bordered box; bar draws ratio. Build domain compositions (item slot = slot + icon + count + cooldown) in app or game layer, from primitives. Primitive displays what it's given: no fetch, no app state, no business rule.
