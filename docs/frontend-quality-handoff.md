@@ -17,9 +17,13 @@
 
 **A third refactor used the current kit.** Claude rebuilt the [Verify fix dialog](features/frontend-generation/approved-comparison.md#verify-fix-dialog) overnight on 22 December, merged at `1801eb3`. The first build kept the sketch and its tests caught 47 of 48 planted breakages. The proposal still needed pushback on where the provider sits and which hook owns what. Codex then used the same kit for [small fixes](features/frontend-generation/approved-comparison.md#two-verdict-fixes-by-codex).
 
-**What is unproven.** Codex has not built a component with the current kit, only bug fixes. Every case comes from one app. These runs cannot compare Codex with Claude.
+**Codex then rebuilt the [dashboard](features/frontend-generation/approved-comparison.md#dashboard)** from an approved sketch, merged at `4f8c8e5`. The build was clean. Reaching a sketch Eric liked took several rounds.
 
-**Next, watch the first proposal on ordinary work.** Does the provider sit above everything that needs it? Does one hook own each piece of state? Change the kit when a second case shows the same miss. Save the first build before review.
+**Frozen at `1411249`.** Codex and Claude Code both have this version installed. Later commits only change docs. Use it on real work before changing it again.
+
+**What is unproven.** No first proposal has been approved without pushback. No build has used the rule on [pages of regions](../plugins/kit/references/frontend-engineering.md#list-a-pages-regions) or the [good enough](../plugins/kit/skills/review/SKILL.md#good-enough) stop for reviews. Every case comes from one app. These runs cannot compare Codex with Claude.
+
+**Next, watch the first proposal in a different project.** Is the page a short list of regions? Does data reach them one way? Are rows written out inside their region? Change the kit when a second case shows the same miss.
 
 ### Before the refactors
 

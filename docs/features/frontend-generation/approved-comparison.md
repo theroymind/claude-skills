@@ -94,3 +94,14 @@ Codex fixed two older bugs in saving verdicts at kit `cfbb930`. They are bug fix
 - **Reviews.** The first version missed three cases. A second review found the last one, where two dialogs could be open at once and one key answered both.
 
 The test for silent actions was only in the long standard. `ui` and the React rule now state it, along with reading the latest values after a wait. Codex has not used either line.
+
+## Dashboard
+
+Codex rebuilt the Review App dashboard at kit `4683e89`, from the caller sketch Eric approved on 22 December 2026. The sketch came from Claude, after [several rejected versions](composition-decisions.md#a-page-lists-its-regions) by both tools. This shows Codex building an approved shape. It does not show either tool proposing one.
+
+- **First build.** The page matches the sketch and went from 173 lines to 37. Source overall grew from 604 lines to 635. No region gained an extra prop.
+- **Behaviour.** All 42 before-and-after screenshots and the keys match. Tests caught 27 of 35 planted breakages. Seven of the eight misses have tests now. The "Ready to verify" badge has none.
+- **Edits.** Moving a badge in a question row changed one file. Moving Next review beside Resume changed two.
+- **Review.** One review found no bugs.
+
+The proposals were the weak part. Codex's first one had too many props on a heading, isolated each row and gave a provider to part of the page. Claude's went from data prepared per section to one 224-line page. The rule on [pages of regions](../../../plugins/kit/references/frontend-engineering.md#list-a-pages-regions) came from this work, so no build has tested it.
