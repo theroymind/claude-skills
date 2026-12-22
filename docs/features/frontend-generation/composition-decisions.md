@@ -132,6 +132,19 @@ The snapshot Q read allowed a loop when a surface always offers every choice, wh
 
 One verdict on one dialog prompted this change. The next refactor will show whether it transfers.
 
+## How far to split
+
+On 21 December 2026 Eric rejected two refactor shapes for prop explosion and drilling. He then called a sketch with a provider that took nothing and a separate part for every button much better, but at the extreme end of compound components. His earlier Codex sessions explain the balance. These reasons were missing from this record.
+
+- **Props.** On passing setup values he said it "leans too heavily on props, something I dislike and doesn't scale". Loose option objects "lead to horrible consistency problems". Repeating the instance on each part is "a bad pattern".
+- **Abstracting early.** He starts explicit and refactors when the next consumer needs it, to avoid "over-abstracting early for little gain and adding an extra click to see what's happening".
+- **Providers that take nothing.** He found the self-registering version (5M) "very clear to read". Its drawback is that with more layers "it gets difficult to track where data has come from". He prefers an inline condition to a part that hides itself.
+- **Thin parts.** A component that only wraps a heading "doesn't provide much benefit".
+- **Extra providers.** He would avoid "another wrapper provider for a subset" and look to the existing one first.
+- **One prop for a choice.** Offered a separate button per verdict or one button that takes the verdict, he chose the single button.
+
+He also said his own answers vary and that no option for the collection was fully satisfying. Treat the [standard's version](../../../plugins/kit/references/frontend-engineering.md#decide-how-far-to-split) as a default to test on real refactors.
+
 ## How to apply these decisions
 
 Replace the draft’s seven first-match questions with independent decisions. Ask what the caller owns, what must stay consistent, which parts vary, who needs the same instance and where the next edit should land. A change may answer several questions. There is no required progression to a provider.
