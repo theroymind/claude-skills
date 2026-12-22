@@ -195,29 +195,29 @@ Keep a small composition inline while it reads clearly. Extract `ForwardMessageC
 Props and parts both fail at the extreme. A long prop list makes every layer carry data it never uses. A part for every tag, under a provider that takes nothing, hides where data comes from and adds a file to open for each line.
 
 ```tsx
-function DocumentReview({ review }: DocumentReviewProps) {
-  const reader = useReviewReader(review)
+function InvoiceEditor({ invoice }: InvoiceEditorProps) {
+  const draft = useInvoiceDraft(invoice)
 
   return (
-    <Reader.Provider reader={reader}>
-      <Reader.Shortcuts />
-      <Reader.Page />
-      <ReaderToolbar>
-        <Reader.Navigation />
-        {reader.hasHighlights && <HighlightToggle />}
-        <FlagPageButton />
-      </ReaderToolbar>
-    </Reader.Provider>
+    <InvoiceDraft.Provider draft={draft}>
+      <InvoiceDraft.BillingAddress />
+      <InvoiceDraft.Lines />
+      {draft.isTaxable && <TaxRatePicker />}
+      <EditorFooter>
+        <SaveDraftButton />
+        <SendInvoiceButton />
+      </EditorFooter>
+    </InvoiceDraft.Provider>
   )
 }
 ```
 
-- **One working instance.** `review` holds state and named actions. Listing its fields as props, bundling loose options or spreading it makes the reader reconstruct it. Passing it to each sibling part is repetition a provider removes.
+- **One working instance.** `draft` holds state and named actions. Listing its fields as props, bundling loose options or spreading it makes the reader reconstruct it. Passing it to each sibling part is repetition a provider removes.
 - **Visible origin.** The provider takes a named instance, so the reader sees where the parts get their data. Reuse a provider that already covers the interaction before adding one for a subset.
-- **One name for one job.** `Reader.Navigation` groups previous, next and page number, because this caller never arranges them separately. Split it when a caller needs to.
-- **Own actions stay listed.** Flagging belongs to the review, so its button shows here.
+- **One name for one job.** `InvoiceDraft.BillingAddress` groups street, city and postcode, because this caller never arranges them separately. Split it when a caller needs to.
+- **Own actions stay listed.** Saving and sending belong to the editor, so their buttons show here.
 - **One prop can name a choice.** `<PriorityButton priority="High" />` is clearer than a separate component per priority.
-- **Conditions stay inline.** `{reader.hasHighlights && <HighlightToggle />}` shows when the control appears. A part that hides itself does not.
+- **Conditions stay inline.** `{draft.isTaxable && <TaxRatePicker />}` shows when the control appears. A part that hides itself does not.
 - **A part does work.** It owns behaviour, a rule or shared styling. Wrapping one tag, or reading context to print a value, earns nothing.
 
 Start with direct wiring for one consumer. Add parts when controls sit in different places, when layouts differ or when a second consumer arrives.
