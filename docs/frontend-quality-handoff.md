@@ -1,12 +1,29 @@
 # Handoff — Teaching kit to produce readable, composable frontends
 
-18 December 2026 · `claude-skills` · Local checkpoint on `master`
+22 December 2026 · `claude-skills` · `master`
 
 ## Start here
 
+**Both tools have now refactored a real screen from an approved design.** The practice target is the Review App in `~/Development/pixel-art-trainer`. Eric approved each caller sketch before any build. The [record](features/frontend-generation/approved-comparison.md) has both sketches' history, the misses and what the kit changed after each.
+
+| | Codex · `Comparison` | Claude · `ReviewSessionContent` |
+|---|---|---|
+| Kit used for the build | `575bd32` | `00c0da8` |
+| First build keeps the approved caller | Yes, line for line | Yes, with six hook signatures |
+| Next edit lands where predicted | Yes, one file | Yes, two edits of four files each |
+| Planted breakages missed by the first tests | None of the 11 requested. The review found one more. | 5 of 24 |
+| New bugs found by review | None | Four findings, one of them a regression |
+| Merged in pixel-art-trainer | `3b173df` | `d295a97`, later fixes to `d7e1d45` |
+
+**What is unproven.** Kit `8ccfa8c` holds the lessons from Claude's turn: hook argument lists, late saves and actions no test would miss. No refactor has used it. Each tool has one run on one screen, so these results cannot compare Codex with Claude.
+
+**Next, repeat an ordinary brief on another component with the current kit.** Give no hints. Does the first proposal avoid long argument lists without pushback? Does every action have a test that fails when it does nothing? Save the first build before review.
+
+### Before the refactors
+
 **Eric confirmed [design C](features/frontend-generation/tasks/review-dialog-composition.md#confirmed-design-c) after seven rounds.** He kept caller-controlled alignment and revised the order repair to show each choice explicitly. The comparison shares one selection across both sides and the footer. The dialog registers its shortcut once. The [original evidence](features/frontend-generation/tasks/observe-frontend-change.md#observation) covers the two code revisions. C remains a sketch. Leave the [benchmark in draft](features/frontend-generation/composition-benchmark.md#when-to-resume).
 
-**Next, plan one UI change through Align.** Does the caller sketch reach the task? Does the first implementation keep the agreed parts? Use a different change from the first trial's dialog. Refresh Codex first. The [second refactor observation](features/frontend-generation/tasks/observe-ui-refactor.md) still applies to the result. Use a fresh Codex session in the project. Save the initial implementation before review. Can Eric predict an edit from the caller? When choices submit different values, do the first tests catch a shared handler sending the same value every time?
+**The plan before those refactors was one UI change through Align.** Does the caller sketch reach the task? Does the first implementation keep the agreed parts? Use a different change from the first trial's dialog. Refresh Codex first. The [second refactor observation](features/frontend-generation/tasks/observe-ui-refactor.md) still applies to the result. Use a fresh Codex session in the project. Save the initial implementation before review. Can Eric predict an edit from the caller? When choices submit different values, do the first tests catch a shared handler sending the same value every time?
 
 **Guidance versions.** The first trial used [`f36f155`](features/frontend-generation/tasks/refresh-codex-kit.md#verification). The [verified Codex refresh at `e555ae9`](features/frontend-generation/tasks/observe-ui-refactor.md#starting-point) includes the distinct write and shortcut checks from `3295a42`. [Refactor](../plugins/kit/skills/refactor/SKILL.md#comparison) now compares caller sketches. `e555ae9` also added a video review example. See it with `git show e555ae9:plugins/kit/references/frontend-engineering.md`.
 
@@ -44,7 +61,7 @@ Preserve the local merge `69af66e` and existing commit IDs. The commit workflow�
 | 3 · Rehearse on weaving | 3/3 | [React case](features/frontend-generation/tasks/build-react-transfer-case.md) · [Pilot](features/frontend-generation/tasks/pilot-transfer-case.md) · [Vue counterpart](features/frontend-generation/tasks/pair-vue-transfer-case.md) | Original pilot, assisted reading and paired browser checks. |
 | 3a · Apply the walkthrough | 2/2 | [Guidance](features/frontend-generation/tasks/apply-composition-decisions.md) · [Rehearsal](features/frontend-generation/tasks/rehearse-composition-changes.md) | Guidance at `f36f155`. Paired offline results at `9e0f4d9`. |
 | Try Kit on real work | 3/3 | [Refresh Codex](features/frontend-generation/tasks/refresh-codex-kit.md) · [Observe one change](features/frontend-generation/tasks/observe-frontend-change.md#observation) · [Walk through the commits](features/frontend-generation/tasks/review-dialog-composition.md) | Eric confirmed the [combined design](features/frontend-generation/tasks/review-dialog-composition.md#confirmed-design-c). See `git show ':/Ticket: review-dialog-composition'`. |
-| Try the revised guidance | 0/1 | [Observe the next UI refactor](features/frontend-generation/tasks/observe-ui-refactor.md) | Codex matches `e555ae9`. Record the first implementation and review separately. |
+| Try the revised guidance | Two refactors done | [Observe the next UI refactor](features/frontend-generation/tasks/observe-ui-refactor.md) · [Results](features/frontend-generation/approved-comparison.md) | First builds and reviews are kept apart in pixel-art-trainer's `runs/kit/`. |
 | 3b · Prepare a blind comparison | 1/2 · Deferred | [New domain](features/frontend-generation/tasks/build-unfamiliar-comparison.md) · [Freeze plan](features/frontend-generation/tasks/freeze-generation-comparison.md) | Paired case and offline isolation at `70207c1`. Defer grader work and the freeze. |
 | 4 · Run and compare | 0/2 · Deferred | [Run three conditions](features/frontend-generation/tasks/run-generation-comparison.md) · [Compare](features/frontend-generation/tasks/compare-generation-results.md) | Reader predictions, actual edits and repairs in React, then Vue. Keep initial output separate from review fixes. |
 | 5 · Adjust diagnostics | 1/3 | [Apply audit to template](features/frontend-lint-defaults/tasks/revise-oxlint-template.md) · [Retire guesses](features/frontend-lint-defaults/tasks/retire-scan-guesses.md) · [Verify lint](features/frontend-lint-defaults/tasks/verify-project-lint.md) | Rule decisions, counterexamples and independent project verification. |
