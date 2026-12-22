@@ -21,9 +21,10 @@ fail() {
 }
 
 [ -d "$tree" ] || fail "no worktree at $tree"
-case "$session_tree/" in
-"$first_tree/.claude/worktrees/"*) fail "called from a task's worktree ($session_tree): call it from the session's tree" ;;
-esac
+# The session's own tree may also sit under .claude/worktrees, so only the task's tree is refused.
+if [ "$session_tree" = "$(git -C "$tree" rev-parse --show-toplevel)" ]; then
+	fail "called from the worktree being landed ($session_tree): call it from the session's tree"
+fi
 
 branch=$(git -C "$tree" branch --show-current)
 target=$(git -C "$session_tree" branch --show-current)

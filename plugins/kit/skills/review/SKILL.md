@@ -34,7 +34,7 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
    - **Fix resolves.** Every identifier in Fix exists where fix puts it.
    - **Fix parts.** Recheck UI changes, including profile and lint repairs, against project exceptions and the [same next edit](../../references/frontend-engineering.md#judge-the-design-by-the-next-change) as the original. Compare what the [caller](../../references/frontend-engineering.md#sketch-the-caller) reveals before and after. Keep a clear design when a repair would hide decisions, force uniformity or add unrequested behaviour.
    - **Fix passes lenses.** Rework any fix that introduces another finding. Check lint's suggested repair too.
-   - **Not settled.** Drop finding that reverses decision already recorded for this work: in feature doc, plan, ticket, or where profile says decisions live.
+   - **Not settled.** Drop finding that reverses decision already recorded for this work: in feature doc, plan, ticket, or where profile says decisions live. Decision settles only what it names. Approved caller sketch settles its parts and their order, not how values it receives are built or named.
    - **Refactor note.** Apply Real, the Fix checks and Not settled. Skip Introduced for code the change left alone.
 5. **Check claims.** Treat every comment, doc line and test name change adds as claim to falsify. Check inward claim (about code it sits on) against that code. Search for outward claim (another module, caller, ticket, library's guarantee): nothing in diff can disprove it. Claim you cannot confirm is finding: cite it or delete it.
 6. **Rank.** Order by consequence:

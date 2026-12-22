@@ -32,7 +32,7 @@ export function ReviewComparison({ review }: ReviewComparisonProps) {
 }
 ```
 
-He rejected three earlier versions.
+Eric rejected three earlier versions.
 
 | Version | Why it failed |
 |---|---|
@@ -40,7 +40,7 @@ He rejected three earlier versions.
 | Controller hook with all inputs kept and wired to each region | Prop explosion |
 | Provider that took nothing, with a part for every playback button | Much better, but at the extreme end of compound components |
 
-It is a sketch. No build has tested it.
+Codex has since [built it](#first-build).
 
 ## Blind redo by Codex
 
@@ -51,3 +51,15 @@ Codex repeated the refactor proposal at kit `ff6066d` with the original brief. I
 - **Skipped.** The sketches were outlines. The brief said to write no code, which may be why the instruction to sketch in code was missed.
 
 The standard, `ui`, the React rule and `refactor` now say that a frame takes the surface's controls as children. `refactor` also says a sketch is part of the proposal. One run on one component cannot show whether this carries over.
+
+## First build
+
+Codex built the approved caller at kit `575bd32`, in four tasks on pixel-art-trainer's `refactor/review-comparison` branch. The first version is `d0d312a`.
+
+- **Held.** The caller matches the sketch line for line. Moving the flag control changed one file. Seven screenshots match the old screen pixel for pixel. Of eleven requested breaks, the tests caught every one that changed behaviour.
+- **Repacked props.** The caller above builds `review` as an inline object of 15 fields. The old component took 19 props. The plan told Codex to leave that file alone, so the plan shares the blame.
+- **Misleading name.** `isMotion` came from the sketch, but the code reads which keyboard shortcuts apply.
+
+The kit's review ran without hints. It found a real test gap and an action exposed for no reason. It missed the repacked props and the name. Its log does not say why. One likely cause is the rule that drops findings against recorded decisions, because the feature doc recorded both.
+
+The standard, `ui`, the React rule and `refactor` now say that the owner of the state builds the instance. The review checks how each instance is built. It treats an approved sketch as settling parts and order only. The next refactor tests whether these changes work.

@@ -31,6 +31,6 @@ Follow the project's `CLAUDE.md`, lint rules and formatter. Use this guidance wh
 ## Names
 
 - **Spell names out.** Not `cfg`, `res`, `req`, `btn`, `idx`, `val`, `arr`, `obj`, `msg`, `tmp`. Single letter is fine in one-line callback, and `e` in `catch`. Abbreviations team says out loud (`id`, `url`, `api`) are words.
-- **Name booleans as predicates**: `isLoading`, `hasError`, `canEdit`, `shouldRetry`. Bare `loading` or `open` reads as value. Third-party props you don't control keep their names.
+- **Name booleans as predicates**: `isLoading`, `hasError`, `canEdit`, `shouldRetry`. Bare `loading` or `open` reads as value. Third-party props you don't control keep their names. Name what value checks: `hasStock`, not `isPaid`, when it reads inventory.
 - **Domain words over placeholders.** Not `data`, `item`, `result`, `thing`, `handleThing` where domain has word. Rename at destructure: `const { data: patients } = usePatientsQuery()`.
 - **Follow siblings.** Read file and folder new name lands in first. Flag added beside `markX` and `resetX` is `markY`, not `recordY`.

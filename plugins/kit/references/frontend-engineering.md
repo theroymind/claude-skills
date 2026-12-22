@@ -213,6 +213,7 @@ function InvoiceEditor({ invoice }: InvoiceEditorProps) {
 ```
 
 - **One working instance.** `draft` holds state and named actions. Listing its fields as props, bundling loose options or spreading it makes the reader reconstruct it. Passing it to each sibling part is repetition a provider removes.
+- **An instance is built by its owner.** A hook or module holds the state, defines the actions and returns the instance. An object literal that a component assembles from another component's old props is the same prop list behind one name. Each new field still means editing the type, the literal and the reader.
 - **Visible origin.** The provider takes a named instance, so the reader sees where the parts get their data. Reuse a provider that already covers the interaction before adding one for a subset.
 - **One name for one job.** `InvoiceDraft.BillingAddress` groups street, city and postcode, because this caller never arranges them separately. Split it when a caller needs to.
 - **Own actions stay listed.** Saving and sending belong to the editor, so their buttons show here. A frame such as `EditorFooter` takes them as children. A frame that builds its own buttons hides the lineup, and moving a button between two frames then means editing both.

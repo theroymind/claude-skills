@@ -54,7 +54,7 @@ For UI, [sketch the caller](../../references/frontend-engineering.md#sketch-the-
 
 Before showing UI shape, check its sketch against [how far to split](../../references/frontend-engineering.md#decide-how-far-to-split). Rework shape that fails:
 
-- Region takes one working instance, not list of its fields.
+- Region takes one working instance, not list of its fields. Hook or module that holds its state returns it, and proposal lists what it holds.
 - No value passes through part that doesn't use it, and no siblings repeat same instance.
 - Provider takes named input, and caller shows conditions for optional parts.
 - Every part owns behaviour, rule or shared styling.

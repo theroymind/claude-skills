@@ -206,6 +206,19 @@ test("pending gates stay with their task when another task lands", (t) => {
 	verifyBlocked(repo, tree, target, rebased);
 });
 
+test("a session whose own worktree sits beside its tasks can land them", (t) => {
+	const { repo, tree } = task(t, { source: clean });
+	run(tree, 0, "git", ...commit);
+	const landed = head(tree);
+	const session = join(repo, ".claude/worktrees/session");
+	run(repo, 0, "git", "worktree", "add", "-q", "-b", "session", session);
+
+	assert.match(run(tree, 1, ...land), /called from the worktree being landed/);
+	run(session, 0, ...land);
+	assert.equal(head(session), landed);
+	assert.notEqual(head(repo), landed);
+});
+
 test("a moved target lands a type error when the caller omits the gate", (t) => {
 	const output = landTypeError(t, { moved: true, gate: [] });
 	assert.doesNotMatch(output, /running the gates|Draft\.tsx/);
