@@ -50,7 +50,7 @@ Pain picks which Signals to search first.
 
 ## Comparison
 
-For UI, [sketch the caller](../../references/frontend-engineering.md#sketch-the-caller) as it stands and for each alternative. Write each sketch as code in project's language, with every prop shown. What does the caller own? Which parts work together? Pick one likely edit. Predict where it belongs from each sketch, then [trace the edit](../../references/frontend-engineering.md#judge-the-design-by-the-next-change). Explain what opening each extracted part teaches the reader. A part [named for what it shows](../../references/frontend-engineering.md#let-each-file-explain-its-own-decisions) can lead straight to the edit even if it adds a layer.
+For UI, [sketch the caller](../../references/frontend-engineering.md#sketch-the-caller) as it stands and for each alternative. Write each sketch as code in project's language, with every prop shown. Sketches belong to proposal: ask to write no code covers source files, not sketches. What does the caller own? Which parts work together? Pick one likely edit. Predict where it belongs from each sketch, then [trace the edit](../../references/frontend-engineering.md#judge-the-design-by-the-next-change). Explain what opening each extracted part teaches the reader. A part [named for what it shows](../../references/frontend-engineering.md#let-each-file-explain-its-own-decisions) can lead straight to the edit even if it adds a layer.
 
 Before showing UI shape, check its sketch against [how far to split](../../references/frontend-engineering.md#decide-how-far-to-split). Rework shape that fails:
 
@@ -58,6 +58,7 @@ Before showing UI shape, check its sketch against [how far to split](../../refer
 - No value passes through part that doesn't use it, and no siblings repeat same instance.
 - Provider takes named input, and caller shows conditions for optional parts.
 - Every part owns behaviour, rule or shared styling.
+- Frame, such as stage or footer, takes surface's own controls as children, so predicted move of control is one edit in caller.
 
 When project rule forces shape that fails, show rule and conflict in proposal.
 
