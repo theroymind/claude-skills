@@ -19,7 +19,9 @@
 
 **Codex then rebuilt the [dashboard](features/frontend-generation/approved-comparison.md#dashboard)** from an approved sketch, merged at `4f8c8e5`. The build was clean. Reaching a sketch Eric liked took several rounds.
 
-**Reopened at `37eea94`.** The Results page design showed two gaps: app states inside shared components, and repeated one-off classes. Eric also asked the kit to [suggest better boundaries](features/frontend-generation/composition-decisions.md#shared-parts-speak-interface-language) itself. No proposal has used this version yet.
+**Reopened at `37eea94`.** The Results page design showed two gaps: app states inside shared components, and repeated one-off classes. Eric also asked the kit to [suggest better boundaries](features/frontend-generation/composition-decisions.md#shared-parts-speak-interface-language) itself. Codex and Claude Code both have `20eb810` installed. No proposal has used this version yet.
+
+**The [Results page](features/frontend-generation/composition-decisions.md#shared-parts-speak-interface-language) is rebuilt**, merged at `4b304c0`. Measured layout, colours and text match the old page, and one review found nothing critical. The decisions legend still uses the old colour names beside bars that use the new ones.
 
 **What is unproven.** No first proposal has been approved without pushback. No build has used the rule on [pages of regions](../plugins/kit/references/frontend-engineering.md#list-a-pages-regions) or the [good enough](../plugins/kit/skills/review/SKILL.md#good-enough) stop for reviews. Every case comes from one app. These runs cannot compare Codex with Claude.
 
