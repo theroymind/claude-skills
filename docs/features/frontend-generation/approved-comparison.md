@@ -84,3 +84,13 @@ Claude refactored the dialog behind [design C](tasks/review-dialog-composition.m
 - **Review.** It found no bugs in the new code and three test gaps.
 
 The rules on argument lists and silent actions were followed. Provider scope and single ownership still took pushback. The kit already covers scope, so no rule was added after one case. Watch for it in the next proposal.
+
+## Two verdict fixes by Codex
+
+Codex fixed two older bugs in saving verdicts at kit `cfbb930`. They are bug fixes, so they say little about composition.
+
+- **Followed.** No long hook argument lists or gathering helpers. A late save left the open question alone, though no test checks it.
+- **Partly followed.** Closing a dialog on an error had no test, which hid a bug that kept the reviewer on the page. Approval was decided from the copy on screen while the service had a newer one.
+- **Reviews.** The first version missed three cases. A second review found the last one, where two dialogs could be open at once and one key answered both.
+
+The test for silent actions was only in the long standard. `ui` and the React rule now state it, along with reading the latest values after a wait. Codex has not used either line.

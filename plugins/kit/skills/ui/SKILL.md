@@ -97,6 +97,8 @@ Applies to UI that loads data, saves or takes input.
 - **Request states.** Keep loading, failed and empty apart. Failed load never shows as zero total or blank record.
 - **Writes.** Block second submit while first is pending, show it on control, and allow retry after failure. Skip lock when requirement is one request per click.
 - **Late answers.** Cancel or ignore result that arrives after its input changed. Save that lands after user moved on finishes, but leaves item now open alone.
+- **Latest values.** Decide from owner's current values when save starts, not copy on screen from before wait.
+- **Silent actions.** Give each action you add or touch test that fails when it does nothing, including close, retry and dismiss.
 - **Distinct choices.** When choices share handler, test each through its control: value it sends, and which choices show in what order.
 - **Access.** Use native controls with accessible names and visible focus. Reach and work each one by keyboard.
 

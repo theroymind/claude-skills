@@ -55,6 +55,7 @@ Apply only to React components and hooks, including hooks without JSX. Other JSX
 
 - **Render loading, failed and loaded on purpose.** `data?.rows ?? []` satisfies type, but empty table is not error message. List that can be empty has empty state.
 - **Block second write** while first is in flight, show it on control, and allow retry after failure. Skip lock when requirement is one request per click.
+- **Read latest after `await`.** Handler keeps values from render that created it. Before next save, read from owner of state, such as store or query cache.
 - **Declare `type` on buttons inside `<form>`**, and call `preventDefault()` in form's `onSubmit`. Default `type="submit"` reloads page, and jsdom doesn't navigate, so specs pass anyway.
 - **Keys are stable ids.** Index key is wrong for any list that is filtered, sorted, paginated or edited, or whose rows hold state: state follows position, not item. With no id, derive one from content.
 - **Window long lists** when rows routinely reach hundreds, or each row runs its own query or draws something heavy.
@@ -69,4 +70,5 @@ Use native controls with accessible names and visible focus. Associate labels wi
 - **Render children real.** Mock only what can't mount in test environment, such as canvas or map. Seed data through network or data provider, not by mocking generated query hook.
 - **Never mock unit under test**, including hook that holds all of component's logic.
 - **Make each assertion able to fail** when named behaviour breaks. Not value captured before action, not what mock was configured to return, not synchronous check wrapped in `waitFor`.
+- **Test each action through its control.** Test fails when action does nothing, including close, retry and dismiss.
 - **Test what branches**: conditional rendering, handlers, derived values, hooks, error and empty paths. Component that only maps props to markup needs no spec.

@@ -15,9 +15,9 @@
 | New bugs found by review | None | Four findings, one of them a regression |
 | Merged in pixel-art-trainer | `3b173df` | `d295a97`, later fixes to `d7e1d45` |
 
-**A third refactor used the current kit.** Claude rebuilt the [Verify fix dialog](features/frontend-generation/approved-comparison.md#verify-fix-dialog) overnight on 22 December, merged at `1801eb3`. The first build kept the sketch and its tests caught 47 of 48 planted breakages. The proposal still needed pushback on where the provider sits and which hook owns what. Codex and Claude Code both have the kit as of `cfbb930`.
+**A third refactor used the current kit.** Claude rebuilt the [Verify fix dialog](features/frontend-generation/approved-comparison.md#verify-fix-dialog) overnight on 22 December, merged at `1801eb3`. The first build kept the sketch and its tests caught 47 of 48 planted breakages. The proposal still needed pushback on where the provider sits and which hook owns what. Codex then used the same kit for [small fixes](features/frontend-generation/approved-comparison.md#two-verdict-fixes-by-codex).
 
-**What is unproven.** Codex has not built with the current kit. Every case comes from one app. These runs cannot compare Codex with Claude.
+**What is unproven.** Codex has not built a component with the current kit, only bug fixes. Every case comes from one app. These runs cannot compare Codex with Claude.
 
 **Next, watch the first proposal on ordinary work.** Does the provider sit above everything that needs it? Does one hook own each piece of state? Change the kit when a second case shows the same miss. Save the first build before review.
 
