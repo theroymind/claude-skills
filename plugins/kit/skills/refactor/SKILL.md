@@ -20,7 +20,7 @@ Ends in one decision, handed to `align` to plan: structural problem, shape that 
 7. **Shape alternatives.** Write at least two shapes that remove problem, drawn from [shapes](references/shapes.md). Each fixes problem in different place. [Compare them](#comparison), including where the same UI edit lands in each shape. Recommend shape that removes problem and also removes cost common path pays today. When no shape does both, recommend shape with fewest Adds. Rule out shape that cures split by making special case fully separate path: common path's bugs then show up only there. Done when every shape answers reason from step 5.
 8. **Audit behaviour change.** For recommended shape, list every behaviour that changes (Audit). For each, say whether test covers it today. Done when every guard, move and reordered call has one line with coverage marked.
 9. **Propose.** Show as review ([asking](../../references/asking.md)): goal, problem with its counted sites, why it exists, comparison table, recommendation, what it gives up, audit, and one line per dropped candidate saying why. For UI, show caller sketches alongside the comparison. End turn asking user to pick shape or push back. On pushback, add objection as constraint and go back to step 7.
-10. **Hand off.** Load `align` with chosen shape as ask, carrying sites, what it gives up, and audit. For UI, include the chosen sketch and predicted edit. Carry this slice guidance for `breakdown`: characterization tests for uncovered audit lines are first slice, and audit's riskiest item is next slice. Turn each audit line into criterion or test. When user wants to share shape with team first, load `pitch` with same material.
+10. **Hand off.** Load `align` with chosen shape as ask, carrying sites, what it gives up, and audit. For UI, include the chosen sketch and predicted edit. Carry this slice guidance for `breakdown`: characterization tests for uncovered audit lines are first slice, including each action no test would miss if it did nothing, and audit's riskiest item is next slice. Turn each audit line into criterion or test. When user wants to share shape with team first, load `pitch` with same material.
 
 ## Scope
 
@@ -54,7 +54,8 @@ For UI, [sketch the caller](../../references/frontend-engineering.md#sketch-the-
 
 Before showing UI shape, check its sketch against [how far to split](../../references/frontend-engineering.md#decide-how-far-to-split). Rework shape that fails:
 
-- Region takes one working instance, not list of its fields. Hook or module that holds its state returns it, and proposal lists what it holds.
+- Region takes one working instance, not list of its fields. Hook or module that holds its state returns it, and proposal lists its state and actions.
+- Hook takes one or two instances, not long argument list.
 - No value passes through part that doesn't use it, and no siblings repeat same instance.
 - Provider takes named input, and caller shows conditions for optional parts.
 - Every part owns behaviour, rule or shared styling.

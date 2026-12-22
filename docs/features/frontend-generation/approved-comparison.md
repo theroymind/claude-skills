@@ -63,3 +63,13 @@ Codex built the approved caller at kit `575bd32`, in four tasks on pixel-art-tra
 The kit's review ran without hints. It found a real test gap and an action exposed for no reason. It missed the repacked props and the name. Its log does not say why. One likely cause is the rule that drops findings against recorded decisions, because the feature doc recorded both.
 
 The standard, `ui`, the React rule and `refactor` now say that the owner of the state builds the instance. The review checks how each instance is built. It treats an approved sketch as settling parts and order only. The next refactor tests whether these changes work.
+
+## Claude's turn
+
+Claude refactored the review screen that supplies `review`, at kit `00c0da8`, with an ordinary brief.
+
+- **Proposal.** The diagnosis and the split into five hooks were sound. The 15-field object had only moved into a helper function, and one hook still took nine arguments. Two sentences of ordinary pushback fixed both. Eric approved the result.
+- **First build.** The caller and six hook signatures match what Eric approved. The component went from about 330 lines to 89, while source overall grew by 106. Two trial edits touched the files the plan predicted. Seven screenshots match pixel for pixel.
+- **Behaviour.** The review found one regression. A note saved on one question ended the wait and moved the page on after the reader had opened another. Of 24 planted breakages the tests missed five, three of which the old tests missed too.
+
+The kit now covers helpers and long hook argument lists, follow-ups of late saves, and actions that no test would miss. No build has used these additions.

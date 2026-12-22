@@ -23,7 +23,7 @@ Read each selected rule from `.claude/rules/kit/` when present, otherwise from k
 - **Regions in caller.** Let caller place header, body, footer and decorations as parts. Prefer compound parts over named slots, even for one caller with fixed layout. `DialogFooter` owns spacing; caller shows where it sits and what it holds.
 - **Actions in caller.** Show which actions surface offers, and their order, where surface is defined. Wrapper that only hides list of actions makes removing one harder. Loop over records and other uniform rows directly.
 - **Fixed choices.** Place each choice of small fixed set by name, in order, even when surface always offers all: `<PriorityButton priority="High" />`. Give wording, tone, selected state, disabled state and handler to that one specific button. Keep `map` over choices and inline toggle wiring out of caller.
-- **One instance.** Give region one named working instance that holds state and named actions: `<InvoiceEditor invoice={invoice} />`. Replace long prop list, loose options object and spread with it. When several sibling parts need same instance, pass it once to provider. Let hook or module that holds state build instance. Object literal that gathers old props in caller is same prop list.
+- **One instance.** Give region one named working instance that holds state and named actions: `<InvoiceEditor invoice={invoice} />`. Replace long prop list, loose options object and spread with it. When several sibling parts need same instance, pass it once to provider. Let hook or module that holds state build instance. Object literal or helper that gathers old props is same prop list, and so is hook with long argument list.
 - **How far to split.** Give one name to controls caller never arranges separately, such as `InvoiceDraft.BillingAddress`. List surface's own actions, as children of frame that holds them. Split group when caller places its controls apart, layouts differ or second consumer arrives. Each part owns behaviour, rule or shared styling.
 - **Visible origin.** Pass provider named instance, so caller shows where parts get data. Write condition for optional part inline in caller.
 - **Caller content.** Give generic button its label and icon as children, in caller's order. Specific action such as `ForwardButton` owns its fixed wording, icon and behaviour.
@@ -96,7 +96,7 @@ Applies to UI that loads data, saves or takes input.
 
 - **Request states.** Keep loading, failed and empty apart. Failed load never shows as zero total or blank record.
 - **Writes.** Block second submit while first is pending, show it on control, and allow retry after failure. Skip lock when requirement is one request per click.
-- **Late answers.** Cancel or ignore result that arrives after its input changed.
+- **Late answers.** Cancel or ignore result that arrives after its input changed. Save that lands after user moved on finishes, but leaves item now open alone.
 - **Distinct choices.** When choices share handler, test each through its control: value it sends, and which choices show in what order.
 - **Access.** Use native controls with accessible names and visible focus. Reach and work each one by keyboard.
 
