@@ -61,6 +61,8 @@ Before showing UI shape, check its sketch against [how far to split](../../refer
 - No value passes through part that doesn't use it, and no siblings repeat same instance.
 - Provider takes named input, and caller shows conditions for optional parts.
 - Every part owns behaviour, rule or shared styling.
+- Provider and context are shown in full, and each value traces from route to region in one pass.
+- Sketch has answer for each [boundary question](../../references/frontend-engineering.md#suggest-the-better-boundary). Show what you changed because of them, with reason.
 - Frame, such as stage or footer, takes surface's own controls as children, so predicted move of control is one edit in caller.
 
 When project rule forces shape that fails, show rule and conflict in proposal.

@@ -266,7 +266,10 @@ function Billing() {
 - **Share one way.** When most regions need the same records, filters or actions, put one provider around the whole page. Passing the same prop to every region is a smell. A provider for some regions beside props for the others makes the reader check each one.
 - **Share the source.** The provider holds the loaded records, the shared filters and their result, and the actions. A hook that prepares a value for each region moves the page's bulk out of sight.
 - **Keep shared outcomes together.** Regions that start the same action may share one error and one Retry. Separate hooks would each hold their own.
-- **Handle loading once.** The provider shows loading and failure, so every region can rely on the records.
+- **Handle loading once.** One place shows loading and failure, so every region that needs the records can rely on them. That can be the provider, or the page when another region loads on its own and must stay visible.
+- **Keep one data path.** The provider takes the route's inputs and calls the loading hook itself. The page and its regions take no props. A page that calls a hook and hands the result to its own provider makes the reader follow the data twice.
+- **Consider state beside actions.** A context value grouped as `{ state, actions }` shows at each call site what is read and what acts, as in `actions.open(invoice)`. It helps most when the value has several of each. Splitting them into two contexts is a performance fix, so wait for a measured problem.
+- **Show the wiring.** When you present the design, include the provider and the context in full. Without them the reader cannot tell where the data comes from.
 - **Judge the whole folder.** A short page over one large hook or one large region has only moved the problem.
 
 A dialog is different. Its actions are its own, so they stay visible in it. When regions don't share anything, each can take the one thing it shows.
@@ -321,6 +324,40 @@ This counterexample makes the primitive responsible for each new arrangement.
 
 **Specific actions can own fixed presentation.** When every Forward action needs the same wording, icon and behaviour, `ForwardButton` can compose them internally using the flexible `Button`. Keep the choice to include it in the dialog.
 
+### Translate app meaning at the edge
+
+A shared component speaks the language of the interface. It knows `success` and `warning`. It does not know what an invoice is. The feature knows both, so the feature translates.
+
+Before, the row picks classes, and moving that into the shared badge would teach it about invoices.
+
+```tsx
+{invoice.status === "paid" && <Badge className="bg-green/15 text-green">{invoice.status}</Badge>}
+{invoice.status !== "paid" && <Badge variant="secondary">{invoice.status}</Badge>}
+```
+
+After, the badge owns the look and a function owns the mapping.
+
+```tsx
+// components/StatusBadge.tsx
+const variants = { neutral: "…", success: "…", warning: "…" }
+
+// invoices/invoiceVariant.ts
+const variants: Record<InvoiceStatus, StatusVariant> = {
+  paid: "success",
+  overdue: "warning",
+  draft: "neutral",
+}
+export const invoiceVariant = (status: InvoiceStatus) => variants[status]
+
+// the row
+<StatusBadge variant={invoiceVariant(invoice.status)}>{invoice.status}</StatusBadge>
+```
+
+- **Prefer the function to a wrapper.** An `InvoiceStatusBadge` that only translates adds a component to open. One that reads shared state or decides what to say does work and can stay.
+- **Check the meaning.** Read how the app uses a status before mapping it. A "flag" that asks for a second look is a warning, not an error.
+- **Name tokens the same way.** A shared part that says `success` but styles itself with `invoice-paid` still depends on the app.
+- **Add variants that are used.** Repeated classes or a condition between class strings call for one. A single use can wait.
+
 ### Compose dialog regions explicitly
 
 Prefer compound parts over named slots even when every dialog follows the same layout. The parts can own the styling and spacing. The caller shows which regions exist and what goes in them. Alignment between siblings belongs to the region or the caller. A margin inside an extracted button moves with the button.
@@ -332,6 +369,17 @@ In the [forwarding dialog](#let-each-file-explain-its-own-decisions), the reader
 First decide whether the behaviour merits a component. Then decide who supplies its content.
 
 Keep simple markup inline, as in `<h2>{author.name}</h2>`. Reading context just to print a field the caller already has adds a lookup. A part earns its place when it owns an interaction, such as a profile preview. The caller can supply the trigger, as in `<Message.Author>{author.name}</Message.Author>`, and show an avatar, a handle or “You”. The part can own the label too when the label is part of the interaction’s contract. When the trigger comes from the caller, check that the trigger and preview identify the same person.
+
+## Suggest the better boundary
+
+When you propose or review a design, look for these yourself. Don't wait for the reader to spot them.
+
+- Does a shared part name something only this app has?
+- Does a component only translate one value into another?
+- Do the same classes, or the same choice between them, appear twice?
+- Can the reader follow the data from the route to each region in one pass?
+
+For each one you find, show the line, the better version and the reason in one sentence. Apply it when it stays inside the design being discussed. Offer it as a suggestion when it reaches other screens or changes a choice the user made. Say nothing when you find none.
 
 ## Judge the design by the next change
 

@@ -18,12 +18,13 @@ Read each selected rule from `.claude/rules/kit/` when present, otherwise from k
 ## Composition
 
 - **Planned sketch.** When feature's Design holds caller sketch, build it: its parts, what caller shows and who owns each rule. When code can't take that shape, stop and report. With no sketch, make change in caller as it stands. List structural problem you see there in report, and leave it.
+- **Suggest.** Look for [boundary problems](../../references/frontend-engineering.md#suggest-the-better-boundary) in each design you show and each change you report. Name better option and reason unasked.
 - **New surface.** Write call site first, then parts it needs.
-- **Cases in variants.** Put style choices in component's variant layer (`cva`, theme variant table).
+- **Cases in variants.** Put style choices in component's variant layer (`cva`, theme variant table). When same classes repeat, or condition picks between class strings, add variant to shared component.
 - **Regions in caller.** Let caller place header, body, footer and decorations as parts. Prefer compound parts over named slots, even for one caller with fixed layout. `DialogFooter` owns spacing; caller shows where it sits and what it holds.
 - **Actions in caller.** Show which actions surface offers, and their order, where surface is defined. Wrapper that only hides list of actions makes removing one harder. Loop over records and other uniform rows directly.
 - **Rows in list.** Write row's contents inside its `map`, from small parts that do work. Make row its own component when it holds state or editing. When page gets long, cut by region of screen, rows included.
-- **Page of regions.** Write page as short list of regions, each in own file. When most regions share records, filters or actions, put one provider around whole page. Replace same prop on every region with it. Let provider hold loaded source and shared actions. Let region work out what it shows.
+- **Page of regions.** Write page as short list of regions, each in own file. When most regions share records, filters or actions, put one provider around whole page. Replace same prop on every region with it. Let provider take route's inputs and hold loaded source and shared actions. Pages and regions then take no props. Let region work out what it shows.
 - **Values to print.** Component that takes loose values only to print them belongs inline, or takes one thing it describes. Instance carries its own action: `<ResumeDraft draft={draft} />`.
 - **Fixed choices.** Place each choice of small fixed set by name, in order, even when surface always offers all: `<PriorityButton priority="High" />`. Give wording, tone, selected state, disabled state and handler to that one specific button. Keep `map` over choices and inline toggle wiring out of caller.
 - **One instance.** Give region one named working instance that holds state and named actions: `<InvoiceEditor invoice={invoice} />`. Replace long prop list, loose options object and spread with it. When several sibling parts need same instance, pass it once to provider. Let hook or module that holds state build instance. Object literal or helper that gathers old props is same prop list, and so is hook with long argument list.
@@ -32,6 +33,7 @@ Read each selected rule from `.claude/rules/kit/` when present, otherwise from k
 - **Caller content.** Give generic button its label and icon as children, in caller's order. Specific action such as `ForwardButton` owns its fixed wording, icon and behaviour.
 - **Simple values.** Print field caller already holds inline. Part earns its place when it owns interaction, such as profile preview.
 - **Agnostic primitives.** Slot draws bordered box; bar draws ratio. Build domain compositions (item slot = slot + icon + count + cooldown) in app or game layer, from primitives. Primitive displays what it's given: no fetch, no app state, no business rule.
+- **Generic names.** Give shared primitive and its tokens UI names: `success`, `warning`, `neutral`, not `paid` or `overdue`. Map app status to variant in feature with [plain function](../../references/frontend-engineering.md#translate-app-meaning-at-the-edge). Check what status means before choosing variant.
 - **Decorations as siblings.** Layer decorations as siblings in tree (depth stack, `zstack`, overlapping children), not as callbacks or render props (`overlay_fn`, `content_fn`) injected into primitive. Everything that draws is visible node.
 - **Generic by default.** Put new primitives in shared UI kit, theme-driven, with no product content baked in. Keep element local only when it's bound to one feature's mechanics.
 
