@@ -46,9 +46,18 @@ Each lens is catalogue of what to look for, in its own file. Read file for every
    6. Cost at scale project reaches.
    7. Local shape.
 
-   Open Issue of first three with their label. Keep findings worth acting on. Keep at most three Refactor notes, ranked by branches, duplicate paths and pass-through layers their move removes. Cut nit that changes nothing for next reader. Then read list once for two findings that contradict, and settle them. Done when list is in this order, with no contradictions.
-7. **Report** in Findings format, and end turn without editing. Under `orchestrate`, send back report and nothing else. For pull request, end as [pull requests](references/pull-request.md) says. Otherwise end turn asking which findings to apply, as review ([asking](../../references/asking.md)): "Reply with the numbers to apply." When report holds Refactor notes, add: "and the R numbers to log as ideas."
+   Open Issue of first three with their label. Mark each critical finding (Good enough). Keep findings worth acting on. Keep at most three Refactor notes, ranked by branches, duplicate paths and pass-through layers their move removes. Cut nit that changes nothing for next reader. Then read list once for two findings that contradict, and settle them. Done when list is in this order, with no contradictions.
+7. **Report** in Findings format, and end turn without editing. Under `orchestrate`, send back report and nothing else. For pull request, end as [pull requests](references/pull-request.md) says. Otherwise end turn asking which findings to apply, as review ([asking](../../references/asking.md)): "Good enough once N is fixed. Reply with other numbers to apply." Name critical findings as N, or say it is good enough now. When report holds Refactor notes, add: "and the R numbers to log as ideas."
 8. **Log** each Refactor note user picks as idea (Refactor notes). Done when every picked note is logged, or user picked none.
+
+## Good enough
+
+Another review always finds something. One review finds what is critical, then work ships.
+
+- **Critical.** Finding is critical when ordinary use loses data, breaks feature, crashes or exposes something private. Failing required check and departure from design user approved are critical too. Case that needs rare sequence of steps is not.
+- **Fix critical.** Fix critical findings. List rest once, with what triggers each. Leave them for user to pick.
+- **One review.** Check each fix with its repro and project's gates, not with new review. Review again only when user asks, or when fix changed the design.
+- **Growing fix.** When fix for rare case keeps adding cases, stop. Keep last version that passes and list case as known.
 
 ## Dispatch
 
@@ -128,4 +137,4 @@ Refactor note records structural problem in code review read past diff, so it ou
 
 ## Done when
 
-Report holds every verified finding in rank order, its Lenses line names every lens walked and every file step 2 read, every Bug has its repro or is marked "traced, not run", and no file in repo was edited. Only logged ideas are written, after user picks them.
+Report holds every verified finding in rank order with critical ones marked, its Lenses line names every lens walked and every file step 2 read, every Bug has its repro or is marked "traced, not run", and no file in repo was edited. Only logged ideas are written, after user picks them.

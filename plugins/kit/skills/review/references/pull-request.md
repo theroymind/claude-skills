@@ -31,7 +31,7 @@ Past about 300 changed lines, or across several layers, split lenses across `kit
 
 After Findings table:
 
-- **Self.** End asking which findings to apply, as review ([asking](../../../references/asking.md)): "Reply with the numbers to apply."
+- **Self.** End asking which findings to apply, as review ([asking](../../../references/asking.md)): "Good enough once N is fixed. Reply with other numbers to apply."
 - **Peer, with Posting step.** End asking which to post, as review: "Reply with the numbers to post." Post only chosen numbers, through profile's Posting step. Never offer finding with no file, Follow-up or Refactor note: none can be posted on line.
 - **Peer, with no Posting step.** End with table for user to paste. Post nothing.
 - **Refactor notes.** With Refactor notes, add to each ending: "and the R numbers to log as ideas." Log them as Refactor notes in [review](../SKILL.md) says.

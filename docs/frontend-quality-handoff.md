@@ -23,6 +23,8 @@
 
 ### Before the refactors
 
+**Stop reviews at good enough.** On 22 December 2026 Eric wrote: "the problem with reviews is they tend to always find something else to fix, we should get to a good enough state without critical failures and go from there otherwise we're burning tokens for nothing." A fix in the Review App had gone through three reviews. The third found three more bugs, two of them added by the earlier fixes. [Review](../plugins/kit/skills/review/SKILL.md#good-enough) now says what is critical and runs once.
+
 **Eric confirmed [design C](features/frontend-generation/tasks/review-dialog-composition.md#confirmed-design-c) after seven rounds.** He kept caller-controlled alignment and revised the order repair to show each choice explicitly. The comparison shares one selection across both sides and the footer. The dialog registers its shortcut once. The [original evidence](features/frontend-generation/tasks/observe-frontend-change.md#observation) covers the two code revisions. C remains a sketch. Leave the [benchmark in draft](features/frontend-generation/composition-benchmark.md#when-to-resume).
 
 **The plan before those refactors was one UI change through Align.** Does the caller sketch reach the task? Does the first implementation keep the agreed parts? Use a different change from the first trial's dialog. Refresh Codex first. The [second refactor observation](features/frontend-generation/tasks/observe-ui-refactor.md) still applies to the result. Use a fresh Codex session in the project. Save the initial implementation before review. Can Eric predict an edit from the caller? When choices submit different values, do the first tests catch a shared handler sending the same value every time?
