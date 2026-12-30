@@ -19,7 +19,8 @@ How to write Odin that stays plain and lets compiler do checking. Project's `CLA
 - **Full `switch` on unions and enums.** New variant then fails to compile until every switch handles it. Write `#partial switch` only where ignoring other cases is intent.
 - **Tagged unions for things of several types**, such as events or commands: `Event :: union { Event_Key_Down, Event_Mouse_Move }`.
 - **`#all_or_none` on structs of procedures** that backends fill in, so new procedure breaks every backend that hasn't implemented it.
-- **`distinct` for IDs and handles.** `Texture :: distinct Handle` and `Sound :: distinct Handle` can't be swapped by mistake. For objects that are created and destroyed, use generational handles (`core:container/handle_map`) over pointers, so stale handle looks up as `nil`.
+- **`distinct` for IDs and handles.** `Texture :: distinct Handle` and `Sound :: distinct Handle` can't be swapped by mistake. For objects that are created and destroyed, use generational handles (`core:container/handle_map`) over pointers and array positions, so stale handle looks up as `nil`. Removing one object shifts positions, so late command hits its neighbour. In flat state that is saved or checksummed, `distinct u64` from counter also works, with 0 as none.
+- **Shared field beside union.** When every variant needs same field, wrap union once: `World_Command :: struct { world: World, action: World_Action }`. Switch that digs field out of each variant misses next variant.
 - **Enumerated arrays and `bit_set`** over maps and integer flags: `[Keyboard_Key]bool`, `bit_set[Load_Option]`, `if .Premultiply in options`. Add `#sparse` when enum's values aren't contiguous.
 
 ## Choose at compile time
@@ -30,7 +31,7 @@ How to write Odin that stays plain and lets compiler do checking. Project's `CLA
 ## Types and zero values
 
 - **Make `{}` valid default.** Odin zero-initialises everything. Design structs whose zero value means "default" or "none", and take options as `options := Options{}`.
-- **`Maybe(T)` when zero is itself real value**: `scissor: Maybe(Rect)`.
+- **`Maybe(T)` when zero is itself real value**: `scissor: Maybe(Rect)`. Lookup that can miss returns `Maybe(T)` or `(value, ok)`. Bare `return {}` passes miss off as enum's first member.
 
 ## State and visibility
 
@@ -39,6 +40,24 @@ How to write Odin that stays plain and lets compiler do checking. Project's `CLA
 - **Visibility through attributes.** Use `@(private="package")`, `@(private="file")`, or `#+private package` at top of file. Leading `_` is only naming habit and still exports name.
 - **Split files by feature.** Package is directory, so files cost nothing to split: `audio.odin`, `input.odin`, `text.odin`. Mark state that several files need `@(private="package")`, not file-private.
 - **Sub-packages for parts that stand alone**, such as font cache, with their own allocator field, so they build and test in isolation.
+
+## Changing state
+
+- **Group state by lifetime.** Put everything that restart or load replaces in one struct, and what survives in another. Reset whole struct (`company^ = {}`), then initialise only parts whose start isn't zero. New field then resets by default. Keep GPU and audio resources outside it.
+- **Change all or nothing.** Build next value in copy, check it, then assign it: `next := hangar^`, edit, `hangar^ = next`. Load and check save before replacing running game.
+- **One procedure answers and explains.** Procedure that decides whether action is allowed returns what is missing: `Eligibility{missing_skill, data_shortfall}`. Rule, button and hint all read that result. Compute total and its breakdown from same parts, and test that they add up.
+- **Bind pending action to its target.** Hold, delayed confirm or multi-step attempt stores its target's ID, as `Maybe(Attempt)`. Bool or bare timer carries over to next target. Cancel attempt when target, selection or focus changes.
+- **Wait for your own answer.** When simulation or host can refuse command, keep its player and sequence number, and match answer by them. Change client's own state only on acceptance. Handle every ending: accepted, refused, never queued, lost to resync or disconnect.
+
+## Frames
+
+- **Advance apart from drawing.** Timers, easing, spawned effects and signals advance in update procedure. Draw procedure only reads them. Tests can then skip drawing without changing result.
+- **One order for screens.** List open screens bottom to top in one procedure. Give each its procedures in enumerated array: `[Screen]Screen_View`. Input goes to top screen. Drawing starts at topmost opaque one.
+
+## Tests
+
+- **Start at state under test.** Build it directly instead of simulating way there. Keep one test that takes real way.
+- **One scenario per `@(test)`.** Runner spreads procedures over threads. Loop over scenarios inside one procedure runs on one.
 
 ## Errors
 
