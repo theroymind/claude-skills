@@ -44,6 +44,7 @@ How to write Odin that stays plain and lets compiler do checking. Project's `CLA
 ## Changing state
 
 - **Group state by lifetime.** Put everything that restart or load replaces in one struct, and what survives in another. Reset whole struct (`company^ = {}`), then initialise only parts whose start isn't zero. New field then resets by default. Keep GPU and audio resources outside it.
+- **One owner per value.** Store each value once. Pass it read-only to rules that need it, or derive it on use. Never store second copy that other code must remember to refresh. Keep cached copy only when measurement shows gain, and one procedure both changes source and refreshes cache. Snapshot that must not follow its source, such as price already paid, counts as its own value.
 - **Change all or nothing.** Build next value in copy, check it, then assign it: `next := hangar^`, edit, `hangar^ = next`. Load and check save before replacing running game.
 - **One procedure answers and explains.** Procedure that decides whether action is allowed returns what is missing: `Eligibility{missing_skill, data_shortfall}`. Rule, button and hint all read that result. Compute total and its breakdown from same parts, and test that they add up.
 - **Bind pending action to its target.** Hold, delayed confirm or multi-step attempt stores its target's ID, as `Maybe(Attempt)`. Bool or bare timer carries over to next target. Cancel attempt when target, selection or focus changes.
