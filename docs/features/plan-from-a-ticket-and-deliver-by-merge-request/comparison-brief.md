@@ -72,7 +72,7 @@ After, `implement` reads one row of a table. The row is Direct unless the projec
 
 With Request or Stack, `implement` also:
 
-1. Reads `plugins/kit/skills/implement/delivery.md` before step 1. A Direct project never loads that file.
+1. Reads its `delivery.md` (since moved to `plugins/kit/skills/orchestrate/delivery.md`) before step 1. A Direct project never loads that file.
 2. Starts each run by reading the state of every recorded request from the forge's CLI, and finishes the features whose requests all merged.
 3. Builds one feature per run with Request, and asks which when several have ready tasks.
 4. Asks before building when the session is on the default branch.

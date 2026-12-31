@@ -32,7 +32,7 @@ lint_plugin_tests() {
 	node --test kit-lint/rules.test.mjs
 }
 
-run links node check-links.mjs
+run paths node plugins/kit/scripts/check-paths.mjs
 run rule-selection node plugins/kit/evals/sources/rule-selection/check.mjs
 if [ "${1:-}" != docs ]; then
 	for test in plugins/kit/scripts/*.test.mjs; do

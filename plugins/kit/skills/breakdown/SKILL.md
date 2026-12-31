@@ -50,7 +50,7 @@ Each input below makes tasks under existing feature doc.
 - **Vertical.** Default. Make each task one complete path through stack that leaves project working.
 - **Prefactor first.** When change is hard in code's current shape, put task that makes it easy before task that makes change. For UI, that task reshapes parts feature's Design marks for reshaping, and stops there.
 - **Core first.** Put simulation or core logic before UI or client on top of it.
-- **Risk first.** Prove uncertain piece before building on it.
+- **Risk first.** Prove uncertain piece before building on it. Give open-ended search (find design, tune numbers, prove feasibility) its own task, with time limit and stop rule in its criteria. Put building on its result in later task.
 - **Independent.** Give no dependency to tasks that don't need each other's output.
 - **Wide refactor.** Mechanical change that breaks every call site at once, such as renamed column or retyped shared symbol, cannot be vertical slice. Sequence it:
   - expand: add new form beside old
