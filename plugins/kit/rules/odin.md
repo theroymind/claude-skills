@@ -52,7 +52,7 @@ How to write Odin that stays plain and lets compiler do checking. Project's `CLA
 
 ## Frames
 
-- **Advance apart from drawing.** Timers, easing, spawned effects and signals advance in update procedure. Draw procedure only reads them. Tests can then skip drawing without changing result.
+- **Draw only reads.** Timers, easing, spawned effects and signals advance in update procedure, so tests can skip drawing without changing result.
 - **One order for screens.** List open screens bottom to top in one procedure. Give each its procedures in enumerated array: `[Screen]Screen_View`. Input goes to top screen. Drawing starts at topmost opaque one.
 
 ## Tests
