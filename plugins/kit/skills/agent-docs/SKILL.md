@@ -54,6 +54,7 @@ Build every skill on one skeleton:
 
 ## Invocation
 
+- **Skill commands.** When suggesting commands, show only syntax for current client. In Codex, use `$kit:NAME`. In Claude Code, use `/kit:NAME`.
 - **User-invoked by default.** Set `disable-model-invocation: true`. Write `description` as one-line summary for human, no trigger list. Costs no context; only human typing its name reaches it.
 - **Model-invoked when needed.** Use only when agent or another skill must reach skill on its own. Omit `disable-model-invocation`. Write description as pointer. Stays loaded every turn.
 - **Shared reference.** When two user-invoked skills need same reference, put it in plain file both point at. Neither can invoke the other.

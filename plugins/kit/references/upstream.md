@@ -1,6 +1,6 @@
 # Upstream
 
-Commands behind upstream verbs kit's skills name, for note whose ticket lives in team's tracker. Note joins its upstream ticket by its `external_id`: ID below is that id. Skip verb for note with no external id. Skip it too when `linear` is missing, or when `.tix/tracker-config.json` is missing or its `provider` isn't `linear`. Skip set started or set in review when `states` lacks its key: `/kit:setup` fills it.
+Commands behind upstream verbs kit's skills name, for note whose ticket lives in team's tracker. Note joins its upstream ticket by its `external_id`: ID below is that id. Skip verb for note with no external id. Skip it too when `linear` is missing, or when `.tix/tracker-config.json` is missing or its `provider` isn't `linear`. Skip set started or set in review when `states` lacks its key: `kit:setup` fills it.
 
 ## Verbs
 

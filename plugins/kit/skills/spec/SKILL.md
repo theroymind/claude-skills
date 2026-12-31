@@ -17,7 +17,7 @@ For an epic, capture the shared outcome and acceptance criteria once. Reuse or d
 3. **Write feature doc.** Use plain, casual words, in sections Feature doc names. Start from project's feature template when it has one.
 4. **Save as draft.** Write doc once, straight to tracker, as draft, with its external ref when ask has one. Steps name tracker actions by verb: [tix](../../references/tix.md) maps them. Done when tracker's lint passes on draft. Without tracker, write file where [artifacts](../../references/artifacts.md) says.
 5. **Open.** Open each doc, unless user asked for draft. Check lint again. Commit notes when git tracks them; leave ignored notes unstaged ([artifacts](../../references/artifacts.md)). Done when every requested doc is open and linted, or left as draft on request.
-6. **Report.** Show each requested doc in full with its ref or path. When user asked for draft, end turn asking for approval as review ([asking](../../references/asking.md)), then open approved docs. When user replies with changes, apply them to written doc in place, lint with tracker, and show doc again. If user already requested breakdown, continue with `kit:breakdown`. Otherwise end with `/kit:breakdown` followed by feature ids.
+6. **Report.** Show each requested doc in full with its ref or path. When user asked for draft, end turn asking for approval as review ([asking](../../references/asking.md)), then open approved docs. When user replies with changes, apply them to written doc in place, lint with tracker, and show doc again. If user already requested breakdown, continue with `kit:breakdown`. Otherwise end with one command followed by feature IDs. In Codex, use `$kit:breakdown`. In Claude Code, use `/kit:breakdown`.
 
 ## Feature doc
 

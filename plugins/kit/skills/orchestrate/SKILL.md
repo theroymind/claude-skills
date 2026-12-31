@@ -61,7 +61,7 @@ Runs once per feature with no task left. Never stops to ask.
 ## Replies to run report
 
 - **Pass.** Tick hand check. Tick it only on user's pass.
-- **Fail.** Log task under feature, written and sized as [breakdown](../breakdown/SKILL.md) says (Notes, Task sizing), with user's note in its description. Open it, and name `/kit:orchestrate FEATURE` to build it.
+- **Fail.** Log task under feature, written and sized as [breakdown](../breakdown/SKILL.md) says (Notes, Task sizing), with user's note in its description. Open task. Give one command to build it. In Codex, use `$kit:orchestrate FEATURE`. In Claude Code, use `/kit:orchestrate FEATURE`.
 - **No answer.** Leave hand check open.
 - **R numbers.** Log each picked Refactor note as Refactor notes in [review](../review/SKILL.md) says.
 - **Then** finish each feature its Delivery row now calls finished (Finish in [delivery](delivery.md)).
