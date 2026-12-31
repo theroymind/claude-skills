@@ -1,0 +1,15 @@
+{
+  "name": "odin-lsp",
+  "description": "Odin language server (ols) for symbols, definitions and references. Needs `ols` on PATH.",
+  "author": {
+    "name": "Eric Roy"
+  },
+  "lspServers": {
+    "odin": {
+      "command": "ols",
+      "extensionToLanguage": {
+        ".odin": "odin"
+      }
+    }
+  }
+}
