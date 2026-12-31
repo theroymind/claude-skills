@@ -24,8 +24,6 @@ Implementor already knows its method (`build`), leaves tree uncommitted, and loa
 - **Open choices.** Anything feature left to judgement. Agent picks simplest sound option and reports it.
 - **Tests.** Behaviour to cover, and existing tests likely to break. Agent updates those without weakening them.
 - **Gates.** Exact test and check commands, all passing before agent reports. Keep slow check out (Gates in [landing](../../references/landing.md)): name it as check agent leaves to you, and give agent only part its task touches, such as one test file or one scenario.
-- **Estimate first.** When task asks whether something fits, ask for paper estimate before simulation, and name repo tool that prints it. When no such tool exists and question will recur, have tool built in repo first.
-- **Realistic scoring.** When people will use result by hand, have it scored under realistic use, never at tuned optimum.
 - **Exemplars.** Copy-from and never-copy-from paths that review profile's Exemplars section gives for task's files. Agent takes shape from exemplar, never from nearest neighbour on never-copy path.
 - **Drive checks.** Each Drive check of feature this task makes checkable, and Drive section of review profile. Agent writes driver script that asserts it, runs it, and names it in report. Agent leaves criterion unticked: verifier proves it.
 - **Hand checks.** Each hand check of feature this task makes checkable. Agent leaves shortest way to reach that state, such as setup script, link or story, where project keeps them, and names it in report.
