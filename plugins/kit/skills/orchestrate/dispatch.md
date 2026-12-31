@@ -18,7 +18,7 @@ Rules for step 3 of [orchestrate](SKILL.md): how to launch implementors and what
 Implementor already knows its method (`build`), leaves tree uncommitted, and loads repo's `CLAUDE.md` on its own. Write in brief what it can't know:
 
 - **Where.** Repo or worktree path, task ref, and report file when session uses one.
-- **Read first.** Show command for task with its feature, never paraphrase: command prints criteria numbered. Then commits worth reading with `git show HASH`, and existing files, functions and types to build on.
+- **Read first.** Show command for task with its feature, never paraphrase: command prints criteria numbered. Then commits worth reading with `git show HASH`, and functions and types to build on, each with its file. Sum up earlier reports in few lines, and link only section agent needs.
 - **Tick.** Tick command, and command that lists unticked criteria.
 - **Out of scope.** Other tasks, including ones building beside it in same tree, and files this task leaves alone.
 - **Open choices.** Anything feature left to judgement. Agent picks simplest sound option and reports it.

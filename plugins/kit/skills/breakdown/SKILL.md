@@ -70,7 +70,8 @@ Each input below makes tasks under existing feature doc.
 - **Values.** `review` is `none` (no review), `pending` (review is due) or `done` (it passed). `orchestrate` moves `pending` to `done` in its feature review.
 - **Design.** Task built to match design, such as canvas, mockup or board, is `pending` at any scope. Only reviewer compares result with design by eye.
 - **Budget.** Prefer small, independently testable changes. Treat 150k–200k context tokens as a rough upper planning range for one implementor, including orientation, edits, test output, fixes and verification. Smaller tasks are welcome.
-- **Split.** Split at a working, testable boundary when a task looks too large or separates cleanly.
+- **Reading.** Before setting `scope`, add up sizes of files task must read with `wc -c`, at about 3 bytes per token. When reading passes third of budget, split task.
+- **Split.** Split at a working, testable boundary when a task looks too large, separates cleanly, or has parts that read different areas of code.
 - **Join.** Join overlapping tasks only when they deliver one outcome, fit the budget and need no separate review or dependency. Keep stack tasks separate. Each implementor pays for its own reading.
 
 ## Done when
