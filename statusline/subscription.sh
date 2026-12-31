@@ -81,9 +81,18 @@ seven_day_used=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage /
 five_hour_text=$(limit_text 5H "$five_hour_used")
 seven_day_text=$(limit_text 7D "$seven_day_used")
 
+duration_ms=$(echo "$input" | jq -r '.cost.total_duration_ms // 0 | floor')
+duration_minutes=$(( duration_ms / 60000 ))
+if [ "$duration_minutes" -ge 60 ]; then
+  duration_amount="$(( duration_minutes / 60 ))h $(( duration_minutes % 60 ))m"
+else
+  duration_amount="${duration_minutes}m"
+fi
+duration_text="\033[38;5;245mTIME${reset} [${duration_amount}]"
+
 first_line="\033[1;38;5;141m${model_name}${reset}"
 [ -n "$effort_text" ] && first_line="${first_line} [${effort_text}${reset}]"
-first_line="${first_line} ${separator} ${context_text} ${separator} ${five_hour_text} ${separator} ${seven_day_text}"
+first_line="${first_line} ${separator} ${context_text} ${separator} ${five_hour_text} ${separator} ${seven_day_text} ${separator} ${duration_text}"
 second_line="\033[38;5;213m${worktree}${reset} ${separator} \033[38;5;114m${branch}${reset} ${separator} ${dir_text}"
 
 printf '%b\n' "$first_line"

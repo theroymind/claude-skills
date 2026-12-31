@@ -62,9 +62,18 @@ cost=$(echo "$input" | jq -r '.cost.total_cost_usd // 0')
 cost_amount=$(printf '%.2f' "$cost")
 cost_text="\033[38;5;186m\$${cost_amount}${reset}"
 
+duration_ms=$(echo "$input" | jq -r '.cost.total_duration_ms // 0 | floor')
+duration_minutes=$(( duration_ms / 60000 ))
+if [ "$duration_minutes" -ge 60 ]; then
+  duration_amount="$(( duration_minutes / 60 ))h $(( duration_minutes % 60 ))m"
+else
+  duration_amount="${duration_minutes}m"
+fi
+duration_text="\033[38;5;245mTIME${reset} [${duration_amount}]"
+
 first_line="${cost_text} ${separator} \033[1;38;5;141m${model_name}${reset}"
 [ -n "$effort_text" ] && first_line="${first_line} [${effort_text}${reset}]"
-first_line="${first_line} ${separator} ${context_text}"
+first_line="${first_line} ${separator} ${context_text} ${separator} ${duration_text}"
 second_line="\033[38;5;213m${worktree}${reset} ${separator} \033[38;5;114m${branch}${reset} ${separator} ${dir_text}"
 
 printf '%b\n' "$first_line"
