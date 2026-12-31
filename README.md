@@ -2,8 +2,6 @@
 
 The `kit` plugin provides engineering workflow skills for Codex and Claude Code.
 
-The `odin-lsp` plugin gives Claude Code the Odin language server. It needs `ols` on `PATH` (`brew install ols`).
-
 In Codex, type `$kit:align` to start planning. In Claude Code, type `/kit:align`. Use the same prefix for the other Kit skills.
 
 ## Building a feature
