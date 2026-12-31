@@ -1,10 +1,10 @@
-<!-- Copy into repo's CLAUDE.md. Fill each <placeholder> from repo itself. When CLAUDE.md exists, merge, keeping its project-specific lines. Enable `kit@theroymind` in `.claude/settings.json` with `theroymind` marketplace (github source `theroymind/claude-skills`). Delete this comment. -->
+<!-- Copy into repo's AGENTS.md, and make CLAUDE.md a symlink to it (`ln -s AGENTS.md CLAUDE.md`). Fill each <placeholder> from repo itself. When either file exists, merge, keeping its project-specific lines. Enable `kit@theroymind` in `.claude/settings.json` with `theroymind` marketplace (github source `theroymind/claude-skills`). Delete this comment. -->
 
 # <project name>
 
 <One or two sentences: what project is, where its features and tasks live.>
 
-Feature docs and tasks are deleted when done. Put rules that must outlast them in <package `CLAUDE.md`, or architecture doc>.
+Feature docs and tasks are deleted when done. Put rules that must outlast them in <package `AGENTS.md`, or architecture doc>.
 
 ## Commands
 
@@ -29,8 +29,8 @@ Feature docs and tasks are deleted when done. Put rules that must outlast them i
 <Invariants code must keep. Delete section when none.>
 
 - Dependencies point one way: <order>. <Check> enforces it.
-- Each package `CLAUDE.md` holds only rules and problems newcomers would break. New packages get one.
-- Write `CLAUDE.md` files, skills and briefs in trimmed Simplified Technical English, following `agent-docs` skill.
+- Each package `AGENTS.md` holds only rules and problems newcomers would break. New packages get one, with `CLAUDE.md` as symlink to it.
+- Write `AGENTS.md` files, skills and briefs in trimmed Simplified Technical English, following `agent-docs` skill.
 
 ## Code standards
 
