@@ -24,6 +24,8 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 
 - **One per task.** Build every task in its own git worktree, including task built alone and task you build yourself. Main tree stays free for user and other sessions, whose uncommitted edits would fail gates or ride along in commit.
 - **Make.** Run `git worktree add -b <task> <first worktree>/.claude/worktrees/<task>`. `<first worktree>` is repo's first worktree. Add that folder to repo's `.gitignore` when it isn't there. Fork task from branch its Delivery row names.
+- **Several repos.** Resolve first worktree separately in each repo. Create matching task worktree and branch in each repo task changes.
+- **Scratch space.** Keep briefs and reports outside repos. Never use temporary directories for worker checkouts, source copies or builds.
 - **Setup.** When `CLAUDE.md` names worktree setup, such as links to untracked files, run it in each new worktree before building.
 - **Land.** Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/land.sh <task> <gate command>` on committed task, one task at a time, from session's tree. When `${CLAUDE_PLUGIN_ROOT}` shows unexpanded, use folder one level above folder that holds this file.
 - **Session's branch.** Tasks land on branch checked out in session's tree. That is ticket's branch when session runs in linked worktree.

@@ -59,6 +59,7 @@ Write one file per orchestrator, outside repo. It holds:
 
 - **Scope.** This feature alone. Other features running beside it, and their files, which it leaves alone.
 - **Session's tree.** Its worktree. Tasks land on its branch, from that tree.
+- **Task trees.** Include [worktree rules](../../references/landing.md#worktrees) for each affected repo. Keep worker directories separate from brief and report directories.
 - **Workers.** Name invoking harness for all implementors, reviewers and verifiers. Include matching launch rule in brief.
   - In Codex, launch implementors with `codex --model gpt-6.2-sol --config 'model_reasoning_effort="medium"'`.
   - In Claude Code, launch workers with `claude --model opus --effort medium`.

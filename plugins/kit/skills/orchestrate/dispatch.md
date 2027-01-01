@@ -4,6 +4,7 @@ Rules for step 3 of [orchestrate](SKILL.md): how to launch implementors and what
 
 ## Launching
 
+- **Worker directory.** Before each launch or retry, run `git worktree list --porcelain` in each affected repo. Match task path and branch to [Worktrees](../../references/landing.md#worktrees). Fix misplaced or detached task trees before launch. Use verified task path as worker's working directory. Give worker absolute paths to paired task trees.
 - **One brief file per agent.** Write it outside repo, such as `<scratchpad>/<task>.md`. Give agent only that path.
 - **Path check.** Before launch, run `node <skill folder>/../../scripts/check-paths.mjs --root REPO BRIEF` and fix each path it prints. `<skill folder>` is folder that holds this file.
 - **Launch as session says.** When session's instructions say how to launch agents, such as in terminals of their own, launch that way and name report file in brief. Otherwise use the current harness's authorized worker launcher and take the worker's final message as its report. If delegation is unavailable, follow the worker role instructions in the current session. Give each worker the appropriate role instructions and brief.
