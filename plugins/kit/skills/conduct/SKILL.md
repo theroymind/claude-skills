@@ -31,16 +31,27 @@ Runs one [orchestrate](../orchestrate/SKILL.md) session per feature, lands finis
 - **Commit notes.** When git tracks notes, check that feature's doc and tasks are committed. Worktree starts from commit and lacks uncommitted ones.
 - **Worktree.** Make `<first worktree>/.claude/worktrees/<feature>` as Worktrees in landing says, forked from this session's branch. With Request or Stack, fork from project's default branch.
 - **Branch.** With Direct, name branch after feature. With Request or Stack, use pattern `CLAUDE.md` names, else feature's external id: `orchestrate` stops to ask when branch names no ticket or another one.
-- **Terminal.** Follow session's instructions for launching agents, with feature's worktree as working directory. Resolve parent and check child as they say. Replace their worker command with plain session, since orchestrator is no named agent:
+- **Harness.** Use invoking harness for orchestrator and every worker it launches. Keep same harness on retries.
+- **Terminal.** Follow [Herdr launch steps](../../references/herdr.md) to resolve parent and check child. Launch plain session in feature worktree. Choose command for invoking harness.
+- **Codex.** Start Astra at medium effort.
 
   ```sh
   hc run --bg --json --parent "$parent" --name "$name" --cwd "$worktree" --label "task=$feature" \
-    claude --permission-mode auto --strict-mcp-config \
-    "/kit:orchestrate $feature. First read the brief at $brief. It overrides the skill where they differ."
+    codex --model gpt-6.3-astra --config 'model_reasoning_effort="medium"' \
+    --sandbox workspace-write --add-dir "$(dirname "$report")" \
+    "\$kit:orchestrate $feature. First read brief at $brief. It overrides skill where they differ."
   ```
 
-  Omit `--strict-mcp-config` when feature needs MCP tool.
-- **No terminals.** When session has no way to launch sessions that launch agents of their own, stop. Give user one `/kit:orchestrate FEATURE` command per feature, with worktree to run it in.
+- **Claude Code.** Start Opus at medium effort.
+
+  ```sh
+  hc run --bg --json --parent "$parent" --name "$name" --cwd "$worktree" --label "task=$feature" \
+    claude --model opus --effort medium --permission-mode auto --strict-mcp-config \
+    "/kit:orchestrate $feature. First read brief at $brief. It overrides skill where they differ."
+  ```
+
+  When feature needs MCP tool, omit `--strict-mcp-config`.
+- **No terminals.** When harness cannot launch sessions with their own workers, stop. Give one command and worktree per feature. In Codex, use `$kit:orchestrate FEATURE`. In Claude Code, use `/kit:orchestrate FEATURE`.
 
 ## Brief
 
@@ -48,7 +59,11 @@ Write one file per orchestrator, outside repo. It holds:
 
 - **Scope.** This feature alone. Other features running beside it, and their files, which it leaves alone.
 - **Session's tree.** Its worktree. Tasks land on its branch, from that tree.
-- **Workers.** It may launch implementors, reviewers and verifiers. At most two implementors run at once, unless user sets another number.
+- **Workers.** Name invoking harness for all implementors, reviewers and verifiers. Include matching launch rule in brief.
+  - In Codex, launch implementors with `codex --model gpt-6.2-sol --config 'model_reasoning_effort="medium"'`.
+  - In Claude Code, launch workers with `claude --model opus --effort medium`.
+  - Keep remaining Herdr arguments for each role.
+  - At most two implementors run at once, unless user sets another number.
 - **Push.** With Direct, push nothing: this session pushes after landing. With Request or Stack, push and open requests as `orchestrate` says.
 - **Merged requests.** Skip Finish merged. This session leaves other features' requests alone.
 - **Report.** Write whole run report to named file, once, as last action. Then end turn and keep session open for follow-up.
