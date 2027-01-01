@@ -3,3 +3,4 @@ plugins/kit/evals/results/
 plugins/kit/evals/fixtures/
 plugins/kit/evals/results-summaries/**/*.json
 .claude/worktrees/
+.codex/worktrees/

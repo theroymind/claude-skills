@@ -4,7 +4,7 @@ Branch of `review` for pull request or merge request: context it loads before le
 
 ## Before lenses
 
-1. **Context.** Run profile's Context step. With none, use forge's CLI (`gh pr view` and `gh pr diff`, or `glab mr view` and `glab mr diff`). Check head out in new worktree under `.claude/worktrees/`, so user's checkout is never touched. Done when you hold title, description, author, base, head sha, diff, CI state, conflict state, worktree path, and full body of every unresolved discussion.
+1. **Context.** Run profile's Context step. With none, use forge's CLI (`gh pr view` and `gh pr diff`, or `glab mr view` and `glab mr diff`). Check head out in new worktree under [invoking harness’s worktree root](../../../references/landing.md#worktrees), so user's checkout is never touched. Done when you hold title, description, author, base, head sha, diff, CI state, conflict state, worktree path, and full body of every unresolved discussion.
 2. **Ticket.** Fetch ticket that branch or description names, through profile's Ticket step or tracker project's instructions name. Its acceptance criteria outrank author's description.
 3. **Readiness.** Report each of these as **Blocking:** finding with no file: failing CI, conflicts with base, unresolved discussion no hunk addresses. To call discussion addressed, judge from its full body and cite hunk that addresses it.
 4. **Fit.** Report acceptance criterion with no code or test behind it as finding. Report statement in description that diff contradicts as finding: diff wins. Give work beyond ticket a note.

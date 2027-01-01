@@ -3,7 +3,7 @@ set -eu
 
 if [ $# -lt 1 ]; then
 	echo "usage: land.sh <worktree> [gate command...]" >&2
-	echo "  lands the committed branch of .claude/worktrees/<worktree> on the branch of the tree it is called from:" >&2
+	echo "  lands the committed branch of .codex/worktrees/<worktree> or .claude/worktrees/<worktree> on the branch of the tree it is called from:" >&2
 	echo "  runs supplied gates after rebase and on pending retries, fast-forwards, removes the worktree" >&2
 	exit 2
 fi
@@ -13,15 +13,23 @@ shift
 
 first_tree=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 session_tree=$(git rev-parse --show-toplevel)
-tree="$first_tree/.claude/worktrees/$name"
+codex="$first_tree/.codex/worktrees/$name"
+claude="$first_tree/.claude/worktrees/$name"
 
 fail() {
 	echo "land: $1" >&2
 	exit 1
 }
 
-[ -d "$tree" ] || fail "no worktree at $tree"
-# The session's own tree may also sit under .claude/worktrees, so only the task's tree is refused.
+if [ -d "$codex" ] && [ -d "$claude" ]; then
+	fail "ambiguous worktree: both $codex and $claude exist"
+elif [ -d "$codex" ]; then
+	tree=$codex
+elif [ -d "$claude" ]; then
+	tree=$claude
+else
+	fail "no worktree at $codex or $claude"
+fi
 if [ "$session_tree" = "$(git -C "$tree" rev-parse --show-toplevel)" ]; then
 	fail "called from the worktree being landed ($session_tree): call it from the session's tree"
 fi

@@ -206,6 +206,21 @@ test("pending gates stay with their task when another task lands", (t) => {
 	verifyBlocked(repo, tree, target, rebased);
 });
 
+test("land finds Codex worktrees and refuses ambiguous names", (t) => {
+	const { repo, tree } = task(t, { source: clean });
+	run(tree, 0, "git", ...commit);
+	const landed = head(tree);
+	const codex = join(repo, ".codex/worktrees/task");
+	run(repo, 0, "git", "worktree", "add", "-q", "-b", "other", codex);
+	assert.match(run(repo, 1, ...land), /ambiguous worktree/);
+	assert.notEqual(head(repo), landed);
+	run(repo, 0, "git", "worktree", "remove", codex);
+	run(repo, 0, "git", "worktree", "move", tree, codex);
+	run(repo, 0, ...land);
+	assert.equal(head(repo), landed);
+	assert.equal(existsSync(codex), false);
+});
+
 test("a session whose own worktree sits beside its tasks can land them", (t) => {
 	const { repo, tree } = task(t, { source: clean });
 	run(tree, 0, "git", ...commit);

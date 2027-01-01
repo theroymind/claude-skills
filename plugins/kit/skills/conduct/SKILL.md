@@ -29,7 +29,7 @@ Runs one [orchestrate](../orchestrate/SKILL.md) session per feature, lands finis
 ## Launching
 
 - **Commit notes.** When git tracks notes, check that feature's doc and tasks are committed. Worktree starts from commit and lacks uncommitted ones.
-- **Worktree.** Make `<first worktree>/.claude/worktrees/<feature>` as Worktrees in landing says, forked from this session's branch. With Request or Stack, fork from project's default branch.
+- **Worktree.** Make `<worktree root>/<feature>` as Worktrees in landing says, forked from this session's branch. With Request or Stack, fork from project's default branch.
 - **Branch.** With Direct, name branch after feature. With Request or Stack, use pattern `CLAUDE.md` names, else feature's external id: `orchestrate` stops to ask when branch names no ticket or another one.
 - **Harness.** Use invoking harness for orchestrator and every worker it launches. Keep same harness on retries.
 - **Terminal.** Follow [Herdr launch steps](../../references/herdr.md) to resolve parent and check child. Launch plain session in feature worktree. Choose command for invoking harness.

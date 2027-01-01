@@ -23,7 +23,8 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 ## Worktrees
 
 - **One per task.** Build every task in its own git worktree, including task built alone and task you build yourself. Main tree stays free for user and other sessions, whose uncommitted edits would fail gates or ride along in commit.
-- **Make.** Run `git worktree add -b <task> <first worktree>/.claude/worktrees/<task>`. `<first worktree>` is repo's first worktree. Add that folder to repo's `.gitignore` when it isn't there. Fork task from branch its Delivery row names.
+- **Worktree root.** In Codex, use `<first worktree>/.codex/worktrees`. In Claude Code, use `<first worktree>/.claude/worktrees`. Resolve first worktree from `git worktree list --porcelain`. Ignore chosen root in repo’s `.gitignore`.
+- **Make.** Run `git worktree add -b <task> <worktree root>/<task>`. Fork task from branch its Delivery row names.
 - **Several repos.** Resolve first worktree separately in each repo. Create matching task worktree and branch in each repo task changes.
 - **Scratch space.** Keep briefs and reports outside repos. Never use temporary directories for worker checkouts, source copies or builds.
 - **Setup.** When `CLAUDE.md` names worktree setup, such as links to untracked files, run it in each new worktree before building.
@@ -43,7 +44,7 @@ Commit each task once, in its worktree. Tick every met criterion still unticked.
 ## Stack
 
 - **Branch.** Name stacked task's branch `<session's branch>-<task>`, unless `CLAUDE.md` names pattern. Use `-`, not `/`: git can't hold branch `x/y` beside branch `x`.
-- **Worktree.** Make it with `git worktree add -b <branch> <first worktree>/.claude/worktrees/<task> <base branch>`. Keep it until task's request is open, then remove it and keep branch. For later commit on that branch, add worktree back with same command without `-b` and base branch.
+- **Worktree.** Make it with `git worktree add -b <branch> <worktree root>/<task> <base branch>`. Keep it until task's request is open, then remove it and keep branch. For later commit on that branch, add worktree back with same command without `-b` and base branch.
 - **Commit** task's code on its own branch, in its worktree. Never land it with `land.sh`.
 - **Notes.** Tick verified criteria. Leave required human checks unticked until the user confirms them. Keep the task open while any such check is pending, even when the tracker allows completion. Otherwise mark it done in session's tree, where tracker reads them, so its request holds only code. Give its implementor tick command run from session's tree. When git tracks notes, commit them on session's branch with `Ticket:` trailer.
 - **Fixes.** Commit each fix on branch of task whose code it changes. After any commit on stacked task's branch, rebase each branch above it, bottom first, with `git rebase <dependency's branch>` in its worktree. Run gates on each rebased branch before pushing.
